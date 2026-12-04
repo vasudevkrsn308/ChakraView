@@ -134,6 +134,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             {show ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
           </button>
         </div>
+        {mode === "login" && (
+          <Link href="/forgot-password" className="w-fit text-sm font-medium text-brand underline underline-offset-2">
+            Forgot password?
+          </Link>
+        )}
         <div id={`${id}-pw-help`} className="text-sm" aria-live="polite">
           {fieldError.password ? (
             <p className="text-risk-critical">{fieldError.password}</p>

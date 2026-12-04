@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 .neon
+
+# Local email outbox (dev/test only)
+api/.outbox/

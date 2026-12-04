@@ -23,6 +23,8 @@ const PAGES = [
   "/guides/seniors",
   "/login",
   "/register",
+  "/forgot-password",
+  "/reset-password?token=example-token-for-a11y-check-only",
   "/dev/gallery",
 ];
 

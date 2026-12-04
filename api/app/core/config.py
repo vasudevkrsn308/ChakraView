@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     virustotal_api_key: SecretStr = SecretStr("")
     hibp_api_key: SecretStr = SecretStr("")
 
+    # Email: "console" logs messages (dev), "outbox" writes JSON files to api/.outbox (dev/E2E),
+    # "resend" sends for real. Production requires "resend".
+    mail_provider: Literal["console", "outbox", "resend"] = "console"
+    resend_api_key: SecretStr = SecretStr("")
+    mail_from: str = "ChakraView <onboarding@resend.dev>"
+
     # Upstash Redis over HTTPS (REST). Used when RATE_LIMIT_BACKEND=upstash.
     upstash_redis_rest_url: str | None = None
     upstash_redis_rest_token: SecretStr = SecretStr("")
@@ -107,6 +113,7 @@ class Settings(BaseSettings):
             "urlhaus": bool(self.urlhaus_auth_key.get_secret_value()),
             "virustotal": bool(self.virustotal_api_key.get_secret_value()),
             "hibp": bool(self.hibp_api_key.get_secret_value()),
+            "resend": bool(self.resend_api_key.get_secret_value()),
         }
 
     @model_validator(mode="after")
@@ -114,6 +121,10 @@ class Settings(BaseSettings):
         if self.is_production:
             if self.demo_mode:
                 raise ValueError("DEMO_MODE must be false in production")
+            if self.mail_provider != "resend" or not self.resend_api_key.get_secret_value():
+                raise ValueError(
+                    "MAIL_PROVIDER=resend and RESEND_API_KEY are required in production"
+                )
             if self.rate_limit_multiplier != 1:
                 raise ValueError("RATE_LIMIT_MULTIPLIER must be 1 in production")
             if self.rate_limit_backend == "memory":

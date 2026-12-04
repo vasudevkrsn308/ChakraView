@@ -58,6 +58,8 @@ export default defineConfig({
       env: {
         RATE_LIMIT_BACKEND: "memory",
         RATE_LIMIT_MULTIPLIER: "50", // many sign-ups from one machine during a run
+        MAIL_PROVIDER: "outbox", // emails land in api/.outbox for tests to read
+        APP_BASE_URL: "http://localhost:3000",
         APP_ENV: "development",
         ...(testDb ? { DATABASE_URL: testDb, DATABASE_URL_UNPOOLED: testDbDirect ?? testDb } : {}),
       },

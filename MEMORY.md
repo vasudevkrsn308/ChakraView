@@ -90,11 +90,15 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - **Guides** are data (`web/src/content/guides.ts`) rendered by one page; adding a guide = one object. App menu steps are phrased as "where to look" with a reviewed date, because app UIs change. Banking guide avoids quoting RBI liability day-counts (unverified); it only says reporting speed matters.
 - **Senior mode** = `html[data-senior="on"]` set by the pre-paint script from `localStorage["cv.senior"]`; root font-size 118.75% (everything is rem-based), no animations/transitions/paper grain, intro skipped. Device-only for now.
 
+- **Email**: `app/providers/mail.py`: `console` prints the message (incl. reset link) to the API log, `outbox` writes JSON to git-ignored `api/.outbox/` (Playwright uses it to read reset links), `resend` POSTs to `https://api.resend.com/emails` with `Idempotency-Key`. Production refuses anything but `resend` + key. Without a verified domain Resend only delivers to the account owner's address, so a domain is needed before real users.
+- Reset-link page strips `?token=` from the URL on load and sets `referrer: no-referrer`.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-05 (j): Forgot/reset password built. API 91/91, E2E 156/156. Real delivery waits on Resend key.
 - 2026-12-04 (i): Guides (banking, WhatsApp, shopping, seniors + UPI moved to shared page) and larger-text senior mode. E2E 142/142.
 - 2026-12-04 (h): **Accounts built.** Neon `dev` (local app) and `test` (automated tests, truncated per test) branches created from `production`. API 85/85, E2E 114/114.
 - 2026-12-04 (g): **Upstash Redis connected** over its REST API (`RATE_LIMIT_BACKEND=upstash`). Readiness `redis: ok`; live test blocked the 21st link check with 429; counters verified in Upstash then deleted. E2E 100/100 (isolated memory API).

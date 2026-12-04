@@ -4,24 +4,28 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.db import get_session, rowcount
 from app.core.errors import AppError
+from app.core.logging import log
 from app.core.ratelimit import enforce
 from app.core.responses import Envelope, ok
 from app.modules.audit.service import record
 from app.modules.auth.deps import require_user
+from app.modules.auth.emails import password_reset
 from app.modules.auth.security import (
     email_subject,
     hash_password_async,
     needs_rehash,
     new_token,
     password_problem,
+    token_hash,
     verify_password_async,
 )  # fmt: skip
 from app.modules.auth.sessions import (
@@ -32,7 +36,8 @@ from app.modules.auth.sessions import (
     create_session,
     ua_label,
 )  # fmt: skip
-from app.modules.users.models import Session, User, UserPreferences
+from app.modules.users.models import AuthToken, Session, User, UserPreferences
+from app.providers.mail import send_email
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 DB = Annotated[AsyncSession, Depends(get_session)]
@@ -288,5 +293,120 @@ async def change_password(body: PasswordChange, user: Me, request: Request, db: 
         delete(Session).where(Session.user_id == user.id, Session.id != user.session_id)
     )
     await record(db, "auth.password.changed", actor_id=user.id, ip=client_ip(request))
+    await db.commit()
+    return Response(status_code=204)
+
+
+# ---------- Forgot / reset password (API.md §3) ----------
+
+RESET_MINUTES = 30
+
+
+class ForgotIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr = Field(max_length=254)
+
+
+class ResetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class AcceptedOut(BaseModel):
+    message: str
+
+
+async def _send_reset_email(to: str, link: str, token_id: str) -> None:
+    subject, text, html = password_reset(link, RESET_MINUTES)
+    try:
+        await send_email(
+            to=to, subject=subject, text=text, html=html, idempotency_key=f"reset-{token_id}"
+        )
+    except Exception as exc:
+        log.error("password_reset_email_failed", error_type=type(exc).__name__)
+
+
+@router.post("/password/forgot", status_code=202, response_model=Envelope[AcceptedOut])
+async def forgot_password(
+    body: ForgotIn, request: Request, background: BackgroundTasks, db: DB
+) -> Envelope[AcceptedOut]:
+    """Same answer whether or not the account exists (no account discovery)."""
+    email = body.email.strip().lower()
+    await enforce("auth.password_forgot", request)
+    await enforce("auth.password_forgot.email", request, subject=email_subject(email))
+    user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+    if user and user.status == "active":
+        now = datetime.now(UTC)
+        # Only the newest link works: retire any earlier unused reset links.
+        await db.execute(
+            update(AuthToken)
+            .where(
+                AuthToken.user_id == user.id,
+                AuthToken.purpose == "reset_password",
+                AuthToken.used_at.is_(None),
+            )
+            .values(used_at=now)
+        )
+        raw = new_token()
+        token = AuthToken(
+            user_id=user.id,
+            purpose="reset_password",
+            token_hash=token_hash(raw),
+            expires_at=now + timedelta(minutes=RESET_MINUTES),
+        )
+        db.add(token)
+        await record(db, "auth.password.reset_requested", actor_id=user.id, ip=client_ip(request))
+        await db.commit()
+        link = f"{get_settings().app_base_url.rstrip('/')}/reset-password?token={raw}"
+        # Sent after the response so timing doesn't reveal whether the account exists.
+        background.add_task(_send_reset_email, user.email, link, str(token.id))
+    return ok(
+        AcceptedOut(
+            message="If an account exists for that email, we've sent a link to reset the password."
+        )
+    )
+
+
+@router.post("/password/reset", status_code=204)
+async def reset_password(body: ResetIn, request: Request, db: DB) -> Response:
+    await enforce("auth.password_forgot", request)
+    now = datetime.now(UTC)
+    row = (
+        await db.execute(
+            select(AuthToken, User)
+            .join(User, User.id == AuthToken.user_id)
+            .where(
+                AuthToken.token_hash == token_hash(body.token),
+                AuthToken.purpose == "reset_password",
+            )
+        )
+    ).first()
+    if row is None:
+        raise AppError(
+            "VALIDATION_ERROR",
+            422,
+            "This reset link isn't valid. Request a new one.",
+            fields=[{"field": "token", "issue": "invalid"}],
+        )
+    token, user = row.tuple()
+    if token.used_at is not None or token.expires_at <= now or user.status != "active":
+        raise AppError(
+            "VALIDATION_ERROR",
+            422,
+            "This reset link has expired or was already used. Request a new one.",
+            fields=[{"field": "token", "issue": "expired"}],
+        )
+    problem = password_problem(body.new_password, user.email)
+    if problem:
+        raise AppError(
+            "VALIDATION_ERROR", 422, problem, fields=[{"field": "new_password", "issue": "weak"}]
+        )
+    user.password_hash = await hash_password_async(body.new_password)
+    user.failed_login_count = 0
+    user.locked_until = None
+    token.used_at = now
+    await db.execute(delete(Session).where(Session.user_id == user.id))  # sign out everywhere
+    await record(db, "auth.password.reset", actor_id=user.id, ip=client_ip(request))
     await db.commit()
     return Response(status_code=204)

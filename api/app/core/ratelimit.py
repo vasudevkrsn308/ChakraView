@@ -41,6 +41,7 @@ BUCKETS: dict[str, Bucket] = {
     "auth.login": Bucket(Limit(10, 900), Limit(10, 900)),
     "auth.register": Bucket(Limit(5, HOUR), Limit(5, HOUR)),
     "auth.password_forgot": Bucket(Limit(10, HOUR), Limit(10, HOUR)),
+    "auth.password_forgot.email": Bucket(Limit(3, HOUR), Limit(3, HOUR)),
     "urls.analyze": Bucket(Limit(20, HOUR), Limit(100, HOUR)),
     "messages.analyze": Bucket(Limit(15, HOUR), Limit(60, HOUR)),
     "screenshots.analyze": Bucket(Limit(5, HOUR), Limit(20, HOUR)),

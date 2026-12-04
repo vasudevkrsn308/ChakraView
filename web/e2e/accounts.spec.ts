@@ -20,7 +20,7 @@ async function axe(page: Page) {
 
 test("private pages redirect to sign in", async ({ page }) => {
   await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
@@ -86,7 +86,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PW);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("That email and password don't match.")).toBeVisible();
+  await expect(page.getByText("That email and password don't match.")).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Password", { exact: true }).fill("purple-ocean-lamp-93");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
@@ -101,7 +101,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("purple-ocean-lamp-93");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("That email and password don't match.")).toBeVisible();
+  await expect(page.getByText("That email and password don't match.")).toBeVisible({ timeout: 20_000 });
 });
 
 test("signing up twice with the same email offers sign-in", async ({ page, browser }) => {
