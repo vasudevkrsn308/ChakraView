@@ -1,0 +1,112 @@
+/*
+ * ChakraView design tokens: the single source of colour, type, spacing and motion values.
+ * Spec: DESIGN.md §4–§9. Do not put raw hex values in components; add a token here instead.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Paper & ink (light) */
+  --paper-50: #f6f3ee;
+  --paper-100: #eee9e1;
+  --surface: #fffdf9;
+  --line: #dcd5ca;
+  --line-strong: #bfb6a8;
+  --ink-900: #1c1917;
+  --ink-700: #44403c;
+  --ink-500: #6b645c;
+
+  /* Brand */
+  --brand-600: #7a1e1e;
+  --brand-700: #5e1616;
+  --brand-100: #f3e3e0;
+  --indigo-800: #1f2a44;
+  --on-indigo: #f6f3ee; /* text on indigo, same in both themes */
+  --turmeric-500: #c98a1b; /* decorative only: never text */
+  --logo-fill: #7a1e1e; /* DESIGN.md s.2: oxblood on paper */
+  --intro-bg: #020406; /* matches the intro video's frame edges */
+
+  /* Risk scale (never reuse brand red for risk) */
+  --risk-critical: #b42318;
+  --risk-high: #c4320a;
+  --risk-medium: #a15c07;
+  --risk-low: #4e6b12;
+  --risk-none: #1d6b5e;
+  --risk-unknown: #57534e;
+
+  /* Elevation */
+  --shadow-float: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px rgb(28 25 23 / 0.08);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-micro: 100ms;
+  --dur-small: 180ms;
+  --dur-medium: 280ms;
+  --dur-large: 560ms;
+
+  /* Layout */
+  --content-max: 1200px;
+  --reading-max: 720px;
+  --gutter: 16px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+/* Night: "ink on slate" (system preference unless the user forced light) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper-50: #121418;
+    --paper-100: #16191e;
+    --surface: #1a1d23;
+    --line: #2c313a;
+    --line-strong: #3d434e;
+    --ink-900: #ece7df;
+    --ink-700: #c2bbb0;
+    --ink-500: #948c80;
+    --brand-600: #da6e66;
+    --brand-700: #e58a83;
+    --brand-100: #3a1c1c;
+    --logo-fill: #f6f3ee;
+    --risk-critical: #f97066;
+    --risk-high: #fb8a5c;
+    --risk-medium: #f5b547;
+    --risk-low: #a6cc5c;
+    --risk-none: #5cc8b0;
+    --risk-unknown: #a8a29e;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper-50: #121418;
+  --paper-100: #16191e;
+  --surface: #1a1d23;
+  --line: #2c313a;
+  --line-strong: #3d434e;
+  --ink-900: #ece7df;
+  --ink-700: #c2bbb0;
+  --ink-500: #948c80;
+  --brand-600: #da6e66;
+  --brand-700: #e58a83;
+  --brand-100: #3a1c1c;
+  --logo-fill: #f6f3ee;
+  --risk-critical: #f97066;
+  --risk-high: #fb8a5c;
+  --risk-medium: #f5b547;
+  --risk-low: #a6cc5c;
+  --risk-none: #5cc8b0;
+  --risk-unknown: #a8a29e;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}

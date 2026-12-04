@@ -1,0 +1,66 @@
+# ChakraView — Project Memory
+
+Decisions, constraints, open problems and progress notes. Newest first within each section.
+
+## Decisions (proposed, pending owner approval unless marked ✔)
+- **D1** Modular monolith: `web` (Next.js) + `api` (FastAPI), same-origin via Next rewrites; no microservices.
+- **D2** Server-side opaque sessions (hashed in DB), cookie `SameSite=Lax`, CSRF double-submit + Origin check. Own thin auth layer over argon2-cffi rather than fastapi-users (simpler, auditable for cookie model).
+- **D3** No background job system in MVP; screenshot OCR runs synchronously with timeouts. Use **arq** (asyncio + Redis) when needed instead of Celery/RQ (RQ lacks Windows support; Celery heavy). *Deviation from master spec §13.1, justified.*
+- **D4** QR decoding happens in the browser; only the decoded URL reaches the server (privacy + no image upload).
+- **D5** Password strength + generation are client-only; passwords never sent anywhere.
+- **D6** No submitted content persisted by default; scan_records hold metadata (registrable domain or generic label, indicator codes, classification).
+- **D7** Risk engine: provider matches dominate; AI influence capped at +1 level and cannot lower provider-confirmed risk.
+- **D8** Design direction "Ink & Chakra": paper/oxblood from the actual logo; spiral motif used functionally as analysis progress; risk colours distinct from brand red; IBM Plex (has Devanagari) + Instrument Serif (hero only).
+- **D9** Official reporting channels come only from a curated `official_channels` table with `verified_on` dates; the AI cannot invent channels.
+- **D10** Repo layout `web/`, `api/`, `e2e/`, `infra/`, docs at root.
+
+## Constraints
+- Local machine (Windows 11) has no Docker, PostgreSQL, Redis or ffmpeg. Video re-encoding and local DB need one of: Docker Desktop install, native installs, or hosted dev services.
+- Google Safe Browsing Lookup API is for non-commercial use; commercial launch needs Web Risk (paid). Verify current terms at integration time.
+- HIBP breach search requires a paid API key.
+- Intro video has no audio track and is 1920×1080, 10 s (≈2 MB). Will be re-encoded to a smaller 720p variant for mobile.
+
+## Owner approvals ✔ (2026-12-04: "Approve defaults")
+- All proposed decisions D1–D10 and PRD assumptions A1–A9 approved with their defaults:
+  - AI: Anthropic Claude (analysis/chat + screenshot OCR). Owner to supply `ANTHROPIC_API_KEY`.
+  - Threat intel: Google Safe Browsing + URLhaus (owner registers keys). VirusTotal optional, not default.
+  - Local infra: Docker Desktop (owner installs).
+  - Breach lookup: deferred to P1.
+  - Logo: traced SVG mark approved for nav/favicon; raster cut-out until it exists.
+  - Intro: full 10 s, once per browser, skippable.
+
+## Open questions for the owner
+1. **Hosting target** for the demo (e.g. Vercel + Render/Railway/Fly, or a single VPS). Not needed until Phase 16.
+
+## Implementation notes & deviations (2026-12-04)
+- **Next.js 16.5 with `cacheComponents` + `partialPrefetching`** (scaffold defaults kept). Read `web/node_modules/next/dist/docs/` before using Next APIs; e.g. `next/image` `priority` is deprecated (use `preload`); request-time values like `new Date()` in server components break prerendering.
+- **Intro** decided before first paint by an inline script (`web/src/features/intro/prepaint.ts`). Reduced motion, Save-Data/2G, `?nointro`, non-home paths and repeat visits skip the intro entirely (DESIGN §3 said a 200 ms cross-fade for reduced motion; skipping is simpler and calmer). The mark-to-nav morph is simplified to overlay fade/scale + staggered content reveal.
+- **Intro video not yet re-encoded**: serving the original 2 MB 1080p H.264. Running a downloaded ffmpeg binary was blocked by the session's safety checks. Needs owner-installed ffmpeg (e.g. `winget install Gyan.FFmpeg`) to make the 720p/WebM variants.
+- Intro video frame edge colour is #020406 → `--intro-bg`. The video's own look is red neon on near-black with a HUD frame, ending on the mark + "CHAKRAVIEW" wordmark, which is more "cyber" than the paper site. The intro is a deliberate dark "curtain" before the paper page.
+- **Logo mark**: cut out from the paper artwork by luminance threshold + despeckle; vector trace with potrace (`web/public/brand/mark.svg`, `web/src/components/brand/mark-path.ts`). Theming via `--logo-fill` (oxblood on paper, paper on night).
+- **Playwright** lives in `web/e2e` (shares web's node_modules) instead of root `e2e/`. Runs on installed **Microsoft Edge** because bundled Chromium lacks H.264.
+- Home "check" cards are explicitly marked "Coming soon" (non-interactive) until the engines exist (Rule 1: no fake buttons).
+
+- **CSP without nonces** (decision 2026-12-04): pages are statically prerendered (`cacheComponents`), and Next.js can only inject nonces into dynamically rendered pages. So `script-src 'self' 'unsafe-inline'` (Next's documented "without nonces" setup) with all other directives strict (`object-src 'none'`, `frame-ancestors 'none'`, `connect-src 'self'`, etc.). Defence against XSS relies on React escaping + no user HTML rendering. Revisit with nonces on dynamic authenticated routes. ARCHITECTURE.md §7.4 updated.
+- **Python environment (resolved 2026-12-04, owner chose option 1)**: the block is **Smart App Control** (enforcing). It rejects uv's unsigned venv launcher and mypy's compiled `librt` DLL; other compiled wheels (pydantic-core, asyncpg, argon2-cffi, lupa) load fine. Rules on this machine:
+  - Create the API venv with the signed CPython: `python -m venv api/.venv` (not `uv venv`/`uv sync`).
+  - Install deps with pip from `pyproject.toml` (deps + dev group); run tools as `api/.venv/Scripts/python.exe -m <tool>` (pip's `.exe` wrappers are unsigned).
+  - Type checking uses **pyright strict** (`npx pyright@1.1.414` in `api/`) instead of mypy.
+  - Smart App Control stays ON. Do not suggest disabling it (one-way switch).
+- pyright caught a real bug the tests didn't: column helper `created_at()` was shadowed by the `created_at` class attribute inside `Session`, so `last_seen_at = created_at()` would crash on import. Helpers renamed to `created_at_column()` / `updated_at_column()`; a model-import + migration-parity test now guards this.
+- (Superseded) **Python blocked locally**: Windows Application Control ("An Application Control policy has blocked this file", os error 4551) blocks `api/.venv/Scripts/python.exe` created by uv. I did not work around it. The owner needs to allow it (Smart App Control / WDAC policy) or run the API in Docker. Until then the API tests (`api/tests`) and Alembic migration are written but **unexecuted**.
+- **Dropzone** uses a native file input inside a `<label>` (axe flagged the earlier `role="button"` version for nested-interactive + label/name mismatch).
+- Recommendation emphasis uses ink outline, not brand tint: the oxblood tint read as an error state.
+- Added `--on-indigo` token (fixed paper colour) for text on indigo in both themes.
+- Report fixtures use the reserved `.test` TLD and `demo: true`; gallery route returns 404 in production builds.
+- Assessment TS types in `web/src/lib/api/assessment.ts` are hand-written until the analysis endpoints exist and OpenAPI type generation is set up.
+
+## Known limitations (product)
+- Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
+- Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
+
+## Progress log
+- 2026-12-04 (c): API venv rebuilt with signed Python; ruff + pyright strict + pytest 22/22 green; API ↔ web proxy verified end-to-end.
+- 2026-12-04 (b): Component library + report components + dev gallery; Next proxy + security headers; FastAPI skeleton, rate limiter, DB models + Alembic baseline (Python side unexecuted, blocked by OS policy). Web E2E 26/26.
+- 2026-12-04: Phase 3 started. Web app scaffolded (`web/`), tokens + fonts, brand marks derived from the original artwork, intro sequence with skip/Esc/reduced-motion/nointro/fallback, minimal honest home page ("Coming soon" checks, no fake actions). Playwright 14/14 pass (Edge desktop + Pixel 7). `next build` OK, home fully static.
+- 2026-12-04: Phase 1 done (empty repo, assets located). Phase 2 drafts written: PRD, DESIGN, ARCHITECTURE, DATABASE, API, AGENTS, TASKS, MEMORY. Awaiting approval.

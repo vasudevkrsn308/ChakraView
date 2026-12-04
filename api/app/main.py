@@ -1,0 +1,57 @@
+"""ChakraView API application factory."""
+
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import get_settings
+from app.core.db import dispose_engine
+from app.core.errors import install_error_handlers
+from app.core.logging import configure_logging
+from app.core.redis import close_redis
+from app.core.request_context import RequestContextMiddleware
+from app.modules.health.router import router as health_router
+
+API_PREFIX = "/api/v1"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+    yield
+    await dispose_engine()
+    await close_redis()
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(json=settings.app_env != "development")
+
+    docs = not settings.is_production
+    app = FastAPI(
+        title="ChakraView API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=f"{API_PREFIX}/docs" if docs else None,
+        redoc_url=None,
+        openapi_url=f"{API_PREFIX}/openapi.json" if docs else None,
+    )
+
+    # Production traffic is same-origin through the web app; CORS is a dev convenience only.
+    if settings.cors_origins and not settings.is_production:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-ID"],
+        )
+    app.add_middleware(RequestContextMiddleware)
+    install_error_handlers(app)
+
+    app.include_router(health_router, prefix=API_PREFIX)
+    return app
+
+
+app = create_app()

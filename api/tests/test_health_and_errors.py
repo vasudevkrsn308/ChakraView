@@ -1,0 +1,102 @@
+import httpx
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from app.core.errors import AppError
+from app.main import create_app
+
+
+async def test_live_has_envelope_and_request_id(client: httpx.AsyncClient) -> None:
+    r = await client.get("/api/v1/health/live")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["data"] == {"status": "ok"}
+    assert body["meta"]["request_id"] == r.headers["x-request-id"]
+
+
+async def test_ready_reports_degraded_without_db_and_redis(client: httpx.AsyncClient) -> None:
+    r = await client.get("/api/v1/health/ready")
+    assert r.status_code == 503
+    data = r.json()["data"]
+    assert data["status"] == "degraded"
+    assert data["checks"] == {"database": "error", "redis": "error"}
+    # Presence only, never secret values.
+    assert set(data["providers_configured"]) >= {"anthropic", "google_safe_browsing", "urlhaus"}
+    assert all(isinstance(v, bool) for v in data["providers_configured"].values())
+
+
+async def test_unknown_route_uses_error_envelope(client: httpx.AsyncClient) -> None:
+    r = await client.get("/api/v1/nope")
+    assert r.status_code == 404
+    err = r.json()["error"]
+    assert err["code"] == "NOT_FOUND"
+    assert err["request_id"] == r.headers["x-request-id"]
+
+
+async def test_safe_incoming_request_id_is_kept_and_unsafe_is_replaced(
+    client: httpx.AsyncClient,
+) -> None:
+    r = await client.get("/api/v1/health/live", headers={"X-Request-ID": "abc12345-test"})
+    assert r.headers["x-request-id"] == "abc12345-test"
+    r = await client.get("/api/v1/health/live", headers={"X-Request-ID": "<script>bad</script>"})
+    assert r.headers["x-request-id"] != "<script>bad</script>"
+
+
+def _app_with_test_routes():  # type: ignore[no-untyped-def]
+    app = create_app()
+    router = APIRouter(prefix="/api/v1/_test")
+
+    class In(BaseModel):
+        url: str
+
+    @router.post("/echo")
+    async def echo(body: In) -> dict[str, str]:
+        return {"ok": "yes"}
+
+    @router.get("/boom")
+    async def boom() -> None:
+        raise RuntimeError("secret internal detail")
+
+    @router.get("/conflict")
+    async def conflict() -> None:
+        raise AppError("CONFLICT", 409)
+
+    app.include_router(router)
+    return app
+
+
+async def test_validation_errors_list_fields_without_echoing_values() -> None:
+    transport = httpx.ASGITransport(app=_app_with_test_routes())
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.post("/api/v1/_test/echo", json={"url": 12345678})
+    assert r.status_code == 422
+    err = r.json()["error"]
+    assert err["code"] == "VALIDATION_ERROR"
+    assert err["fields"] == [{"field": "url", "issue": "string_type"}]
+    assert "12345678" not in r.text
+
+
+async def test_unhandled_errors_do_not_leak_details() -> None:
+    transport = httpx.ASGITransport(app=_app_with_test_routes(), raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.get("/api/v1/_test/boom")
+    assert r.status_code == 500
+    assert r.json()["error"]["code"] == "INTERNAL"
+    assert "secret internal detail" not in r.text
+    assert "Traceback" not in r.text
+
+
+async def test_app_error_maps_to_envelope() -> None:
+    transport = httpx.ASGITransport(app=_app_with_test_routes())
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.get("/api/v1/_test/conflict")
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "CONFLICT"
+
+
+async def test_oversized_body_rejected_with_413() -> None:
+    transport = httpx.ASGITransport(app=_app_with_test_routes())
+    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+        r = await c.post("/api/v1/_test/echo", json={"url": "x" * 70_000})
+    assert r.status_code == 413
+    assert r.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"

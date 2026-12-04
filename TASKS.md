@@ -1,0 +1,67 @@
+# ChakraView — Implementation Plan & Progress
+
+Legend: ☐ todo · ◐ in progress · ☑ done · ⛔ blocked
+Each task lists its completion check. The app must run after every phase.
+
+## Phase 1 — Repository inspection ☑
+☑ Repository inspected: empty greenfield folder (2026-12-04).
+☑ Brand assets located and copied to `assets/brand/` (intro video 1920×1080, 10 s, H.264, no audio; logo photo 736×859).
+☑ Local tooling: Node 26.13, npm 11.20, Python 3.13.14, uv 0.13.6, git 2.56. **Missing:** Docker, PostgreSQL, Redis, ffmpeg.
+
+## Phase 2 — Documentation ☑
+☑ PRD.md · ☑ DESIGN.md · ☑ ARCHITECTURE.md · ☑ DATABASE.md · ☑ API.md · ☑ AGENTS.md · ☑ TASKS.md · ☑ MEMORY.md (drafts)
+☑ Owner approved all defaults (2026-12-04).
+
+## Phase 3 — Foundations (web + api skeleton, design system) ◐
+Status 2026-12-04 (c): Python unblocked via signed interpreter. **API: ruff clean, pyright strict 0 errors, pytest 22/22** (health, error envelope, request id, 413 body limit, rate limiter on memory + fakeredis Lua, model import, migration↔model parity via Alembic offline SQL, UUIDv7). End-to-end through web proxy verified (`/api/v1/health/live` 200; `/ready` 503 "degraded" with no DB/Redis; 413 on oversized body). 3.9 ☑ · 3.11 ☑ (Redis path tested with fakeredis; real Redis pending Docker) · 3.10 ◐ (offline-verified; live `alembic upgrade head` + `alembic check` pending Postgres).
+Status 2026-12-04 (b): 3.6 ☑ core components (Button, TextInput/TextArea with Field, Segmented, Dropzone, Dialog/Sheet, Tabs, Tooltip, Badge, Toast, EmptyState, ErrorState, Skeleton) · 3.7 ☑ report components (RiskBanner ×6 classes, SpiralProgress, EvidenceList, ProviderStrip, RecommendationPanel, LimitationsNote, Report) in dev-only `/dev/gallery` with fictional `.test` fixtures (404 in production) · 3.8 ☐ app shells · 3.9 ◐ FastAPI app written (config, JSON logging with redaction, error envelope, request id, body limits, `/health/live`, `/health/ready`) + tests written, **not run: Windows Application Control blocks the venv's python.exe** · 3.10 ◐ models + hand-written Alembic baseline (users, sessions, auth_tokens, user_preferences, audit_events), not run (needs Postgres + Python) · 3.11 ◐ Redis sliding-window limiter + memory fallback + tests, not run · 3.12 ☑ `/api/v1/*` rewrite proxy, CSP + security headers (verified by E2E). Web E2E: **26/26 pass** (intro, axe WCAG 2.2 AA light+dark on home and gallery, headers, no horizontal scroll at 360 px) on Edge desktop + mobile; lint, typecheck, `next build` clean.
+Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file written; **not yet run: Docker not installed**) · 3.2 ☑ (Next.js 16.5, React 19.3, Tailwind 4.3, TS strict; lint + typecheck + `next build` pass) · 3.3 ◐ (tokens, Plex/Instrument fonts, light/night via system or `data-theme`; senior mode not yet) · 3.4 ☑ (cut-out PNGs, traced SVG mark, favicon, apple icon; OG image still to do) · 3.5 ☑ (intro + fallbacks; 14/14 Playwright tests pass on Edge desktop + mobile; web-optimised re-encode still to do).
+
+| # | Task | Files | Done when |
+|---|---|---|---|
+| 3.1 | git init, `.gitignore`, `.env.example`, `infra/docker-compose.yml` (Postgres, Redis) | root, infra/ | `docker compose up` gives healthy db+redis |
+| 3.2 | Scaffold `web/` (Next.js, TS strict, Tailwind v4, ESLint, Prettier) | web/ | `npm run dev`, `lint`, `typecheck` pass |
+| 3.3 | Tokens + fonts + theme (light/night/senior) | web/src/styles, layout | tokens page renders both themes, contrast checked |
+| 3.4 | Brand marks: background-removed raster + SVG trace (owner approves), favicon, OG image | web/public/brand | owner sign-off |
+| 3.5 | Intro sequence (DESIGN §3) incl. fallbacks, skip, reduced motion, once-per-browser; web-optimised video | web/src/features/intro | Playwright: plays once, skip works, reduced-motion skips, error fallback |
+| 3.6 | Core components: Button, Input, Textarea, Segmented, Dropzone, Dialog/Sheet, Tabs, Tooltip, Badge, Toast, EmptyState, ErrorState, Skeleton | web/src/components/ui | component gallery route (dev only) + axe clean |
+| 3.7 | Report components: RiskBanner, SpiralProgress, EvidenceList, ProviderStrip, RecommendationPanel, LimitationsNote | web/src/components/report | rendered with fixture Assessment in gallery, all 6 classes |
+| 3.8 | App shells: public layout (nav, footer), app layout (sidebar/bottom tabs), responsive | web/src/app | 360/768/1280 screenshots reviewed |
+| 3.9 | Scaffold `api/` (uv, FastAPI, settings, structlog, error handler, request id, health) | api/ | `pytest` green, `/health/live` 200 |
+| 3.10 | DB layer + Alembic baseline (users, sessions, auth_tokens, preferences, audit_events) | api/app/core, alembic | `alembic upgrade head` on compose db |
+| 3.11 | Redis rate limiter + dev fallback | api/app/core/ratelimit.py | unit tests incl. window edges |
+| 3.12 | Next.js → API proxy, CSP/security headers | web/next.config | headers verified, `/api/v1/health/live` via web |
+
+## Phase 4 — Public website
+4.1 Home (DESIGN §12) with demo walkthrough labelled · 4.2 Tools directory (grouped, searchable) · 4.3 Guides content: UPI, banking, password, MFA (reviewed text) · 4.4 About, Contact · 4.5 Legal drafts (flagged "draft, pending legal review") · 4.6 Scam alerts page with empty state.
+Done when: pages pass anti-generic checklist, axe, responsive screenshots.
+
+## Phase 5 — Backend foundation (completes 3.9–3.12)
+OpenAPI typed client generation for web; error conventions tested; readiness check.
+
+## Phase 6 — Auth & users
+Register, login, logout, sessions list/revoke, password change/reset (dev mailer), CSRF, lockout, `/auth/me` SSR, protected routes, roles. Tests: authn, authz, CSRF, IDOR, rate limits.
+
+## Phase 7 — Unified analysis (core milestone)
+7.1 Risk engine (pure, table tests) · 7.2 URL normalisation + heuristics + brand list · 7.3 Provider interface + Safe Browsing/Web Risk adapter + URLhaus adapter (after doc/terms review) · 7.4 `/urls/analyze` · 7.5 Rule pack + message preprocessing · 7.6 `/messages/analyze` (rules-only first) · 7.7 Scam Detection Center UI (link, message, call) + Report page · 7.8 scan_records + save reports + history · 7.9 Demo mode + provider-failure simulation.
+
+## Phase 8 — AI
+8.1 AI orchestration (Anthropic adapter, untrusted blocks, structured output, validation, repair, quotas, ai_usage) · 8.2 AI step in message engine · 8.3 Screenshot upload + OCR + UI · 8.4 Assistant chat (SSE) + page · 8.5 Prompt-injection test set · 8.6 Eval dataset (≥ 60) + runner + first results recorded.
+
+## Phase 9 — Additional tools
+QR (client decode, UPI intent parsing) · Password checker + generator · Payment/shopping presets · UPI/banking/social/device guides · Device & account checklists · Breach lookup (if A4 approved).
+
+## Phase 10 — Dashboard
+Overview from real data + onboarding, recommendations, notifications (in-app), reports, preferences, export, delete account.
+
+## Phase 11 — Learning & incidents
+Incident templates (6) + workflow UI + saved incidents + complaint guide · Academy (4 lessons MVP) + progress + quiz · Simulator (P1) · Senior mode.
+
+## Phase 12 — Admin
+Provider status, alerts CMS, users, audit log (all role-checked, audited).
+
+## Phases 13–16 — Integration, hardening, performance, final QA
+Full E2E (§22.4 journeys), security audit (Prompt 16), Lighthouse/k6, deployment config, monitoring, backup drill, readiness report (READY / READY WITH WARNINGS / NOT READY).
+
+## Recommended first task after approval
+**3.1 → 3.2 → 3.5**: repo + compose, web scaffold, then the intro sequence on a minimal home. This gets the brand experience visible early, and the docs then drive everything else.

@@ -1,0 +1,56 @@
+[project]
+name = "chakraview-api"
+version = "0.1.0"
+description = "ChakraView API (FastAPI modular monolith)"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.165,<0.166",
+  "uvicorn[standard]>=0.55,<0.56",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "sqlalchemy[asyncio]>=2.1,<2.2",
+  "asyncpg>=0.32,<0.33",
+  "alembic>=1.20,<2",
+  "redis>=8.2,<9",
+  "structlog>=26.1,<27",
+  "argon2-cffi>=25.1,<26",
+  "httpx>=0.29,<0.30",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2,<10",
+  "pytest-asyncio>=1.5,<2",
+  "fakeredis[lua]>=2.41,<3",
+  "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["db: needs a running PostgreSQL (DATABASE_URL)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+# Type checking: pyright (strict), run with `npx pyright@1.1.414` from api/.
+# mypy 2.x ships compiled DLLs (librt) that Windows Smart App Control blocks on the dev machine.
+[tool.pyright]
+include = ["app"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false

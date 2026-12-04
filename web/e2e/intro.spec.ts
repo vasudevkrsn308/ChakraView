@@ -1,0 +1,75 @@
+import { expect, test } from "@playwright/test";
+
+const SEEN_KEY = "cv.intro.seen";
+
+test.describe("logo intro (DESIGN.md §3)", () => {
+  test("plays the real video once, hands focus to the page, never replays", async ({ page }) => {
+    await page.goto("/");
+    const overlay = page.getByTestId("intro-overlay");
+    await expect(overlay).toBeVisible();
+    await expect(page.locator("#page")).toHaveAttribute("inert", "");
+
+    // The supplied video is actually playing (not the fallback).
+    await expect
+      .poll(() => page.getByTestId("intro-video").evaluate((v: HTMLVideoElement) => v.currentTime), {
+        timeout: 5_000,
+      })
+      .toBeGreaterThan(0.5);
+
+    // 10 s video + hold + transition.
+    await expect(overlay).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator("#page")).not.toHaveAttribute("inert", "");
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    expect(await page.evaluate((k) => localStorage.getItem(k), SEEN_KEY)).toBe("1");
+
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(overlay).toBeHidden();
+  });
+
+  test("Skip intro is focused first and dismisses immediately", async ({ page }) => {
+    await page.goto("/");
+    const skip = page.getByRole("button", { name: "Skip intro" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await skip.click();
+    await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
+    expect(await page.evaluate((k) => localStorage.getItem(k), SEEN_KEY)).toBe("1");
+  });
+
+  test("Escape dismisses the intro", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("intro-overlay")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
+  });
+
+  test("reduced motion skips the intro entirely", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("intro-overlay")).toBeHidden();
+  });
+
+  test("?nointro skips the intro", async ({ page }) => {
+    await page.goto("/?nointro");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("intro-overlay")).toBeHidden();
+  });
+
+  test("falls back to the static mark when the video fails to load", async ({ page }) => {
+    await page.route("**/brand/intro.mp4", (route) => route.abort());
+    await page.goto("/");
+    // The static mark replaces the video (it shows briefly, then the page takes over).
+    await expect(page.getByTestId("intro-fallback")).toBeAttached();
+    await expect(page.getByTestId("intro-video")).toHaveCount(0);
+    await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 5_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+
+  test("page content is server-rendered behind the intro", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toContain("Your digital world.");
+    expect(html).toContain("What would you like to check?");
+  });
+});
