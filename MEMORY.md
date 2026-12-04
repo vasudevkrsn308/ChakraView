@@ -98,6 +98,7 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-05 (m): Home hero now shows a labelled example check result (fictional SMS, honest stages) instead of the enlarged logo. E2E 164/164 (warm). Playwright `retries: 1` because cold dev compiles under parallel load caused random timeouts; watch the "flaky" count.
 - 2026-12-05 (l): Unslop polish pass (light slop): sentence-case labels, weights 400/500, quieter top bar, check-mode switcher as 5 tiles, balanced headings, fixed global focus rule overriding outline utilities. E2E 164/164.
 - 2026-12-05 (k): Cyber Complaint Assistant (client-only). E2E 164/164. Owner asked to leave all sign-ups (Resend, Safe Browsing, URLhaus, hosting, Anthropic) for the end.
 - 2026-12-05 (j): Forgot/reset password built. API 91/91, E2E 156/156. Real delivery waits on Resend key.

@@ -28,6 +28,9 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   fullyParallel: true,
+  // The dev server compiles each route on first hit; under ~160 parallel tests that can blow a
+  // timeout. One retry absorbs it, and Playwright still reports such tests as "flaky".
+  retries: 1,
   reporter: [["list"]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",

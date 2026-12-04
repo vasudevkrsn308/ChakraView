@@ -169,7 +169,7 @@ Skip link; landmarks; one `h1` per page; focus ring 2 px `--brand-600` + 2 px of
 ## 12. Page guidance
 
 ### Home (public)
-1. **Hero**: display line "Your digital world. Your protection." + support copy + **"What would you like to check?"** with four large choices (Link · Message · Screenshot · Ask ChakraView AI). Choosing one expands an inline input in place (not a navigation). Right side (desktop): the mark, static, large, on paper.
+1. **Hero** (updated 2026-12-05: the right side is a labelled *example result*, built from the real report styling with a fictional SMS, not the enlarged logo): display line "Your digital world. Your protection." + support copy + **"What would you like to check?"** with four large choices (Link · Message · Screenshot · Ask ChakraView AI). Choosing one expands an inline input in place (not a navigation). Right side (desktop): the mark, static, large, on paper.
 2. **How a check works**: a real, interactive walkthrough using a labelled *Demo* sample. User clicks "Run demo" and the actual report components render with fixture data stamped "Demonstration — not a live scan".
 3. **Tools by intent**: 6 groups (Links & websites, Messages & scams, Passwords & accounts, Money & payments, Devices, Help & learning), each a row with 3–4 named tools + "All tools".
 4. **When it already happened**: incident scenarios entry (high-contrast band in indigo-800).
