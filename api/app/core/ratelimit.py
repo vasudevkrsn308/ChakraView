@@ -178,6 +178,9 @@ async def enforce(
     limit = bucket.user if user_id else bucket.anonymous
     if limit is None:
         raise AppError("UNAUTHENTICATED", 401)
+    multiplier = get_settings().rate_limit_multiplier
+    if multiplier != 1:
+        limit = Limit(limit.max_requests * multiplier, limit.window_s)
     who = f"u:{user_id}" if user_id else f"ip:{client_ip(request)}"
     keys = [f"rl:{bucket_name}:{who}"]
     if subject:

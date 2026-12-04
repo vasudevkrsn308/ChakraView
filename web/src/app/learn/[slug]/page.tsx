@@ -7,6 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { getLesson, LESSONS } from "@/content/lessons";
 import { Quiz } from "@/features/learn/quiz";
 
+// Lessons are prerendered via generateStaticParams. Opt out of instant-navigation validation
+// (a loading.tsx boundary would make unknown slugs stream a 200 instead of a real 404).
+export const instant = false;
+
 export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug }));
 }

@@ -1,9 +1,11 @@
 import httpx
+import pytest
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app.core.errors import AppError
 from app.main import create_app
+from tests.conftest import make_client
 
 
 async def test_live_has_envelope_and_request_id(client: httpx.AsyncClient) -> None:
@@ -14,7 +16,15 @@ async def test_live_has_envelope_and_request_id(client: httpx.AsyncClient) -> No
     assert body["meta"]["request_id"] == r.headers["x-request-id"]
 
 
-async def test_ready_reports_degraded_without_db_and_redis(client: httpx.AsyncClient) -> None:
+async def test_ready_reports_degraded_when_db_is_down(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.modules.health import router as health
+
+    async def down() -> None:
+        raise ConnectionError("db down")
+
+    monkeypatch.setattr(health, "ping_db", down)
     r = await client.get("/api/v1/health/ready")
     assert r.status_code == 503
     data = r.json()["data"]
@@ -67,8 +77,7 @@ def _app_with_test_routes():  # type: ignore[no-untyped-def]
 
 
 async def test_validation_errors_list_fields_without_echoing_values() -> None:
-    transport = httpx.ASGITransport(app=_app_with_test_routes())
-    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+    async with make_client(_app_with_test_routes()) as c:
         r = await c.post("/api/v1/_test/echo", json={"url": 12345678})
     assert r.status_code == 422
     err = r.json()["error"]
@@ -88,16 +97,14 @@ async def test_unhandled_errors_do_not_leak_details() -> None:
 
 
 async def test_app_error_maps_to_envelope() -> None:
-    transport = httpx.ASGITransport(app=_app_with_test_routes())
-    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+    async with make_client(_app_with_test_routes()) as c:
         r = await c.get("/api/v1/_test/conflict")
     assert r.status_code == 409
     assert r.json()["error"]["code"] == "CONFLICT"
 
 
 async def test_oversized_body_rejected_with_413() -> None:
-    transport = httpx.ASGITransport(app=_app_with_test_routes())
-    async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
+    async with make_client(_app_with_test_routes()) as c:
         r = await c.post("/api/v1/_test/echo", json={"url": "x" * 70_000})
     assert r.status_code == 413
     assert r.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
@@ -117,3 +124,10 @@ def test_hosted_postgres_url_is_converted_for_asyncpg() -> None:
     local = Settings(database_url="postgresql+asyncpg://a:b@localhost:5432/db")
     assert local.async_database_url == "postgresql+asyncpg://a:b@localhost:5432/db"
     assert not local.database_requires_ssl
+
+
+@pytest.mark.db
+async def test_ready_ok_with_real_test_database(client: httpx.AsyncClient) -> None:
+    r = await client.get("/api/v1/health/ready")
+    assert r.status_code == 200
+    assert r.json()["data"]["checks"] == {"database": "ok", "redis": "not_used"}

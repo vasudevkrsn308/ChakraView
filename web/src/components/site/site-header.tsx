@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Dialog } from "@/components/ui/dialog";
+import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 
 export const NAV = [
@@ -20,6 +21,13 @@ export const NAV = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const auth = useAuth();
+  const account =
+    auth.status === "signed_in"
+      ? { href: "/dashboard", label: "My dashboard" }
+      : auth.status === "signed_out"
+        ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: "Sign in" }
+        : null;
   return (
     <header className="border-b border-line bg-paper">
       <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between gap-4 px-[var(--gutter)]">
@@ -48,6 +56,16 @@ export function SiteHeader() {
             })}
           </ul>
         </nav>
+        <div className="hidden min-w-28 justify-end md:flex">
+          {account && (
+            <Link
+              href={account.href}
+              className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-ink-700 px-4 text-[0.9375rem] font-medium text-ink-900 hover:bg-paper-sunken"
+            >
+              {account.label}
+            </Link>
+          )}
+        </div>
         <div className="md:hidden">
           <Dialog
             open={open}
@@ -78,6 +96,17 @@ export function SiteHeader() {
                     </Link>
                   </li>
                 ))}
+                {account && (
+                  <li className="mt-2 border-t border-line pt-2">
+                    <Link
+                      href={account.href}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-semibold text-brand hover:bg-paper-sunken"
+                    >
+                      {account.label}
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </Dialog>

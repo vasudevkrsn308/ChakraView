@@ -16,6 +16,7 @@ dependencies = [
   "argon2-cffi>=25.1,<26",
   "httpx>=0.29,<0.30",
   "tldextract>=5.3,<6",
+  "email-validator>=2.2,<3",
 ]
 
 [dependency-groups]

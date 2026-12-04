@@ -4,9 +4,10 @@ Created lazily so the app can start (and report "degraded") without a database.
 """
 
 from collections.abc import AsyncIterator
+from typing import Any, cast
 from uuid import uuid4
 
-from sqlalchemy import text
+from sqlalchemy import CursorResult, Result, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -74,3 +75,8 @@ async def dispose_engine() -> None:
     if _engine is not None:
         await _engine.dispose()
     _engine, _sessionmaker = None, None
+
+
+def rowcount(result: Result[Any]) -> int:
+    """Rows affected by an UPDATE/DELETE (typed helper; execute() returns a CursorResult)."""
+    return cast(CursorResult[Any], result).rowcount

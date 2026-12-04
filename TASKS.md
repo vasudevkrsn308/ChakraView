@@ -45,6 +45,9 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☑ **Neon Postgres connected (2026-12-04)**: 3.10 complete. Migration applied live, `alembic check` clean, pooled round trip + readiness verified.
 - ☑ **Learning (Phase 11, partial, 2026-12-04)**: `/learn` Academy with 4 lessons (phishing, UPI receiving vs paying, OTP/PIN/passwords, fake calls & digital arrest), each with objective, fictional example, takeaway and a 3-question quiz; progress saved on-device (localStorage, guarded) until accounts exist. `/learn/practice` scam-or-genuine simulator (8 fictional messages, 5 scams). `/guides/upi` UPI safety guide. Nav gains "Learn". E2E **100/100**.
 - ☑ **Upstash Redis connected (2026-12-04)**: 3.11 complete (REST backend); live 429 verified.
+- ☑ **Accounts & dashboard (Phase 6 + 10, 2026-12-04)**: register/login/logout, server sessions (keyed-hash tokens, HttpOnly SameSite=Lax), global CSRF (double-submit + Origin), lockout after 10 failures, audit log, sessions list/revoke, password change (signs out other devices), signed-in checks recorded as metadata, save/view/delete reports (server-held 30 min, never client JSON), learning progress sync (best score), dashboard (real data + onboarding), settings, data export, account deletion (cascade). Migration 0002 (scan_records, saved_reports, learning_progress) on dev + test branches. API 85/85, E2E 114/114.
+- ☐ Password reset / email verification: needs an email provider (decision pending).
+- ☐ Apply migrations 0002 to the Neon `production` branch at launch.
 - Not yet: AI (needs Anthropic key), screenshot OCR, reputation providers (keys), accounts/dashboard (needs hosted DB), learning academy, scam alerts, admin.
 
 ## Phase 4 — Public website

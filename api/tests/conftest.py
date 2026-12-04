@@ -1,28 +1,99 @@
+"""Test setup.
+
+Tests run against the Neon `test` branch (TEST_DATABASE_URL in the repo-root .env), never dev
+or production. Each DB test starts from empty tables. Without TEST_DATABASE_URL, DB tests skip.
+"""
+
 import os
-
-os.environ.setdefault("APP_ENV", "test")
-os.environ.setdefault("RATE_LIMIT_BACKEND", "memory")
-# Point at unroutable stores so readiness tests are deterministic without real services.
-os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://x:y@127.0.0.1:1/none")
-os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:1/0")
-
+import subprocess
+import sys
 from collections.abc import AsyncIterator
+from pathlib import Path
 
-import httpx
-import pytest
+ROOT = Path(__file__).resolve().parents[2]
 
-from app.core.ratelimit import _memory_backend
-from app.main import create_app
+
+def _dotenv(path: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip().strip('"')
+    return out
+
+
+_env = _dotenv(ROOT / ".env")
+TEST_DB = os.environ.get("TEST_DATABASE_URL") or _env.get("TEST_DATABASE_URL")
+TEST_DB_DIRECT = os.environ.get("TEST_DATABASE_URL_UNPOOLED") or _env.get(
+    "TEST_DATABASE_URL_UNPOOLED"
+)
+
+os.environ["APP_ENV"] = "test"
+os.environ["RATE_LIMIT_BACKEND"] = "memory"
+os.environ["REDIS_URL"] = "redis://127.0.0.1:1/0"
+os.environ["APP_BASE_URL"] = "http://test"
+os.environ["CORS_ORIGINS"] = "[]"
+if TEST_DB:
+    os.environ["DATABASE_URL"] = TEST_DB
+    os.environ["DATABASE_URL_UNPOOLED"] = TEST_DB_DIRECT or TEST_DB
+else:
+    os.environ["DATABASE_URL"] = "postgresql+asyncpg://x:y@127.0.0.1:1/none"
+
+import httpx  # noqa: E402
+import pytest  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from app.core import cache  # noqa: E402
+from app.core.db import dispose_engine, get_engine  # noqa: E402
+from app.core.ratelimit import _memory_backend  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+CSRF = "test-csrf-token"
+TABLES = "learning_progress, saved_reports, scan_records, audit_events, sessions, auth_tokens, user_preferences, users"
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    if not TEST_DB:
+        skip = pytest.mark.skip(reason="TEST_DATABASE_URL not configured")
+        for item in items:
+            if "db" in item.keywords:
+                item.add_marker(skip)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrate_test_db() -> None:
+    if TEST_DB:
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            cwd=ROOT / "api",
+            check=True,
+            capture_output=True,
+            env=os.environ.copy(),
+        )
 
 
 @pytest.fixture(autouse=True)
-def _reset_limits() -> None:
+async def _isolate(request: pytest.FixtureRequest) -> AsyncIterator[None]:
     _memory_backend.reset()
+    cache.clear_memory()
+    if "db" in request.keywords and TEST_DB:
+        async with get_engine().begin() as conn:
+            await conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+    yield
+    await dispose_engine()  # each test has its own event loop
+
+
+def make_client(app: object | None = None) -> httpx.AsyncClient:
+    transport = httpx.ASGITransport(app=app or create_app())  # type: ignore[arg-type]
+    c = httpx.AsyncClient(
+        transport=transport, base_url="http://test", headers={"X-CSRF-Token": CSRF}
+    )
+    c.cookies.set("cv_csrf", CSRF)
+    return c
 
 
 @pytest.fixture
 async def client() -> AsyncIterator[httpx.AsyncClient]:
-    app = create_app()
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+    async with make_client() as c:
         yield c

@@ -93,6 +93,8 @@ Sync in MVP (timeout 25 s). P1 → `202 {job_id}` + `GET /screenshots/jobs/{id}`
 ### QR (`/qr`)
 No upload endpoint: QR is decoded in the browser. The web posts the decoded string to `/urls/analyze` with `context:"qr"` if it is a URL; non-URL payloads (UPI `upi://pay?...`, text, Wi-Fi) are explained client-side. UPI intents are parsed client-side and shown (payee VPA, name, amount) with warnings; payee VPA can be sent to `/messages/analyze` (`context:"payment"`).
 
+> **Implemented 2026-12-04**: `/auth/{csrf,me,register,login,logout,sessions,password/change}`, `/scans`, `/reports`, `/learning/progress`, `/me/{overview,export}`, `DELETE /me`. Not yet: `/auth/password/{forgot,reset}`, `/auth/email/verify` (need an email provider). Deviations: duplicate register → 409; CSRF required on **all** unsafe methods.
+
 ### Scans & reports (`/scans`, `/reports`)
 | GET | `/scans` | User | `?limit&cursor&kind&classification` | `[ScanRecordSummary]` |
 | DELETE | `/scans/{id}` | User | – | 204 (cascades saved report) |

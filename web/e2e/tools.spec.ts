@@ -57,9 +57,15 @@ test.describe("Scam Detection Center (live API)", () => {
 
 test.describe("Password tools (no network)", () => {
   test("generates a password locally and scores a weak one as weak", async ({ page }) => {
-    const apiCalls: string[] = [];
+    // Typed/generated passwords must never leave the browser. (The site may still ask
+    // "am I signed in?" via GET /auth/me, which carries no password.)
+    const leaks: string[] = [];
+    const typed = ["password123", "correct-Horse-battery-staple-91!"];
     page.on("request", (r) => {
-      if (r.url().includes("/api/")) apiCalls.push(r.url());
+      const body = r.postData() ?? "";
+      const sent = r.url() + body;
+      if (r.method() !== "GET" && r.url().includes("/api/")) leaks.push(`${r.method()} ${r.url()}`);
+      if (typed.some((p) => sent.includes(p))) leaks.push(`password in ${r.url()}`);
     });
     await page.goto("/tools/password");
     const out = page.getByLabel("Generated password");
@@ -72,7 +78,8 @@ test.describe("Password tools (no network)", () => {
     await expect(page.getByText(/^(Very weak|Weak)$/)).toBeVisible({ timeout: 10_000 });
     await page.getByLabel("Type a password to test").fill("correct-Horse-battery-staple-91!");
     await expect(page.getByText(/^(Strong|Very strong)$/)).toBeVisible({ timeout: 10_000 });
-    expect(apiCalls).toEqual([]);
+    const generated = (await out.textContent()) ?? "";
+    expect(leaks.filter((l) => l.includes(generated) || l.startsWith("password") || !l.startsWith("GET"))).toEqual([]);
   });
 });
 

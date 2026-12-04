@@ -128,3 +128,17 @@ async def test_upstash_rest_backend_sends_lua_eval_and_parses_result(
             await backend.hit("rl:k", Limit(3, 10), 3_000)
     finally:
         upstash.set_client(None)
+
+
+def test_rate_limit_multiplier_is_refused_in_production() -> None:
+    from pydantic import ValidationError
+
+    from app.core.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(
+            app_env="production",
+            rate_limit_multiplier=50,
+            session_secret_pepper="x" * 40,  # type: ignore[arg-type]
+            csrf_secret="y" * 40,  # type: ignore[arg-type]
+        )

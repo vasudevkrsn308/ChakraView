@@ -1,8 +1,24 @@
+import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 // Windows-safe absolute path to the API's signed-Python venv interpreter (see MEMORY.md).
 const apiPython = path.join(__dirname, "..", "api", ".venv", "Scripts", "python.exe");
+
+// The test API uses the Neon `test` branch, never dev or production (see MEMORY.md).
+function rootEnv(key: string): string | undefined {
+  try {
+    const line = fs
+      .readFileSync(path.join(__dirname, "..", ".env"), "utf8")
+      .split(/\r?\n/)
+      .find((l) => l.startsWith(`${key}=`));
+    return line?.slice(key.length + 1).trim();
+  } catch {
+    return undefined;
+  }
+}
+const testDb = process.env.TEST_DATABASE_URL ?? rootEnv("TEST_DATABASE_URL");
+const testDbDirect = process.env.TEST_DATABASE_URL_UNPOOLED ?? rootEnv("TEST_DATABASE_URL_UNPOOLED");
 
 /**
  * E2E tests. Uses installed Microsoft Edge so H.264 video (the intro) can really play;
@@ -39,7 +55,12 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 60_000,
       // Tests never touch the real Upstash counters.
-      env: { RATE_LIMIT_BACKEND: "memory", APP_ENV: "development" },
+      env: {
+        RATE_LIMIT_BACKEND: "memory",
+        RATE_LIMIT_MULTIPLIER: "50", // many sign-ups from one machine during a run
+        APP_ENV: "development",
+        ...(testDb ? { DATABASE_URL: testDb, DATABASE_URL_UNPOOLED: testDbDirect ?? testDb } : {}),
+      },
     },
   ],
 });

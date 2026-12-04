@@ -1,18 +1,23 @@
 """POST /api/v1/messages/analyze (API.md §3)."""
 
-from typing import Self
+from typing import Annotated, Self
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import get_session
 from app.core.ratelimit import RateLimit
 from app.core.responses import Envelope, ok
+from app.modules.auth.deps import optional_user
+from app.modules.auth.sessions import CurrentUser
 from app.modules.messages.service import (
     MSG_ENGINE_VERSION,
     CallDescription,
     MessageContext,
     analyze_message,
 )  # fmt: skip
+from app.modules.reports.service import record_scan
 from app.modules.risk.schemas import Assessment
 
 router = APIRouter(prefix="/messages", tags=["messages"])
@@ -41,6 +46,12 @@ class AnalyzeMessageIn(BaseModel):
     response_model=Envelope[Assessment],
     dependencies=[Depends(RateLimit("messages.analyze"))],
 )
-async def analyze(body: AnalyzeMessageIn) -> Envelope[Assessment]:
+async def analyze(
+    body: AnalyzeMessageIn,
+    db: Annotated[AsyncSession, Depends(get_session)],
+    user: Annotated[CurrentUser | None, Depends(optional_user)],
+) -> Envelope[Assessment]:
     result = await analyze_message(body.context, body.text, body.call)
+    if user:
+        await record_scan(db, user, result)
     return ok(result, engine_version=MSG_ENGINE_VERSION)

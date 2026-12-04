@@ -21,7 +21,10 @@ from app.core.ids import uuid7
 
 API_DIR = Path(__file__).resolve().parents[1]
 SQL_KEYWORDS = {"CONSTRAINT", "PRIMARY", "UNIQUE", "FOREIGN", "CHECK"}
-EXPECTED_TABLES = {"users", "sessions", "auth_tokens", "user_preferences", "audit_events"}
+EXPECTED_TABLES = {
+    "users", "sessions", "auth_tokens", "user_preferences", "audit_events",
+    "scan_records", "saved_reports", "learning_progress",
+}  # fmt: skip
 
 
 def _offline_sql() -> str:

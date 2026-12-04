@@ -46,6 +46,10 @@ function subscribe(cb: () => void): () => void {
   };
 }
 
+export function readProgress(): Store {
+  return read();
+}
+
 export function useProgress(): Store {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }

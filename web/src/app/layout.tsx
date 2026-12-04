@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import { INTRO_PREPAINT_SCRIPT } from "@/features/intro/prepaint";
+import { ProgressSync } from "@/features/learn/progress-sync";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <ProgressSync />
       </body>
     </html>
   );

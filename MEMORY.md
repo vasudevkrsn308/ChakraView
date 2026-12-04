@@ -74,11 +74,25 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - **Upstash via REST (2026-12-04)**: the owner supplied REST credentials (URL + token), not a `rediss://` URL, so the limiter has a third backend `upstash` (`app/core/upstash.py`) running the same atomic Lua sliding window via HTTPS `EVAL`. Health check pings it. **The token was pasted in chat, so it should be rotated** in the Upstash console and the new value put in `.env` (`UPSTASH_REDIS_REST_TOKEN`), then restart the API.
 - **E2E isolation**: Playwright starts its own API with `RATE_LIMIT_BACKEND=memory` so tests never consume real Upstash counters. Stop the dev `api` preview server before running E2E, or tests reuse it and may hit real limits. The webServer command uses an absolute Windows path (cmd.exe rejects `.venv/Scripts/...`).
 
+- **Neon branches (2026-12-04)**: `production` (untouched since 0001; do not use locally), `dev` (repo `.env` DATABASE_URL, migrated to 0002), `test` (TEST_DATABASE_URL; pytest truncates all tables before each DB test; Playwright's own API uses it too). Production URLs kept as `PROD_DATABASE_URL*` in `.env` for launch only.
+- **Auth decisions**:
+  - CSRF is enforced in middleware for ALL unsafe `/api/v1` methods (incl. login/register), so new endpoints can't forget it. Web client fetches `/auth/csrf` once and echoes the cookie in `X-CSRF-Token`.
+  - Duplicate sign-up returns **409 with a "sign in instead" message**: a deviation from API.md's silent-201 (no email provider yet to send "already registered" mail). Mitigated by the 5/hour register limit.
+  - Argon2 hashing/verify run via `asyncio.to_thread`; inline hashing stalled every request under concurrent sign-ups (found by E2E under load).
+  - Session token: 256-bit random, stored as HMAC-SHA256 with SESSION_SECRET_PEPPER (dev fallback pepper if unset; production requires ≥32 chars).
+  - Password policy server-side: 10–128 chars, not common/low-variety, no email name. Browser shows zxcvbn strength.
+  - Deliberate sign-out sets `intentional` so RequireAuth doesn't bounce to /login (real bug found by E2E).
+- **Scan records** store: kind, context, classification, confidence, label (domain for links, type for messages), indicator codes, provider statuses, engine version. Never message text. DATABASE.md's `input_fingerprint`/`prompt_version` columns omitted until needed.
+- **Saving reports**: the server keeps the full assessment 30 min in the cache (memory/Upstash) after a signed-in check; `POST /reports {scan_id}` copies it. After 30 min: 409 "run the check again".
+- **Next.js 16 notes**: `/learn/[slug]` exports `instant = false` (a loading.tsx would turn unknown slugs into 200 soft-404s). With Cache Components, previous routes stay mounted but hidden (React Activity), so E2E text queries may need `.filter({ visible: true })`. `turbopack.root` pinned to `web/` because the repo root has a package.json for neon.ts.
+- **Test-only knob**: `RATE_LIMIT_MULTIPLIER` (Playwright API sets 50); Settings refuses ≠1 in production.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (h): **Accounts built.** Neon `dev` (local app) and `test` (automated tests, truncated per test) branches created from `production`. API 85/85, E2E 114/114.
 - 2026-12-04 (g): **Upstash Redis connected** over its REST API (`RATE_LIMIT_BACKEND=upstash`). Readiness `redis: ok`; live test blocked the 21st link check with 429; counters verified in Upstash then deleted. E2E 100/100 (isolated memory API).
 - 2026-12-04 (f): Learning Academy (4 lessons + quizzes), practice simulator, UPI guide. E2E 100/100. Button no longer transitions opacity (axe caught low contrast mid-fade).
 - 2026-12-04 (e): **Neon Postgres connected** (project icy-night-23640808, branch `production`, Postgres 18). Migration 0001 applied; `alembic check` = no drift; app round-trip verified through the pooler; readiness OK via web proxy. E2E 78/78.

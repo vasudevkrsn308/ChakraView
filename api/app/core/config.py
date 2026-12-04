@@ -51,6 +51,8 @@ class Settings(BaseSettings):
 
     # Rate limiting: "redis" (TCP) or "upstash" (REST) when deployed; "memory" only for dev/tests.
     rate_limit_backend: Literal["redis", "upstash", "memory"] = "redis"
+    # Test-only: multiplies every limit (E2E creates many accounts from one IP). Must be 1 in prod.
+    rate_limit_multiplier: int = Field(default=1, ge=1, le=1000)
     # Trust X-Forwarded-For only when the API sits behind our own proxy (the Next.js app).
     trust_forwarded_for: bool = True
 
@@ -112,6 +114,8 @@ class Settings(BaseSettings):
         if self.is_production:
             if self.demo_mode:
                 raise ValueError("DEMO_MODE must be false in production")
+            if self.rate_limit_multiplier != 1:
+                raise ValueError("RATE_LIMIT_MULTIPLIER must be 1 in production")
             if self.rate_limit_backend == "memory":
                 raise ValueError("RATE_LIMIT_BACKEND must be 'redis' or 'upstash' in production")
             for name in ("session_secret_pepper", "csrf_secret"):
