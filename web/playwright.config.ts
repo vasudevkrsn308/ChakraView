@@ -62,6 +62,9 @@ export default defineConfig({
         RATE_LIMIT_BACKEND: "memory",
         RATE_LIMIT_MULTIPLIER: "50", // many sign-ups from one machine during a run
         MAIL_PROVIDER: "outbox", // emails land in api/.outbox for tests to read
+        // No live threat-intel calls in E2E (deterministic; adapters have mocked API tests).
+        SAFE_BROWSING_API_KEY: "",
+        URLHAUS_AUTH_KEY: "",
         APP_BASE_URL: "http://localhost:3000",
         APP_ENV: "development",
         ...(testDb ? { DATABASE_URL: testDb, DATABASE_URL_UNPOOLED: testDbDirect ?? testDb } : {}),

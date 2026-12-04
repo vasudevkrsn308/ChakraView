@@ -28,6 +28,12 @@ class _PendingIntegration:
 
 
 def url_providers() -> list[UrlReputationProvider]:
-    # Keys may already be present; the live adapters land in TASKS.md 7.3.
-    _ = get_settings()
-    return [_PendingIntegration("Google Safe Browsing"), _PendingIntegration("URLhaus")]
+    from app.providers.intel.safe_browsing import SafeBrowsingProvider
+
+    s = get_settings()
+    sb_key = s.safe_browsing_api_key.get_secret_value()
+    safe_browsing: UrlReputationProvider = (
+        SafeBrowsingProvider(sb_key) if sb_key else _PendingIntegration("Google Safe Browsing")
+    )
+    # URLhaus: live adapter pending its key (TASKS.md 7.3).
+    return [safe_browsing, _PendingIntegration("URLhaus")]

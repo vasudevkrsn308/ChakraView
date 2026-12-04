@@ -34,6 +34,11 @@ os.environ["RATE_LIMIT_BACKEND"] = "memory"
 os.environ["REDIS_URL"] = "redis://127.0.0.1:1/0"
 os.environ["APP_BASE_URL"] = "http://test"
 os.environ["CORS_ORIGINS"] = "[]"
+# Tests never call real providers (Google, URLhaus, Resend); adapters have their own mocked tests.
+os.environ["SAFE_BROWSING_API_KEY"] = ""
+os.environ["URLHAUS_AUTH_KEY"] = ""
+os.environ["RESEND_API_KEY"] = ""
+os.environ["MAIL_PROVIDER"] = "console"
 if TEST_DB:
     os.environ["DATABASE_URL"] = TEST_DB
     os.environ["DATABASE_URL_UNPOOLED"] = TEST_DB_DIRECT or TEST_DB

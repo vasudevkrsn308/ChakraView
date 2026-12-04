@@ -36,6 +36,7 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☑ **7.1 Risk engine** (pure; provider matches dominate; honest "unable to verify"; confidence drops per gap)
 - ☑ **7.2 URL engine**: offline PSL, IDN/homoglyph, Indian brand look-alikes (incl. rn→m), userinfo trick, shorteners, risky TLDs, http, ports; `POST /api/v1/urls/analyze`
 - ◐ **7.3 Providers**: interface + honest `not_configured` for Google Safe Browsing and URLhaus. Live adapters need API keys from the owner.
+  - 2026-12-05: Safe Browsing v4 Lookup adapter built (`app/providers/intel/safe_browsing.py`, key in header, match caching, 4 mocked tests). Key in `.env`, but Google answers **403 PERMISSION_DENIED / ACCESS_DENIED** (v4 is deprecated; also tried v5 `urls:search`, same). **Not done** until a live call succeeds. Until then live checks report "Google Safe Browsing could not be reached".
 - ☑ **7.5/7.6 Message engine**: 18-rule India scam pack (OTP/PIN, PIN-to-receive, KYC/blocking, digital arrest, parcel, lottery, upfront fee, guaranteed returns, task jobs, remote apps, APKs, gift-card/crypto, electricity cut, refund lures, secrecy, instant loans, documents) with negation handling; embedded links, UPI IDs, phone numbers; structured **call** checks; `POST /api/v1/messages/analyze`
 - ☑ **7.7 Scam Detection Center** `/check` (link, message, QR, call; screenshot = honest "coming soon") with real per-stage spiral + full report
 - ☑ QR decoding in the browser + UPI payment-QR explanation (Phase 9)
