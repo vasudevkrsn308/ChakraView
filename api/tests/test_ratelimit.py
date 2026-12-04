@@ -1,4 +1,5 @@
 import fakeredis
+import httpx
 import pytest
 from starlette.requests import Request
 
@@ -81,7 +82,8 @@ async def test_backend_failure_fails_closed_for_auth_and_open_otherwise(
 
 
 def test_client_ip_normalisation() -> None:
-    assert client_ip(_request(xff="192.0.2.1, 10.0.0.1")) == "192.0.2.1"
+    # Visitor-supplied X-Forwarded-For is never trusted (security review 2026-12-05).
+    assert client_ip(_request(ip="198.51.100.5", xff="192.0.2.1, 10.0.0.1")) == "198.51.100.5"
     assert client_ip(_request(ip="2001:db8:1:2:3:4:5:6")) == "2001:db8:1:2::/64"
     assert client_ip(_request(ip="::ffff:192.0.2.9")) == "192.0.2.9"
     assert client_ip(_request(ip="not-an-ip")) == "unknown"
@@ -142,3 +144,41 @@ def test_rate_limit_multiplier_is_refused_in_production() -> None:
             session_secret_pepper="x" * 40,  # type: ignore[arg-type]
             csrf_secret="y" * 40,  # type: ignore[arg-type]
         )
+
+
+def _proxied(ip: str, client_hdr: str | None, auth: str | None) -> Request:
+    headers: list[tuple[bytes, bytes]] = []
+    if client_hdr is not None:
+        headers.append((b"x-cv-client-ip", client_hdr.encode()))
+    if auth is not None:
+        headers.append((b"x-cv-proxy-auth", auth.encode()))
+    return Request({"type": "http", "headers": headers, "client": (ip, 1234), "path": "/"})
+
+
+def test_client_ip_header_trusted_only_with_shared_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pydantic import SecretStr
+
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "proxy_shared_secret", SecretStr("s3cret-from-web-proxy"))
+    proxy_peer = "10.1.2.3"
+    assert client_ip(_proxied(proxy_peer, "203.0.113.7", "s3cret-from-web-proxy")) == "203.0.113.7"
+    assert client_ip(_proxied(proxy_peer, "203.0.113.7", "guessed")) == proxy_peer
+    assert client_ip(_proxied(proxy_peer, "203.0.113.7", None)) == proxy_peer
+    assert client_ip(_proxied(proxy_peer, "not-an-ip", "s3cret-from-web-proxy")) == proxy_peer
+
+
+async def test_spoofed_forwarded_for_cannot_dodge_limits(client: httpx.AsyncClient) -> None:
+    for i in range(20):
+        r = await client.post(
+            "/api/v1/urls/analyze",
+            json={"url": "example.com"},
+            headers={"X-Forwarded-For": f"203.0.113.{i}"},
+        )
+        assert r.status_code == 200
+    r = await client.post(
+        "/api/v1/urls/analyze",
+        json={"url": "example.com"},
+        headers={"X-Forwarded-For": "203.0.113.250"},
+    )
+    assert r.status_code == 429

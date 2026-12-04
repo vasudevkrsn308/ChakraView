@@ -75,8 +75,20 @@ export function markSignedOut() {
 
 export { apiRequest };
 
-/** Only allow same-site relative redirects after sign-in (no open redirects). */
+const PROBE_ORIGIN = "https://chakraview.invalid";
+
+/**
+ * Only same-site paths after sign-in (no open redirects). Browsers silently drop tabs and
+ * newlines in URLs and treat "\\" like "/", so "/<tab>/evil.com" would become "//evil.com".
+ * Reject control characters and backslashes, then confirm the parsed origin is unchanged.
+ */
 export function safeNext(raw: string | null, fallback = "/dashboard"): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
-  return raw;
+  if (!raw || /[\u0000-\u001F\u007F\\]/.test(raw) || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  try {
+    const url = new URL(raw, PROBE_ORIGIN);
+    if (url.origin !== PROBE_ORIGIN) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }

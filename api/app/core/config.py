@@ -59,8 +59,9 @@ class Settings(BaseSettings):
     rate_limit_backend: Literal["redis", "upstash", "memory"] = "redis"
     # Test-only: multiplies every limit (E2E creates many accounts from one IP). Must be 1 in prod.
     rate_limit_multiplier: int = Field(default=1, ge=1, le=1000)
-    # Trust X-Forwarded-For only when the API sits behind our own proxy (the Next.js app).
-    trust_forwarded_for: bool = True
+    # Shared secret the web app's proxy.ts sends with the visitor's real IP (see client_ip.py).
+    # Never trust X-Forwarded-For directly: visitors can set it to anything.
+    proxy_shared_secret: SecretStr = SecretStr("")
 
     @property
     def database_is_pooled(self) -> bool:
@@ -129,7 +130,7 @@ class Settings(BaseSettings):
                 raise ValueError("RATE_LIMIT_MULTIPLIER must be 1 in production")
             if self.rate_limit_backend == "memory":
                 raise ValueError("RATE_LIMIT_BACKEND must be 'redis' or 'upstash' in production")
-            for name in ("session_secret_pepper", "csrf_secret"):
+            for name in ("session_secret_pepper", "csrf_secret", "proxy_shared_secret"):
                 if len(getattr(self, name).get_secret_value()) < 32:
                     raise ValueError(f"{name.upper()} must be set (>= 32 chars) in production")
         return self

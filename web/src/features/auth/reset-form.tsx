@@ -2,18 +2,26 @@
 
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/states";
 import { ApiError, apiPost } from "@/lib/api/client";
 import { markSignedOut } from "./session";
 
+/** Reset code from "#token=…" (never sent to servers), or a legacy "?token=…" link. */
+function readToken(): string {
+  const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("token");
+  return fromHash ?? new URLSearchParams(window.location.search).get("token") ?? "";
+}
+const noSubscribe = () => () => {};
+
 export function ResetForm() {
   const id = useId();
-  const params = useSearchParams();
-  // Read once, then remove the secret from the address bar and browser history.
-  const [token] = useState(() => params.get("token") ?? "");
+  // null while prerendering (no URL on the server); the real value on the client.
+  const urlToken = useSyncExternalStore(noSubscribe, readToken, () => null);
+  // Keep it after we wipe it from the address bar.
+  const [kept, setKept] = useState<string | null>(null);
+  const token = kept ?? urlToken;
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,8 +30,14 @@ export function ResetForm() {
   const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
-    if (window.location.search.includes("token=")) window.history.replaceState(null, "", "/reset-password");
-  }, []);
+    if (urlToken && kept === null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- keep the secret, then remove it from the URL
+      setKept(urlToken);
+      window.history.replaceState(null, "", "/reset-password");
+    }
+  }, [urlToken, kept]);
+
+  if (token === null) return null; // first paint on the server: nothing to show yet
 
   if (!token) {
     return (

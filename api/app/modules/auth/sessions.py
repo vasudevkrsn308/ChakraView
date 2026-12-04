@@ -9,6 +9,7 @@ from fastapi import Request, Response
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.client_ip import raw_client_ip
 from app.core.config import get_settings
 from app.modules.audit.service import ip_prefix
 from app.modules.auth.security import new_token, token_hash
@@ -68,11 +69,7 @@ def ua_label(user_agent: str | None) -> str | None:
 
 
 def client_ip(request: Request) -> str | None:
-    if get_settings().trust_forwarded_for:
-        fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-        if fwd:
-            return fwd
-    return request.client.host if request.client else None
+    return raw_client_ip(request)
 
 
 def _cookie_secure() -> bool:

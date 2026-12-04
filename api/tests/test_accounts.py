@@ -98,6 +98,9 @@ async def test_account_locks_after_repeated_failures(client: httpx.AsyncClient) 
         )
     locked = await scalar("select locked_until is not null from users")
     assert locked is True
+    # A locked account answers like any rate-limited email, so lockout doesn't reveal accounts.
+    r = await client.post("/api/v1/auth/login", json={"email": "asha@example.com", "password": PW})
+    assert r.status_code == 429 and r.json()["error"]["message"].startswith("Too many requests.")
 
 
 async def test_audit_log_records_auth_events_without_secrets(client: httpx.AsyncClient) -> None:

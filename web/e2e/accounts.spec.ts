@@ -117,3 +117,12 @@ test("signing up twice with the same email offers sign-in", async ({ page, brows
   await expect(p2.getByRole("link", { name: "Sign in instead" })).toBeVisible();
   await other.close();
 });
+
+test("sign-in redirect can't be pointed at another website", async ({ page }) => {
+  // "/<TAB>/example.org" becomes "//example.org" once a browser strips the tab.
+  await page.goto("/register?next=%2F%09%2Fexample.org");
+  await page.getByLabel("Email address").fill(unique());
+  await page.getByLabel("Create a password").fill(PW);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page).toHaveURL(/^http:\/\/localhost:3000\/dashboard$/, { timeout: 20_000 });
+});

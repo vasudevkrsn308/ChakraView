@@ -15,6 +15,7 @@ from typing import Protocol
 from fastapi import Request
 
 from app.core import upstash
+from app.core.client_ip import raw_client_ip
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.ids import uuid7
@@ -148,13 +149,8 @@ def get_backend() -> Backend:
 
 
 def client_ip(request: Request) -> str:
-    """Client address. X-Forwarded-For is honoured only when we sit behind our own proxy."""
-    raw = ""
-    if get_settings().trust_forwarded_for:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        raw = forwarded.split(",")[0].strip()
-    if not raw and request.client:
-        raw = request.client.host
+    """Rate-limit key for the caller's address (IPv6 collapsed to /64). See core/client_ip.py."""
+    raw = raw_client_ip(request) or ""
     try:
         ip = ipaddress.ip_address(raw)
     except ValueError:

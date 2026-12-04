@@ -90,7 +90,7 @@ async def csrf(request: Request, response: Response) -> Envelope[CsrfOut]:
         token,
         max_age=60 * 60 * 24 * 30,
         httponly=False,  # double-submit: the page reads it and echoes it in a header
-        secure=request.url.scheme == "https",
+        secure=get_settings().app_base_url.startswith("https://"),
         samesite="lax",
         path="/",
     )
@@ -165,7 +165,7 @@ async def login(
         raise AppError(
             "RATE_LIMITED",
             429,
-            "Too many failed attempts. Please try again in 15 minutes.",
+            "Too many requests. Please try again in 15 minutes.",
             headers={"Retry-After": "900"},
         )
 
@@ -358,7 +358,8 @@ async def forgot_password(
         db.add(token)
         await record(db, "auth.password.reset_requested", actor_id=user.id, ip=client_ip(request))
         await db.commit()
-        link = f"{get_settings().app_base_url.rstrip('/')}/reset-password?token={raw}"
+        # After '#': browsers never send the fragment to servers, so it stays out of access logs.
+        link = f"{get_settings().app_base_url.rstrip('/')}/reset-password#token={raw}"
         # Sent after the response so timing doesn't reveal whether the account exists.
         background.add_task(_send_reset_email, user.email, link, str(token.id))
     return ok(

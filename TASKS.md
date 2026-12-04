@@ -51,6 +51,9 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☑ **Forgot / reset password (2026-12-05)**: `/forgot-password`, `/reset-password`, "Forgot password?" on sign-in. Same answer for unknown emails, emails sent after the response, 30-min single-use links stored hashed, newest link only, 3/hour per email, reset signs out every device. Mail providers: console (dev), outbox (tests), Resend (production; enforced). API 91/91, E2E 156/156.
 - ☑ **Cyber Complaint Assistant (PRD #21, 2026-12-05)**: `/complaint`: 5 guided steps (what happened, when/how, money + multiple payments with UTRs, suspect details, description) → plain-text summary with copy/download/print, urgent 1930 band when money was lost, next steps, evidence checklist. 100% client-side (E2E asserts no typed detail appears in any request). Linked from help, tools, footer, dashboard. E2E 164/164.
 
+- ☑ **Security review (2026-12-05)**: see SECURITY_REVIEW.md. Fixed: XFF rate-limit bypass (High), open redirect after sign-in (Medium), reset token in query string, CSRF cookie Secure flag, lockout message enumeration (Low). Deps and git history clean. API 93/93, E2E 166/166.
+- ☐ Launch: least-privilege DB role for the app; email verification (after Resend); set PROXY_SHARED_SECRET + CLIENT_IP_HEADER on the host.
+
 ### End-of-project sign-ups (owner: "do that in last")
 - ☐ Connect Resend (owner signs up, pastes `RESEND_API_KEY`, sets `MAIL_PROVIDER=resend`). Free plan without a verified domain only delivers to the owner's own address.
 - ☐ Email verification on sign-up (same mail plumbing; not started).

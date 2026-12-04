@@ -45,12 +45,12 @@ test("forgot password: email link resets the password and old one stops working"
 
   const mail = await latestEmailTo(email);
   expect(mail.subject).toBe("Reset your ChakraView password");
-  const link = mail.text.match(/http:\/\/localhost:3000\/reset-password\?token=[\w-]+/)?.[0];
+  const link = mail.text.match(/http:\/\/localhost:3000\/reset-password#token=[\w-]+/)?.[0];
   expect(link).toBeTruthy();
 
   await page.goto(link!);
   await expect(page.getByRole("heading", { name: "Choose a new password" })).toBeVisible();
-  await expect(page).toHaveURL(/\/reset-password$/); // secret removed from the address bar
+  await expect(page).toHaveURL(/\/reset-password$/); // secret removed from the address bar (incl. the #fragment)
   await page.getByLabel("New password").fill(NEW_PW);
   await page.getByLabel("Type it again").fill("does-not-match-12");
   await page.getByRole("button", { name: "Save new password" }).click();
@@ -59,7 +59,9 @@ test("forgot password: email link resets the password and old one stops working"
   await page.getByRole("button", { name: "Save new password" }).click();
   await expect(page.getByRole("heading", { name: "Password changed" })).toBeVisible({ timeout: 20_000 });
 
-  // The same link can't be used twice.
+  // The same link can't be used twice. (Open it fresh, as from the email: a fragment-only
+  // change on the same page would not reload it.)
+  await page.goto("about:blank");
   await page.goto(link!);
   await page.getByLabel("New password").fill("another-good-one-77");
   await page.getByLabel("Type it again").fill("another-good-one-77");

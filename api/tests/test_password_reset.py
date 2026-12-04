@@ -27,7 +27,7 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
 
 def token_from(mail: dict[str, Any]) -> str:
-    m = re.search(r"/reset-password\?token=([A-Za-z0-9_-]+)", mail["text"])
+    m = re.search(r"/reset-password#token=([A-Za-z0-9_-]+)", mail["text"])
     assert m, mail["text"]
     return m.group(1)
 
@@ -51,7 +51,9 @@ async def test_unknown_and_known_emails_get_identical_answers(
     assert unknown.json()["data"] == known.json()["data"]
     assert len(outbox) == 1 and outbox[0]["to"] == "asha@example.com"
     assert "expires in 30 minutes" in outbox[0]["text"]
-    assert "http://test/reset-password?token=" in outbox[0]["text"]
+    # Token in the fragment: never sent to servers, so never in access logs.
+    assert "http://test/reset-password#token=" in outbox[0]["text"]
+    assert "?token=" not in outbox[0]["text"]
 
 
 @pytest.mark.db
