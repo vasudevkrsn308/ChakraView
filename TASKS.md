@@ -56,7 +56,7 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☐ Launch: run role script + switch DATABASE_URL on production; uptime monitor; schedule daily snapshot; email verification (after Resend); set PROXY_SHARED_SECRET + CLIENT_IP_HEADER on the host.
 
 ### End-of-project sign-ups (owner: "do that in last")
-- ☐ Connect Resend (owner signs up, pastes `RESEND_API_KEY`, sets `MAIL_PROVIDER=resend`). Free plan without a verified domain only delivers to the owner's own address.
+- ✔ Connect Resend (2026-12-05: key in `.env`, `MAIL_PROVIDER=resend`, test send to delivered@resend.dev accepted). Still needs a verified domain (with hosting) before mail reaches anyone but the owner. Free plan without a verified domain only delivers to the owner's own address.
 - ☐ Email verification on sign-up (same mail plumbing; not started).
 - ☐ Apply migrations 0002 to the Neon `production` branch at launch.
 - Not yet: AI (needs Anthropic key), screenshot OCR, reputation providers (keys), accounts/dashboard (needs hosted DB), learning academy, scam alerts, admin.
