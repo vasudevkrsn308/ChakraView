@@ -87,11 +87,15 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - **Next.js 16 notes**: `/learn/[slug]` exports `instant = false` (a loading.tsx would turn unknown slugs into 200 soft-404s). With Cache Components, previous routes stay mounted but hidden (React Activity), so E2E text queries may need `.filter({ visible: true })`. `turbopack.root` pinned to `web/` because the repo root has a package.json for neon.ts.
 - **Test-only knob**: `RATE_LIMIT_MULTIPLIER` (Playwright API sets 50); Settings refuses ≠1 in production.
 
+- **Guides** are data (`web/src/content/guides.ts`) rendered by one page; adding a guide = one object. App menu steps are phrased as "where to look" with a reviewed date, because app UIs change. Banking guide avoids quoting RBI liability day-counts (unverified); it only says reporting speed matters.
+- **Senior mode** = `html[data-senior="on"]` set by the pre-paint script from `localStorage["cv.senior"]`; root font-size 118.75% (everything is rem-based), no animations/transitions/paper grain, intro skipped. Device-only for now.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (i): Guides (banking, WhatsApp, shopping, seniors + UPI moved to shared page) and larger-text senior mode. E2E 142/142.
 - 2026-12-04 (h): **Accounts built.** Neon `dev` (local app) and `test` (automated tests, truncated per test) branches created from `production`. API 85/85, E2E 114/114.
 - 2026-12-04 (g): **Upstash Redis connected** over its REST API (`RATE_LIMIT_BACKEND=upstash`). Readiness `redis: ok`; live test blocked the 21st link check with 429; counters verified in Upstash then deleted. E2E 100/100 (isolated memory API).
 - 2026-12-04 (f): Learning Academy (4 lessons + quizzes), practice simulator, UPI guide. E2E 100/100. Button no longer transitions opacity (axe caught low contrast mid-fade).

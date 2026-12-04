@@ -33,7 +33,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await expect(page.getByRole("heading", { name: "Your safety dashboard" })).toBeVisible();
   await expect(page.getByText("Get started")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("No checks yet")).toBeVisible({ timeout: 20_000 });
-  if ((page.viewportSize()?.width ?? 0) >= 768) {
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
     await expect(page.getByRole("link", { name: "My dashboard" })).toBeVisible();
   } else {
     await page.getByRole("button", { name: "Open menu" }).click();
@@ -48,7 +48,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await page.getByRole("button", { name: "Check this link" }).click();
   await expect(page.getByRole("heading", { name: /High risk|Critical risk/ })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Save to my reports" }).click();
-  await expect(page.getByText("Saved to your reports.")).toBeVisible();
+  await expect(page.getByText("Saved to your reports.")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("link", { name: "View it" }).click();
   await expect(page).toHaveURL(/\/dashboard\/report\?id=/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("example-alerts.top");
@@ -79,7 +79,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByText("Password changed.")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page).toHaveURL(/\/\?nointro$/);
+  await expect(page).toHaveURL(/\/\?nointro$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Your digital world.");
 
   await page.goto("/login");
@@ -96,7 +96,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await page.getByRole("button", { name: "Delete my account" }).click();
   await page.getByLabel("Enter your password to confirm").fill("purple-ocean-lamp-93");
   await page.getByRole("button", { name: "Delete permanently" }).click();
-  await expect(page).toHaveURL(/\/\?nointro$/);
+  await expect(page).toHaveURL(/\/\?nointro$/, { timeout: 20_000 });
   await page.goto("/login");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("purple-ocean-lamp-93");

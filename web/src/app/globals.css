@@ -172,6 +172,27 @@ html[data-intro="play"] .reveal {
   background-image: none;
 }
 
+/* ---------- Larger text & simpler view (DESIGN.md §11 senior mode) ----------
+ * Everything is sized in rem, so raising the root size scales text, controls and spacing
+ * together (16px -> 19px). Decorative texture and motion are switched off.
+ */
+html[data-senior="on"] {
+  font-size: 118.75%;
+}
+html[data-senior="on"] body {
+  line-height: 1.7;
+}
+html[data-senior="on"] .paper-grain {
+  background-image: none;
+}
+html[data-senior="on"] *,
+html[data-senior="on"] *::before,
+html[data-senior="on"] *::after {
+  animation: none !important;
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

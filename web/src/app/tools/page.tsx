@@ -1,6 +1,6 @@
 import {
-  ArrowRight, FileImage, Gamepad2, GraduationCap, IndianRupee, KeyRound, LifeBuoy, Link2, MessageSquareText,
-  Phone, QrCode,
+  ArrowRight, FileImage, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
+  Link2, MessageCircle, MessageSquareText, Phone, QrCode, ShoppingCart,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
@@ -37,7 +37,18 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   },
   {
     title: "Money & payments",
-    tools: [{ title: "UPI safety guide", body: "Six rules that stop most UPI scams.", href: "/guides/upi", icon: IndianRupee }],
+    tools: [
+      { title: "UPI safety guide", body: "Six rules that stop most UPI scams.", href: "/guides/upi", icon: IndianRupee },
+      { title: "Banking safety guide", body: "What your bank will never ask, and settings that protect you.", href: "/guides/banking", icon: Landmark },
+      { title: "Safe online shopping", body: "Spot fake shops, offers and delivery tricks.", href: "/guides/shopping", icon: ShoppingCart },
+    ],
+  },
+  {
+    title: "Accounts & social media",
+    tools: [
+      { title: "WhatsApp safety guide", body: "Lock your account and spot common WhatsApp scams.", href: "/guides/whatsapp", icon: MessageCircle },
+      { title: "Golden rules for seniors", body: "Five simple, large-print rules to share with family.", href: "/guides/seniors", icon: HeartHandshake },
+    ],
   },
   {
     title: "Learn & practise",

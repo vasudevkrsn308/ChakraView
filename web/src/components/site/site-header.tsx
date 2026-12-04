@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Dialog } from "@/components/ui/dialog";
+import { SeniorToggle } from "@/features/a11y/senior-mode";
 import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 
@@ -13,6 +14,7 @@ export const NAV = [
   { href: "/check", label: "Check something" },
   { href: "/tools", label: "Tools" },
   { href: "/learn", label: "Learn" },
+  { href: "/guides", label: "Guides" },
   { href: "/help", label: "Get help now" },
   { href: "/about", label: "About" },
 ] as const;
@@ -34,7 +36,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="ChakraView home" className="rounded-sm">
           <Logo height={32} />
         </Link>
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -56,7 +58,8 @@ export function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className="hidden min-w-28 justify-end md:flex">
+        <div className="hidden min-w-28 items-center justify-end gap-2 lg:flex">
+          <SeniorToggle />
           {account && (
             <Link
               href={account.href}
@@ -66,7 +69,7 @@ export function SiteHeader() {
             </Link>
           )}
         </div>
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Dialog
             open={open}
             onOpenChange={setOpen}
@@ -96,6 +99,9 @@ export function SiteHeader() {
                     </Link>
                   </li>
                 ))}
+                <li className="mt-2 border-t border-line px-3 pt-4">
+                  <SeniorToggle variant="full" />
+                </li>
                 {account && (
                   <li className="mt-2 border-t border-line pt-2">
                     <Link

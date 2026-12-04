@@ -1,0 +1,53 @@
+"use client";
+
+import { ALargeSmall } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { cn } from "@/lib/cn";
+import { SENIOR_KEY } from "@/features/intro/prepaint";
+
+const EVENT = "cv-senior-mode";
+
+function read(): boolean {
+  return document.documentElement.getAttribute("data-senior") === "on";
+}
+
+function subscribe(cb: () => void) {
+  window.addEventListener(EVENT, cb);
+  return () => window.removeEventListener(EVENT, cb);
+}
+
+export function setSeniorMode(on: boolean) {
+  if (on) document.documentElement.setAttribute("data-senior", "on");
+  else document.documentElement.removeAttribute("data-senior");
+  try {
+    if (on) localStorage.setItem(SENIOR_KEY, "1");
+    else localStorage.removeItem(SENIOR_KEY);
+  } catch {
+    /* storage blocked: still works for this visit */
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function useSeniorMode(): boolean {
+  return useSyncExternalStore(subscribe, read, () => false);
+}
+
+/** "Larger text & simpler view" switch (aria-pressed toggle button). */
+export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "full" }) {
+  const on = useSeniorMode();
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => setSeniorMode(!on)}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-[var(--radius-control)] border font-medium transition-colors",
+        variant === "compact" ? "h-10 px-3 text-[0.9375rem]" : "h-12 px-4 text-base",
+        on ? "border-ink-900 bg-ink-900 text-[var(--surface)]" : "border-line-strong text-ink-900 hover:bg-paper-sunken",
+      )}
+    >
+      <ALargeSmall aria-hidden="true" className="size-5" />
+      {variant === "compact" ? "Larger text" : on ? "Larger text is on" : "Turn on larger text"}
+    </button>
+  );
+}

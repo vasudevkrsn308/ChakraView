@@ -15,7 +15,12 @@ const PAGES = [
   "/learn",
   "/learn/spot-a-phishing-message",
   "/learn/practice",
+  "/guides",
   "/guides/upi",
+  "/guides/banking",
+  "/guides/whatsapp",
+  "/guides/shopping",
+  "/guides/seniors",
   "/login",
   "/register",
   "/dev/gallery",
@@ -51,6 +56,7 @@ test("security headers are set on pages", async ({ request }) => {
 });
 
 test("no horizontal scroll at phone width", async ({ page }) => {
+  test.setTimeout(120_000); // visits every page
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of PAGES) {
     await page.goto(path);

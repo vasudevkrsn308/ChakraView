@@ -84,7 +84,7 @@ test.describe("Password tools (no network)", () => {
 });
 
 test("every nav link leads to a real page", async ({ page }) => {
-  for (const path of ["/check", "/tools", "/learn", "/help", "/about", "/privacy", "/terms", "/tools/password", "/guides/upi", "/learn/practice"]) {
+  for (const path of ["/check", "/tools", "/learn", "/help", "/about", "/privacy", "/terms", "/tools/password", "/guides/upi", "/learn/practice", "/guides", "/guides/banking", "/guides/whatsapp", "/guides/shopping", "/guides/seniors"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

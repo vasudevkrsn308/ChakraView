@@ -1,4 +1,4 @@
-import { ArrowRight, Gamepad2 } from "lucide-react";
+import { ArrowRight, BookOpen, Gamepad2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
@@ -33,6 +33,20 @@ export default function LearnPage() {
           <span className="inline-flex items-center gap-1 font-semibold">
             Start practising <ArrowRight aria-hidden="true" className="size-4" />
           </span>
+        </Link>
+
+        <Link
+          href="/guides"
+          className="flex items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 hover:border-ink-700"
+        >
+          <span className="flex items-start gap-3">
+            <BookOpen aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-brand" strokeWidth={1.75} />
+            <span className="flex flex-col">
+              <span className="font-semibold text-ink-900">Safety guides</span>
+              <span className="text-ink-700">UPI, banking, WhatsApp, online shopping, and golden rules for seniors.</span>
+            </span>
+          </span>
+          <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-ink-500" />
         </Link>
 
         <section aria-labelledby="lessons-h" className="flex flex-col gap-4">
