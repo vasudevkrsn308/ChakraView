@@ -193,6 +193,27 @@ html[data-senior="on"] *::after {
   transition-delay: 0ms !important;
 }
 
+/* ---------- Printing (complaint summary) ---------- */
+@media print {
+  header,
+  footer,
+  .skip-link,
+  .complaint-no-print,
+  nextjs-portal {
+    display: none !important;
+  }
+  body,
+  .paper-grain {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .complaint-print {
+    border: none !important;
+    padding: 0 !important;
+    font-size: 11pt !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

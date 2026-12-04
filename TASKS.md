@@ -49,6 +49,9 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☑ **Guides & senior mode (2026-12-04)**: `/guides` index + shared `/guides/[slug]` page for UPI, banking, WhatsApp, online shopping and "five golden rules" for seniors (content in `web/src/content/guides.ts`, reviewed date on each, share button). "Larger text & simpler view" switch (header/menu + seniors guide): 16→19 px root, no texture/motion/intro, applied before paint, remembered on device. Header collapses to the menu below 1024 px. E2E 142/142.
 - ☐ Save larger-text preference to the account (`user_preferences.senior_mode` exists; needs `/me/preferences`).
 - ☑ **Forgot / reset password (2026-12-05)**: `/forgot-password`, `/reset-password`, "Forgot password?" on sign-in. Same answer for unknown emails, emails sent after the response, 30-min single-use links stored hashed, newest link only, 3/hour per email, reset signs out every device. Mail providers: console (dev), outbox (tests), Resend (production; enforced). API 91/91, E2E 156/156.
+- ☑ **Cyber Complaint Assistant (PRD #21, 2026-12-05)**: `/complaint`: 5 guided steps (what happened, when/how, money + multiple payments with UTRs, suspect details, description) → plain-text summary with copy/download/print, urgent 1930 band when money was lost, next steps, evidence checklist. 100% client-side (E2E asserts no typed detail appears in any request). Linked from help, tools, footer, dashboard. E2E 164/164.
+
+### End-of-project sign-ups (owner: "do that in last")
 - ☐ Connect Resend (owner signs up, pastes `RESEND_API_KEY`, sets `MAIL_PROVIDER=resend`). Free plan without a verified domain only delivers to the owner's own address.
 - ☐ Email verification on sign-up (same mail plumbing; not started).
 - ☐ Apply migrations 0002 to the Neon `production` branch at launch.

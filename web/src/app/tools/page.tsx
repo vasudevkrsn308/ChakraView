@@ -1,5 +1,5 @@
 import {
-  ArrowRight, FileImage, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
+  ArrowRight, ClipboardList, FileImage, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
   Link2, MessageCircle, MessageSquareText, Phone, QrCode, ShoppingCart,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
@@ -59,7 +59,10 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   },
   {
     title: "When something has happened",
-    tools: [{ title: "Emergency steps", body: "Lost money, shared an OTP, account hacked: what to do now.", href: "/help", icon: LifeBuoy }],
+    tools: [
+      { title: "Emergency steps", body: "Lost money, shared an OTP, account hacked: what to do now.", href: "/help", icon: LifeBuoy },
+      { title: "Complaint assistant", body: "Prepare a clear summary for 1930 and cybercrime.gov.in.", href: "/complaint", icon: ClipboardList },
+    ],
   },
 ];
 

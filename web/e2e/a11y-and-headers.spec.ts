@@ -24,6 +24,7 @@ const PAGES = [
   "/login",
   "/register",
   "/forgot-password",
+  "/complaint",
   "/reset-password?token=example-token-for-a11y-check-only",
   "/dev/gallery",
 ];

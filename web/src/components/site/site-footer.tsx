@@ -28,6 +28,9 @@ export function SiteFooter() {
           <Link href="/help" className="w-fit text-ink-700 underline-offset-2 hover:underline">
             Step-by-step help
           </Link>
+          <Link href="/complaint" className="w-fit text-ink-700 underline-offset-2 hover:underline">
+            Prepare a complaint
+          </Link>
           <p className="text-xs text-ink-500">India&apos;s official helpline and portal. Verified 4 Dec 2026.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">

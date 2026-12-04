@@ -121,6 +121,17 @@ export function Dashboard() {
         <Stat icon={BookOpenCheck} label="Lessons completed" value={`${overview.lessons_completed} of ${overview.lessons_total}`} />
       </div>
 
+      <Link
+        href="/complaint"
+        className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 hover:border-ink-700"
+      >
+        <span className="flex flex-col">
+          <span className="font-semibold text-ink-900">Something went wrong?</span>
+          <span className="text-ink-700">Prepare a cybercrime complaint for 1930 and cybercrime.gov.in.</span>
+        </span>
+        <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-ink-500" />
+      </Link>
+
       <section aria-labelledby="recent-h" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="recent-h" className="text-xl font-semibold text-ink-900">
