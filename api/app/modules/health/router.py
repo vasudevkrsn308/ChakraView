@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from app.core import upstash
 from app.core.config import get_settings
 from app.core.db import ping_db
 from app.core.logging import log
@@ -45,11 +46,15 @@ async def _check(name: str, coro: object) -> CheckStatus:
 @router.get("/ready", response_model=Envelope[Ready])
 async def ready() -> JSONResponse:
     # Redis only matters where it's in use (rate limits); local dev may use the memory limiter.
-    uses_redis = get_settings().rate_limit_backend == "redis"
-    if uses_redis:
+    backend = get_settings().rate_limit_backend
+    if backend == "redis":
         db, redis = await asyncio.gather(
             _check("database", ping_db()),
             _check("redis", get_redis().ping()),  # pyright: ignore[reportUnknownMemberType]
+        )
+    elif backend == "upstash":
+        db, redis = await asyncio.gather(
+            _check("database", ping_db()), _check("redis", upstash.command("PING"))
         )
     else:
         db, redis = await _check("database", ping_db()), "not_used"

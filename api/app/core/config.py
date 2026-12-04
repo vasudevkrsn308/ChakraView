@@ -45,8 +45,12 @@ class Settings(BaseSettings):
     virustotal_api_key: SecretStr = SecretStr("")
     hibp_api_key: SecretStr = SecretStr("")
 
-    # Rate limiting: "redis" in every deployed environment; "memory" only for local dev/tests.
-    rate_limit_backend: Literal["redis", "memory"] = "redis"
+    # Upstash Redis over HTTPS (REST). Used when RATE_LIMIT_BACKEND=upstash.
+    upstash_redis_rest_url: str | None = None
+    upstash_redis_rest_token: SecretStr = SecretStr("")
+
+    # Rate limiting: "redis" (TCP) or "upstash" (REST) when deployed; "memory" only for dev/tests.
+    rate_limit_backend: Literal["redis", "upstash", "memory"] = "redis"
     # Trust X-Forwarded-For only when the API sits behind our own proxy (the Next.js app).
     trust_forwarded_for: bool = True
 
@@ -108,8 +112,8 @@ class Settings(BaseSettings):
         if self.is_production:
             if self.demo_mode:
                 raise ValueError("DEMO_MODE must be false in production")
-            if self.rate_limit_backend != "redis":
-                raise ValueError("RATE_LIMIT_BACKEND must be 'redis' in production")
+            if self.rate_limit_backend == "memory":
+                raise ValueError("RATE_LIMIT_BACKEND must be 'redis' or 'upstash' in production")
             for name in ("session_secret_pepper", "csrf_secret"):
                 if len(getattr(self, name).get_secret_value()) < 32:
                     raise ValueError(f"{name.upper()} must be set (>= 32 chars) in production")

@@ -90,3 +90,41 @@ def test_client_ip_normalisation() -> None:
 def test_unknown_bucket_is_a_programming_error() -> None:
     with pytest.raises(ValueError):
         ratelimit.RateLimit("does.not.exist")
+
+
+async def test_upstash_rest_backend_sends_lua_eval_and_parses_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json
+
+    import httpx
+
+    from app.core import upstash
+    from app.core.ratelimit import UpstashRestBackend
+
+    seen: list[list[str]] = []
+    replies = iter([{"result": [1, 0]}, {"result": [0, 4200]}, {"error": "ERR boom"}])
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["authorization"] == "Bearer test-token"
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=next(replies))
+
+    upstash.set_client(
+        httpx.AsyncClient(
+            base_url="https://example.upstash.io",
+            headers={"Authorization": "Bearer test-token"},
+            transport=httpx.MockTransport(handler),
+        )
+    )
+    try:
+        backend = UpstashRestBackend()
+        ok = await backend.hit("rl:k", Limit(3, 10), 1_000)
+        assert ok.allowed
+        assert seen[0][0] == "EVAL" and seen[0][2] == "1" and seen[0][3] == "rl:k"
+        blocked = await backend.hit("rl:k", Limit(3, 10), 2_000)
+        assert not blocked.allowed and blocked.retry_after_s == 5
+        with pytest.raises(upstash.UpstashError):
+            await backend.hit("rl:k", Limit(3, 10), 3_000)
+    finally:
+        upstash.set_client(None)

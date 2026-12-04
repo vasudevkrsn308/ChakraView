@@ -14,6 +14,7 @@ from typing import Protocol
 
 from fastapi import Request
 
+from app.core import upstash
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.ids import uuid7
@@ -93,6 +94,24 @@ class RedisBackend:
         return Decision(bool(allowed), math.ceil(retry_ms / 1000) if not allowed else 0)
 
 
+class UpstashRestBackend:
+    """Same atomic Lua sliding window, executed by Upstash over HTTPS."""
+
+    async def hit(self, key: str, limit: Limit, now_ms: int) -> Decision:
+        result = await upstash.command(
+            "EVAL",
+            _SLIDING_WINDOW_LUA,
+            1,
+            key,
+            now_ms,
+            limit.window_s * 1000,
+            limit.max_requests,
+            str(uuid7()),
+        )
+        allowed, retry_ms = int(result[0]), int(result[1])
+        return Decision(bool(allowed), math.ceil(retry_ms / 1000) if not allowed else 0)
+
+
 class MemoryBackend:
     """Single-process only. Never used in production (enforced by Settings)."""
 
@@ -119,8 +138,11 @@ _memory_backend = MemoryBackend()
 
 
 def get_backend() -> Backend:
-    if get_settings().rate_limit_backend == "memory":
+    backend = get_settings().rate_limit_backend
+    if backend == "memory":
         return _memory_backend
+    if backend == "upstash":
+        return UpstashRestBackend()
     return RedisBackend()
 
 

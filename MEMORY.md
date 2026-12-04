@@ -69,11 +69,17 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 
 - **Learning content** lives in `web/src/content/lessons.ts` and `practice.ts` (reviewed, static; all examples fictional with `.test` links and masked numbers). Learning progress is device-only until accounts; migrate to the `learning_progress` table later.
 
+- **Neon agent tooling (2026-12-04, owner request)**: project-scoped skills `neon` + `neon-postgres` for Claude Code in `.claude/skills/` (pinned in `skills-lock.json`; check with `npx neon@9.13.0 skills status`, update with `... skills update -y`). Project-level Neon MCP server in `.mcp.json`: HTTP `https://mcp.neon.tech/mcp?projectId=icy-night-23640808`, **OAuth** (no API key on disk). Other Neon skills (auth, functions, object-storage, ai-gateway, realtime) deliberately not installed: unused by ChakraView. Global `~/.claude.json` left unchanged.
+
+- **Upstash via REST (2026-12-04)**: the owner supplied REST credentials (URL + token), not a `rediss://` URL, so the limiter has a third backend `upstash` (`app/core/upstash.py`) running the same atomic Lua sliding window via HTTPS `EVAL`. Health check pings it. **The token was pasted in chat, so it should be rotated** in the Upstash console and the new value put in `.env` (`UPSTASH_REDIS_REST_TOKEN`), then restart the API.
+- **E2E isolation**: Playwright starts its own API with `RATE_LIMIT_BACKEND=memory` so tests never consume real Upstash counters. Stop the dev `api` preview server before running E2E, or tests reuse it and may hit real limits. The webServer command uses an absolute Windows path (cmd.exe rejects `.venv/Scripts/...`).
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (g): **Upstash Redis connected** over its REST API (`RATE_LIMIT_BACKEND=upstash`). Readiness `redis: ok`; live test blocked the 21st link check with 429; counters verified in Upstash then deleted. E2E 100/100 (isolated memory API).
 - 2026-12-04 (f): Learning Academy (4 lessons + quizzes), practice simulator, UPI guide. E2E 100/100. Button no longer transitions opacity (axe caught low contrast mid-fade).
 - 2026-12-04 (e): **Neon Postgres connected** (project icy-night-23640808, branch `production`, Postgres 18). Migration 0001 applied; `alembic check` = no drift; app round-trip verified through the pooler; readiness OK via web proxy. E2E 78/78.
 - 2026-12-04 (d): Owner is non-technical and wants Claude to drive; Docker dropped (virtualization off). Built rule-based URL + message engines, endpoints, /check, QR, password tools, help/tools/about/privacy/terms. API 63/63, E2E 78/78.

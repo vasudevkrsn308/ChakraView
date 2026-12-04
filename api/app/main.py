@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core import upstash
 from app.core.config import get_settings
 from app.core.db import dispose_engine
 from app.core.errors import install_error_handlers
@@ -24,6 +25,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     yield
     await dispose_engine()
     await close_redis()
+    await upstash.close()
 
 
 def create_app() -> FastAPI:
