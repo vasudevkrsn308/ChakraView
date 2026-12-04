@@ -40,7 +40,7 @@ Wordmark: "ChakraView", exact capitalisation, set in IBM Plex Sans SemiBold, let
           the mark morphs to the nav position (shared-layout animation), page content
           rises 12 px with 40 ms stagger
 ```
-- Plays **once per browser** (`localStorage cv.intro.seen=1`, try/catch, failure = show once per session via `sessionStorage`). Never on internal navigation, deep links, auth pages, or when `?nointro`.
+- Plays **once per visit** (`sessionStorage cv.intro.seen=1`): every time someone opens the site in a new tab or window, not when they return to the home page during the same visit (owner decision 2026-12-05; was once per browser). Storage blocked = no intro. Never on internal navigation, deep links, auth pages, or when `?nointro`.
 - `prefers-reduced-motion: reduce` → skip video entirely, 200 ms cross-fade from static mark.
 - Load error / stalled > 2.5 s before first frame → static mark + continue.
 - Save-Data / 2G (`navigator.connection`) → skip video.

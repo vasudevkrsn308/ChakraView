@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const SEEN_KEY = "cv.intro.seen";
 
 test.describe("logo intro (DESIGN.md §3)", () => {
-  test("plays the real video once, hands focus to the page, never replays", async ({ page }) => {
+  test("plays the real video, hands focus to the page, not again during the same visit", async ({ page }) => {
     await page.goto("/");
     const overlay = page.getByTestId("intro-overlay");
     await expect(overlay).toBeVisible();
@@ -20,11 +20,16 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(overlay).toBeHidden({ timeout: 15_000 });
     await expect(page.locator("#page")).not.toHaveAttribute("inert", "");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    expect(await page.evaluate((k) => localStorage.getItem(k), SEEN_KEY)).toBe("1");
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
 
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(overlay).toBeHidden();
+
+    // A new visit (new tab) plays it again (owner decision 2026-12-05).
+    const next = await page.context().newPage();
+    await next.goto("/");
+    await expect(next.getByTestId("intro-overlay")).toBeVisible();
   });
 
   test("Skip intro is focused first and dismisses immediately", async ({ page }) => {
@@ -34,7 +39,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(skip).toBeInViewport();
     await skip.click();
     await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
-    expect(await page.evaluate((k) => localStorage.getItem(k), SEEN_KEY)).toBe("1");
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
   });
 
   test("Escape dismisses the intro", async ({ page }) => {

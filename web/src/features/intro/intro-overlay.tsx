@@ -10,13 +10,9 @@ const LEAVE_MS = 560; // matches --dur-large
 
 function rememberSeen() {
   try {
-    localStorage.setItem(INTRO_SEEN_KEY, "1");
+    sessionStorage.setItem(INTRO_SEEN_KEY, "1"); // once per visit (prepaint.ts)
   } catch {
-    try {
-      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      /* storage unavailable: intro may show again next visit, which is acceptable */
-    }
+    /* storage unavailable: the pre-paint script then never plays the intro */
   }
 }
 
