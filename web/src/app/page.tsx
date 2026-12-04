@@ -3,10 +3,10 @@ import {
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { Mark } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Badge } from "@/components/ui/badge";
-import { HeroPreview } from "@/features/home/hero-preview";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
 
 type CheckChoice = { icon: LucideIcon; title: string; body: string; href?: string };
@@ -64,8 +64,8 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="reveal flex justify-center lg:col-span-5 lg:justify-end" style={reveal(4)}>
-              <HeroPreview />
+            <div className="reveal hidden justify-center lg:col-span-5 lg:flex" style={reveal(3)}>
+              <Mark height={360} />
             </div>
           </section>
 
