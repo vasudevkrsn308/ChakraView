@@ -67,11 +67,14 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
   - Commands: `api/.venv/Scripts/python.exe -m alembic upgrade head` (from `api/`), `... -m alembic check`.
 - **uvicorn --reload is unreliable in this OneDrive folder**: restart the `api` preview server after backend changes.
 
+- **Learning content** lives in `web/src/content/lessons.ts` and `practice.ts` (reviewed, static; all examples fictional with `.test` links and masked numbers). Learning progress is device-only until accounts; migrate to the `learning_progress` table later.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (f): Learning Academy (4 lessons + quizzes), practice simulator, UPI guide. E2E 100/100. Button no longer transitions opacity (axe caught low contrast mid-fade).
 - 2026-12-04 (e): **Neon Postgres connected** (project icy-night-23640808, branch `production`, Postgres 18). Migration 0001 applied; `alembic check` = no drift; app round-trip verified through the pooler; readiness OK via web proxy. E2E 78/78.
 - 2026-12-04 (d): Owner is non-technical and wants Claude to drive; Docker dropped (virtualization off). Built rule-based URL + message engines, endpoints, /check, QR, password tools, help/tools/about/privacy/terms. API 63/63, E2E 78/78.
 - 2026-12-04 (c): API venv rebuilt with signed Python; ruff + pyright strict + pytest 22/22 green; API ↔ web proxy verified end-to-end.

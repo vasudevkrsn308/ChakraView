@@ -46,7 +46,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cn(
         "relative inline-flex select-none items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium",
-        "transition-[background-color,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-standard)]",
+        "transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-standard)]",
         "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
         variants[variant],
         sizes[size],

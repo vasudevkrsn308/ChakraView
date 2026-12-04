@@ -1,4 +1,7 @@
-import { ArrowRight, FileImage, KeyRound, LifeBuoy, Link2, MessageSquareText, Phone, QrCode } from "lucide-react";
+import {
+  ArrowRight, FileImage, Gamepad2, GraduationCap, IndianRupee, KeyRound, LifeBuoy, Link2, MessageSquareText,
+  Phone, QrCode,
+} from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -31,6 +34,17 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   {
     title: "Passwords & accounts",
     tools: [{ title: "Password strength & generator", body: "Test a password or make a strong new one, on your device.", href: "/tools/password", icon: KeyRound }],
+  },
+  {
+    title: "Money & payments",
+    tools: [{ title: "UPI safety guide", body: "Six rules that stop most UPI scams.", href: "/guides/upi", icon: IndianRupee }],
+  },
+  {
+    title: "Learn & practise",
+    tools: [
+      { title: "Learning Academy", body: "Short lessons with a quick check at the end.", href: "/learn", icon: GraduationCap },
+      { title: "Scam or genuine? game", body: "Practise on fictional messages.", href: "/learn/practice", icon: Gamepad2 },
+    ],
   },
   {
     title: "When something has happened",

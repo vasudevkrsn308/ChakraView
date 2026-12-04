@@ -12,6 +12,10 @@ const PAGES = [
   "/about",
   "/privacy",
   "/terms",
+  "/learn",
+  "/learn/spot-a-phishing-message",
+  "/learn/practice",
+  "/guides/upi",
   "/dev/gallery",
 ];
 

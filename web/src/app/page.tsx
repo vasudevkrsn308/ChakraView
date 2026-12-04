@@ -1,4 +1,6 @@
-import { ArrowRight, FileImage, KeyRound, Link2, MessageSquareText, Phone, QrCode, Sparkles } from "lucide-react";
+import {
+  ArrowRight, FileImage, Gamepad2, GraduationCap, KeyRound, Link2, MessageSquareText, Phone, QrCode, Sparkles,
+} from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Mark } from "@/components/brand/logo";
@@ -122,6 +124,28 @@ export default function HomePage() {
                 className="inline-flex h-12 w-fit items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-6 font-semibold text-indigo"
               >
                 Get help now <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+          </section>
+
+          <section aria-labelledby="learn-heading" className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pt-20">
+            <h2 id="learn-heading" className="text-2xl font-semibold text-ink-900 sm:text-[1.75rem]">
+              Learn the tricks before they reach you
+            </h2>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <Link href="/learn" className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6 hover:border-ink-700">
+                <GraduationCap aria-hidden="true" className="mt-0.5 size-7 shrink-0 text-brand" strokeWidth={1.75} />
+                <span className="flex flex-col gap-1">
+                  <span className="text-lg font-semibold text-ink-900">5-minute lessons</span>
+                  <span className="text-ink-700">Phishing, UPI, OTPs and fake &quot;police&quot; calls, each with a quick check.</span>
+                </span>
+              </Link>
+              <Link href="/learn/practice" className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6 hover:border-ink-700">
+                <Gamepad2 aria-hidden="true" className="mt-0.5 size-7 shrink-0 text-brand" strokeWidth={1.75} />
+                <span className="flex flex-col gap-1">
+                  <span className="text-lg font-semibold text-ink-900">Scam or genuine? game</span>
+                  <span className="text-ink-700">Practise on 8 fictional messages and see the warning signs.</span>
+                </span>
               </Link>
             </div>
           </section>

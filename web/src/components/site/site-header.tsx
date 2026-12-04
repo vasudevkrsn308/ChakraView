@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 export const NAV = [
   { href: "/check", label: "Check something" },
   { href: "/tools", label: "Tools" },
+  { href: "/learn", label: "Learn" },
   { href: "/help", label: "Get help now" },
   { href: "/about", label: "About" },
 ] as const;
