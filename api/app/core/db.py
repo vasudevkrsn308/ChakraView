@@ -32,7 +32,10 @@ def get_engine() -> AsyncEngine:
     if _engine is None:
         settings = get_settings()
         connect_args: dict[str, object] = {
-            "timeout": 5,  # connect timeout (s)
+            # Connect timeout (s). Neon computes wake from scale-to-zero in a few seconds;
+            # 5 s failed requests intermittently (TLS handshake timeouts, RUNBOOK.md §2).
+            # Matches the readiness check.
+            "timeout": 10,
             "command_timeout": 10,  # per-query timeout enforced by the driver (s)
             "ssl": "require" if settings.database_requires_ssl else None,
             # Unique names: safe behind PgBouncer, which supports protocol-level prepared

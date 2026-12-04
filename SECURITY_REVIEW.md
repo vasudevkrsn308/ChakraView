@@ -44,12 +44,12 @@
 
 | Priority | Item | Plan |
 |---|---|---|
-| Medium | The app connects to Neon as the database **owner** role; the spec asks for least privilege (and insert-only audit log). | At launch: create an `app` role with DML-only grants (`INSERT, SELECT` on `audit_events`), run migrations with the owner role only. |
+| Done (dev/test) | ~~The app connected to Neon as the database **owner** role.~~ Now connects as `chakraview_app` (DML only; `SELECT, INSERT` on `audit_events`; no DDL/TRUNCATE/roles), created by `app/scripts/app_role.py`; migrations use the owner. Proven by `tests/test_db_privileges.py`. | Production: run the script and switch `DATABASE_URL` at launch (RUNBOOK.md §4). |
 | Medium | No **email verification** yet: someone could register with another person's email (the real owner can still take it over via "Forgot password"). | Add verification once Resend is connected (end-of-project sign-ups). |
 | Low | CSP allows inline scripts (pages are statically prerendered, so nonces aren't possible; documented in MEMORY.md). | Revisit nonce-based CSP for dynamic routes. XSS defence today relies on React escaping and no user HTML. |
 | Low | Duplicate sign-up returns 409 (reveals that an email is registered). | Accepted while there's no email provider; switch to the silent flow with email verification. |
 | Low | Rate limiter fails open for non-auth endpoints if Upstash is unreachable (fails closed for auth). | Accepted; add an alert in monitoring. |
-| Ops | Monitoring/alerting, backup restore drill, production secrets (`SESSION_SECRET_PEPPER`, `CSRF_SECRET`, `PROXY_SHARED_SECRET`, `CLIENT_IP_HEADER`), production migrations. | Launch checklist. |
+| Ops | Request logging, smoke check and backup drills done (RUNBOOK.md). Still: uptime monitor, daily snapshot schedule, production secrets (`SESSION_SECRET_PEPPER`, `CSRF_SECRET`, `PROXY_SHARED_SECRET`, `CLIENT_IP_HEADER`), production migrations. | Launch checklist. |
 | Legal | Privacy Policy and Terms are drafts. | Lawyer review before public launch. |
 
 ## Test status after fixes

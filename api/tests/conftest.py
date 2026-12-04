@@ -45,7 +45,7 @@ import pytest  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 from app.core import cache  # noqa: E402
-from app.core.db import dispose_engine, get_engine  # noqa: E402
+from app.core.db import dispose_engine  # noqa: E402
 from app.core.ratelimit import _memory_backend  # noqa: E402
 from app.main import create_app  # noqa: E402
 
@@ -73,13 +73,29 @@ def _migrate_test_db() -> None:
         )
 
 
+async def _truncate_as_owner() -> None:
+    # The app connects as the restricted role, which (correctly) can't TRUNCATE.
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app.core.config import get_settings
+
+    s = get_settings()
+    owner = create_async_engine(
+        s.async_migration_url, connect_args={"ssl": "require"} if s.database_requires_ssl else {}
+    )
+    try:
+        async with owner.begin() as conn:
+            await conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+    finally:
+        await owner.dispose()
+
+
 @pytest.fixture(autouse=True)
 async def _isolate(request: pytest.FixtureRequest) -> AsyncIterator[None]:
     _memory_backend.reset()
     cache.clear_memory()
     if "db" in request.keywords and TEST_DB:
-        async with get_engine().begin() as conn:
-            await conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+        await _truncate_as_owner()
     yield
     await dispose_engine()  # each test has its own event loop
 

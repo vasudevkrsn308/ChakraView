@@ -34,9 +34,15 @@ async def live() -> Envelope[Live]:
     return ok(Live())
 
 
+# Neon computes scale to zero after ~5 idle minutes; waking one (plus TLS and pooler auth)
+# can take several seconds. A shorter limit raised false "database down" alarms (found by the
+# post-deploy smoke check, 2026-12-05).
+TIMEOUTS_S = {"database": 10.0, "redis": 3.0}
+
+
 async def _check(name: str, coro: object) -> CheckStatus:
     try:
-        await asyncio.wait_for(coro, timeout=3)  # type: ignore[arg-type]
+        await asyncio.wait_for(coro, timeout=TIMEOUTS_S.get(name, 3.0))  # type: ignore[arg-type]
         return "ok"
     except Exception as exc:
         log.warning("readiness_check_failed", check=name, error_type=type(exc).__name__)
