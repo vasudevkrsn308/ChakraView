@@ -81,7 +81,7 @@ interface ProviderResult { name: string;
 
 ### URL analysis (`/urls`)
 | POST | `/urls/analyze` | Public | `{url: string ≤2048, context?: "link"|"payment"|"shopping"|"qr"|"website_reputation"}` | `Assessment` |
-Validation: http/https only (bare host allowed → https), no credentials in authority, host required. Providers queried in parallel, 3 s each, overall 8 s.
+Validation: http/https only (bare host allowed → https), host required; `javascript:`/`data:`/`file:` rejected (422 `unsafe_scheme`). Credentials in the authority (`user@host`) are **not** rejected but flagged as the `USERINFO_TRICK` indicator, since it is a phishing technique users need explained. Implemented 2026-12-04 (rule-based; providers report `not_configured` until keys are added). Providers queried in parallel, 3 s each, overall 8 s.
 
 ### Message analysis (`/messages`)
 | POST | `/messages/analyze` | Public | `{context, text ≤ 5000}` or for `context:"call"`: `{context:"call", call: {claimed_caller, requests: string[], pressure: string[], description ≤ 2000}}` | `Assessment` |

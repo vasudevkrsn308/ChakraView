@@ -32,7 +32,7 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v) => v && onValueChange(v as T)}
       className={cn(
-        "flex max-w-full gap-1 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1",
+        "flex max-w-full flex-wrap gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1",
         className,
       )}
     >

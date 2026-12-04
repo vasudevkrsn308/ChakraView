@@ -13,6 +13,8 @@ from app.core.logging import configure_logging
 from app.core.redis import close_redis
 from app.core.request_context import RequestContextMiddleware
 from app.modules.health.router import router as health_router
+from app.modules.messages.router import router as messages_router
+from app.modules.urls.router import router as urls_router
 
 API_PREFIX = "/api/v1"
 
@@ -51,6 +53,8 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
 
     app.include_router(health_router, prefix=API_PREFIX)
+    app.include_router(urls_router, prefix=API_PREFIX)
+    app.include_router(messages_router, prefix=API_PREFIX)
     return app
 
 

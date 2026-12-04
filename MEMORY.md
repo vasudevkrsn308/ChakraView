@@ -55,11 +55,18 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - Report fixtures use the reserved `.test` TLD and `demo: true`; gallery route returns 404 in production builds.
 - Assessment TS types in `web/src/lib/api/assessment.ts` are hand-written until the analysis endpoints exist and OpenAPI type generation is set up.
 
+- **No Docker (decision 2026-12-04)**: hardware virtualization is off in firmware and the owner doesn't want long installs. Local dev runs with `RATE_LIMIT_BACKEND=memory` (repo-root `.env`, git-ignored). When accounts need a database: free hosted Neon (Postgres) + Upstash (Redis); the owner only signs up and pastes two connection strings.
+- **Official channels verified 2026-12-04**: 1930 (National Cyber Crime Helpline, financial fraud) and https://cybercrime.gov.in (National Cyber Crime Reporting Portal), confirmed via an MHA Rajya Sabha answer (3908, 2022), state police and bank pages. Live in `api/app/modules/risk/official.py` and the web footer/help page. Only these two are cited; other channels (e.g. Sanchar Saathi) are not used until verified.
+- **Rule-based mode is honest by design**: providers report `not_configured`; a clean-looking URL with no reputation answer is "Unable to verify" (never "no known threat"); message results without AI never get "high" confidence.
+- **E2E and rate limits**: the dev API's in-memory limiter allows 20 link / 15 message checks per hour per IP. Repeated E2E runs against a long-running dev API can hit 429; restart the API to reset.
+- Brand list for look-alike detection lives in `api/app/modules/urls/brands.py`; add a domain only after confirming it's official.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (d): Owner is non-technical and wants Claude to drive; Docker dropped (virtualization off). Built rule-based URL + message engines, endpoints, /check, QR, password tools, help/tools/about/privacy/terms. API 63/63, E2E 78/78.
 - 2026-12-04 (c): API venv rebuilt with signed Python; ruff + pyright strict + pytest 22/22 green; API ↔ web proxy verified end-to-end.
 - 2026-12-04 (b): Component library + report components + dev gallery; Next proxy + security headers; FastAPI skeleton, rate limiter, DB models + Alembic baseline (Python side unexecuted, blocked by OS policy). Web E2E 26/26.
 - 2026-12-04: Phase 3 started. Web app scaffolded (`web/`), tokens + fonts, brand marks derived from the original artwork, intro sequence with skip/Esc/reduced-motion/nointro/fallback, minimal honest home page ("Coming soon" checks, no fake actions). Playwright 14/14 pass (Edge desktop + Pixel 7). `next build` OK, home fully static.

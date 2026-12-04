@@ -20,10 +20,21 @@ export default defineConfig({
       use: { ...devices["Pixel 7"], channel: "msedge" },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "npm run dev",
+      url: "http://localhost:3000",
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
+    {
+      // API on the signed Python venv (see MEMORY.md: Smart App Control).
+      command: ".venv/Scripts/python.exe -m uvicorn app.main:app --port 8000",
+      cwd: "../api",
+      url: "http://localhost:8000/api/v1/health/live",
+      reuseExistingServer: true,
+      timeout: 60_000,
+      env: { RATE_LIMIT_BACKEND: "memory", APP_ENV: "development" },
+    },
+  ],
 });

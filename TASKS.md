@@ -32,6 +32,18 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 | 3.11 | Redis rate limiter + dev fallback | api/app/core/ratelimit.py | unit tests incl. window edges |
 | 3.12 | Next.js → API proxy, CSP/security headers | web/next.config | headers verified, `/api/v1/health/live` via web |
 
+## Progress 2026-12-04 (d): first usable product slice ◐
+- ☑ **7.1 Risk engine** (pure; provider matches dominate; honest "unable to verify"; confidence drops per gap)
+- ☑ **7.2 URL engine**: offline PSL, IDN/homoglyph, Indian brand look-alikes (incl. rn→m), userinfo trick, shorteners, risky TLDs, http, ports; `POST /api/v1/urls/analyze`
+- ◐ **7.3 Providers**: interface + honest `not_configured` for Google Safe Browsing and URLhaus. Live adapters need API keys from the owner.
+- ☑ **7.5/7.6 Message engine**: 18-rule India scam pack (OTP/PIN, PIN-to-receive, KYC/blocking, digital arrest, parcel, lottery, upfront fee, guaranteed returns, task jobs, remote apps, APKs, gift-card/crypto, electricity cut, refund lures, secrecy, instant loans, documents) with negation handling; embedded links, UPI IDs, phone numbers; structured **call** checks; `POST /api/v1/messages/analyze`
+- ☑ **7.7 Scam Detection Center** `/check` (link, message, QR, call; screenshot = honest "coming soon") with real per-stage spiral + full report
+- ☑ QR decoding in the browser + UPI payment-QR explanation (Phase 9)
+- ☑ Password strength (zxcvbn-ts, local) + secure generator `/tools/password` (Phase 9)
+- ☑ Public pages: home (working check links), `/tools`, `/help` (6 emergency scenarios, verified 1930 + cybercrime.gov.in), `/about`, `/privacy` + `/terms` (drafts, pending legal review), shared header/footer (Phase 4)
+- Tests: API **63/63** (ruff, pyright strict clean); web E2E **78/78** on Edge desktop + mobile (axe WCAG 2.2 AA on all 11 pages, live link/message/call checks, password tools make no network calls, all nav links 200); `next build` clean.
+- Not yet: AI (needs Anthropic key), screenshot OCR, reputation providers (keys), accounts/dashboard (needs hosted DB), learning academy, scam alerts, admin.
+
 ## Phase 4 — Public website
 4.1 Home (DESIGN §12) with demo walkthrough labelled · 4.2 Tools directory (grouped, searchable) · 4.3 Guides content: UPI, banking, password, MFA (reviewed text) · 4.4 About, Contact · 4.5 Legal drafts (flagged "draft, pending legal review") · 4.6 Scam alerts page with empty state.
 Done when: pages pass anti-generic checklist, axe, responsive screenshots.
