@@ -52,10 +52,22 @@ body {
 }
 
 /* Visible focus in both themes (DESIGN.md §11) */
-:focus-visible {
-  outline: 2px solid var(--brand-600);
-  outline-offset: 2px;
-  border-radius: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* Programmatic focus targets (headings, result regions) aren't controls: no ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  /* Balanced wraps: no single orphan word on a heading's last line. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
 .skip-link {

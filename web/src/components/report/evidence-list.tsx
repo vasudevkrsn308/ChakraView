@@ -21,7 +21,7 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
             <div className="flex flex-row items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
               <span
                 className={cn(
-                  "inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+                  "inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
                   ai ? "border border-dashed border-ink-500 text-ink-700" : "bg-paper-sunken text-ink-700",
                 )}
               >

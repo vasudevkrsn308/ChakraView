@@ -33,10 +33,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
           <ArrowLeft aria-hidden="true" className="size-4" /> All guides
         </Link>
         <header className="flex max-w-[var(--reading-max)] flex-col gap-3">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-brand uppercase">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-brand">
             <GuideIcon icon={guide.icon} className="size-4" /> {guide.eyebrow}
           </p>
-          <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
+          <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
             {guide.title}
           </h1>
           <p className="text-lg text-ink-700">{guide.intro}</p>
@@ -49,7 +49,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
 
         {guide.sections.map((section, si) => (
           <section key={section.title} aria-labelledby={`s-${section.title}`} className="flex flex-col gap-4">
-            <h2 id={`s-${section.title}`} className="text-2xl font-semibold text-ink-900">
+            <h2 id={`s-${section.title}`} className="text-2xl font-medium text-ink-900">
               {section.title}
             </h2>
             <ol className="grid gap-4 md:grid-cols-2">
@@ -61,13 +61,13 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
                     {numbered && (
                       <span
                         aria-hidden="true"
-                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 font-semibold text-[var(--surface)] tabular-nums"
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 font-medium text-[var(--surface)] tabular-nums"
                       >
                         {n}
                       </span>
                     )}
                     <span className="flex flex-col gap-1">
-                      <span className="font-semibold text-ink-900">{r.title}</span>
+                      <span className="font-medium text-ink-900">{r.title}</span>
                       <span className="text-ink-700">{r.body}</span>
                     </span>
                   </li>
@@ -78,7 +78,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         ))}
 
         <section aria-labelledby="scammed-h" className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-indigo p-6 text-[var(--on-indigo)]">
-          <h2 id="scammed-h" className="text-xl font-semibold">
+          <h2 id="scammed-h" className="text-xl font-medium">
             Already lost money or shared details?
           </h2>
           <ol className="flex list-decimal flex-col gap-1.5 pl-5 opacity-95">
@@ -87,10 +87,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             ))}
           </ol>
           <div className="flex flex-wrap gap-3">
-            <a href="tel:1930" className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 font-semibold text-indigo">
+            <a href="tel:1930" className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 font-medium text-indigo">
               <Phone aria-hidden="true" className="size-4" /> Call 1930
             </a>
-            <Link href="/help" className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--on-indigo)] px-5 font-semibold">
+            <Link href="/help" className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--on-indigo)] px-5 font-medium">
               Step-by-step help <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>

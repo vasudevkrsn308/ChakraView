@@ -9,7 +9,7 @@ import { RiskBanner } from "./risk-banner";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-semibold text-ink-900">{title}</h3>
+      <h3 className="text-lg font-medium text-ink-900">{title}</h3>
       {children}
     </section>
   );

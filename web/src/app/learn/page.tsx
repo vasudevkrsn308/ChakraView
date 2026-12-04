@@ -26,11 +26,11 @@ export default function LearnPage() {
           <span className="flex items-start gap-4">
             <Gamepad2 aria-hidden="true" className="mt-0.5 size-7 shrink-0" strokeWidth={1.75} />
             <span className="flex flex-col gap-1">
-              <span className="text-xl font-semibold">Scam or genuine? Practice game</span>
+              <span className="text-xl font-medium">Scam or genuine? Practice game</span>
               <span className="opacity-90">Look at 8 fictional messages and decide. Learn the warning signs as you go.</span>
             </span>
           </span>
-          <span className="inline-flex items-center gap-1 font-semibold">
+          <span className="inline-flex items-center gap-1 font-medium">
             Start practising <ArrowRight aria-hidden="true" className="size-4" />
           </span>
         </Link>
@@ -42,7 +42,7 @@ export default function LearnPage() {
           <span className="flex items-start gap-3">
             <BookOpen aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-brand" strokeWidth={1.75} />
             <span className="flex flex-col">
-              <span className="font-semibold text-ink-900">Safety guides</span>
+              <span className="font-medium text-ink-900">Safety guides</span>
               <span className="text-ink-700">UPI, banking, WhatsApp, online shopping, and golden rules for seniors.</span>
             </span>
           </span>
@@ -51,7 +51,7 @@ export default function LearnPage() {
 
         <section aria-labelledby="lessons-h" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="lessons-h" className="text-2xl font-semibold text-ink-900">
+            <h2 id="lessons-h" className="text-2xl font-medium text-ink-900">
               Lessons
             </h2>
             <ProgressSummary total={LESSONS.length} />
@@ -69,7 +69,7 @@ export default function LearnPage() {
                       {l.category} · {l.minutes} min
                     </span>
                   </span>
-                  <span className="text-lg font-semibold text-ink-900">{l.title}</span>
+                  <span className="text-lg font-medium text-ink-900">{l.title}</span>
                   <span className="text-ink-700">{l.summary}</span>
                   <span className="mt-auto flex items-center justify-between gap-3 pt-2">
                     <span className="inline-flex items-center gap-1 text-sm font-medium text-brand">

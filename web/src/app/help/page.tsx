@@ -1,4 +1,4 @@
-import { ClipboardList, Phone } from "lucide-react";
+import { ArrowRight, ClipboardList, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
@@ -101,8 +101,8 @@ function Steps({ title, items, tone }: { title: string; items: string[]; tone: "
       <h3
         className={
           tone === "now"
-            ? "text-sm font-semibold tracking-[0.06em] text-risk-high uppercase"
-            : "text-sm font-semibold tracking-[0.06em] text-ink-500 uppercase"
+            ? "text-sm font-medium text-risk-high"
+            : "text-sm font-medium text-ink-500"
         }
       >
         {title}
@@ -117,8 +117,8 @@ function Steps({ title, items, tone }: { title: string; items: string[]; tone: "
                 aria-hidden="true"
                 className={
                   tone === "now"
-                    ? "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-[var(--surface)] tabular-nums"
-                    : "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-sm font-semibold text-ink-700 tabular-nums"
+                    ? "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink-900 text-sm font-medium text-[var(--surface)] tabular-nums"
+                    : "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-sm font-medium text-ink-700 tabular-nums"
                 }
               >
                 {i + 1}
@@ -145,7 +145,7 @@ export default function HelpPage() {
           className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-indigo p-6 text-[var(--on-indigo)] sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex flex-col gap-1">
-            <p className="text-lg font-semibold">Lost money to a scam?</p>
+            <p className="text-lg font-medium">Lost money to a scam?</p>
             <p className="opacity-90">
               Call India&apos;s National Cyber Crime Helpline as soon as possible, then report online.
             </p>
@@ -154,7 +154,7 @@ export default function HelpPage() {
           <div className="flex flex-wrap gap-3">
             <a
               href="tel:1930"
-              className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 text-lg font-semibold text-indigo"
+              className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 text-lg font-medium text-indigo"
             >
               <Phone aria-hidden="true" className="size-5" /> Call 1930
             </a>
@@ -162,7 +162,7 @@ export default function HelpPage() {
               href="https://cybercrime.gov.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center rounded-[var(--radius-control)] border border-[var(--on-indigo)] px-5 font-semibold"
+              className="inline-flex h-12 items-center rounded-[var(--radius-control)] border border-[var(--on-indigo)] px-5 font-medium"
             >
               cybercrime.gov.in
             </a>
@@ -176,15 +176,17 @@ export default function HelpPage() {
           <span className="flex items-start gap-3">
             <ClipboardList aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-brand" strokeWidth={1.75} />
             <span className="flex flex-col">
-              <span className="font-semibold text-ink-900">Prepare your complaint first</span>
+              <span className="font-medium text-ink-900">Prepare your complaint first</span>
               <span className="text-ink-700">Answer a few questions and get a summary to read out on the 1930 call or paste into the portal.</span>
             </span>
           </span>
-          <span className="font-medium text-brand">Start →</span>
+          <span className="inline-flex items-center gap-1 font-medium text-brand">
+            Start <ArrowRight aria-hidden="true" className="size-4" />
+          </span>
         </Link>
 
         <nav aria-label="What happened?" className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold text-ink-900">What happened?</h2>
+          <h2 className="text-xl font-medium text-ink-900">What happened?</h2>
           <ul className="grid gap-2 sm:grid-cols-2">
             {SCENARIOS.map((s) => (
               <li key={s.id}>
@@ -207,7 +209,7 @@ export default function HelpPage() {
               aria-labelledby={`${s.id}-h`}
               className="flex scroll-mt-6 flex-col gap-5 rounded-[var(--radius-card)] border border-line bg-surface p-6"
             >
-              <h2 id={`${s.id}-h`} className="text-xl font-semibold text-ink-900">
+              <h2 id={`${s.id}-h`} className="text-xl font-medium text-ink-900">
                 {s.title}
               </h2>
               <Steps title="Do this now" items={s.now} tone="now" />

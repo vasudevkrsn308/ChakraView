@@ -41,9 +41,13 @@ export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "f
       aria-pressed={on}
       onClick={() => setSeniorMode(!on)}
       className={cn(
-        "inline-flex items-center gap-2 rounded-[var(--radius-control)] border font-medium transition-colors",
-        variant === "compact" ? "h-10 px-3 text-[0.9375rem]" : "h-12 px-4 text-base",
-        on ? "border-ink-900 bg-ink-900 text-[var(--surface)]" : "border-line-strong text-ink-900 hover:bg-paper-sunken",
+        "inline-flex items-center gap-2 rounded-[var(--radius-control)] font-medium transition-colors",
+        variant === "compact" ? "h-10 px-3 text-[0.9375rem]" : "h-12 border px-4 text-base",
+        on
+          ? "border-ink-900 bg-ink-900 text-[var(--surface)]"
+          : variant === "compact"
+            ? "text-ink-700 hover:bg-paper-sunken hover:text-ink-900"
+            : "border-line-strong text-ink-900 hover:bg-paper-sunken",
       )}
     >
       <ALargeSmall aria-hidden="true" className="size-5" />

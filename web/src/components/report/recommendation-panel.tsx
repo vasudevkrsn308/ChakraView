@@ -19,7 +19,7 @@ export function RecommendationPanel({ items }: { items: Recommendation[] }) {
           <span
             aria-hidden="true"
             className={cn(
-              "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
+              "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-medium tabular-nums",
               i === 0 ? "bg-ink-900 text-[var(--surface)]" : "bg-paper-sunken text-ink-700",
             )}
           >

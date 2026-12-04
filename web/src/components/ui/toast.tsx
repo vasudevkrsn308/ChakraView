@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             )}
           >
             <div className="flex flex-1 flex-col gap-0.5">
-              <T.Title className="font-semibold text-ink-900">{t.title}</T.Title>
+              <T.Title className="font-medium text-ink-900">{t.title}</T.Title>
               {t.body && <T.Description className="text-sm text-ink-700">{t.body}</T.Description>}
             </div>
             <T.Close

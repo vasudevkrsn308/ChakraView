@@ -45,7 +45,7 @@ export function Dashboard() {
 
   const heading = (
     <div className="flex flex-col gap-1">
-      <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none">
+      <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
         Your safety dashboard
       </h1>
       <p className="text-ink-700">
@@ -94,7 +94,7 @@ export function Dashboard() {
 
       {!allDone && (
         <section aria-labelledby="start-h" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-          <h2 id="start-h" className="text-lg font-semibold text-ink-900">
+          <h2 id="start-h" className="text-lg font-medium text-ink-900">
             Get started
           </h2>
           <ul className="flex flex-col gap-2">
@@ -126,7 +126,7 @@ export function Dashboard() {
         className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 hover:border-ink-700"
       >
         <span className="flex flex-col">
-          <span className="font-semibold text-ink-900">Something went wrong?</span>
+          <span className="font-medium text-ink-900">Something went wrong?</span>
           <span className="text-ink-700">Prepare a cybercrime complaint for 1930 and cybercrime.gov.in.</span>
         </span>
         <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-ink-500" />
@@ -134,7 +134,7 @@ export function Dashboard() {
 
       <section aria-labelledby="recent-h" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="recent-h" className="text-xl font-semibold text-ink-900">
+          <h2 id="recent-h" className="text-xl font-medium text-ink-900">
             Recent checks
           </h2>
           <Link href="/check" className="inline-flex items-center gap-1 text-sm font-medium text-brand">
@@ -167,7 +167,7 @@ export function Dashboard() {
       </section>
 
       <section aria-labelledby="saved-h" className="flex flex-col gap-3">
-        <h2 id="saved-h" className="text-xl font-semibold text-ink-900">
+        <h2 id="saved-h" className="text-xl font-medium text-ink-900">
           Saved reports
         </h2>
         {reports.length === 0 ? (
@@ -199,7 +199,7 @@ function Stat({ icon: Icon, label, value, note }: { icon: typeof Search; label: 
   return (
     <div className="flex flex-col gap-1 rounded-[var(--radius-card)] border border-line bg-surface p-5">
       <Icon aria-hidden="true" className="size-5 text-brand" />
-      <span className="text-3xl font-semibold text-ink-900 tabular-nums">{value}</span>
+      <span className="text-3xl font-medium text-ink-900 tabular-nums">{value}</span>
       <span className="text-sm text-ink-700">{label}</span>
       {note && <span className="text-sm font-medium text-risk-high">{note}</span>}
     </div>

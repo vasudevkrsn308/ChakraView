@@ -42,7 +42,7 @@ export function Dialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <D.Title className="text-xl font-semibold text-ink-900">{title}</D.Title>
+              <D.Title className="text-xl font-medium text-ink-900">{title}</D.Title>
               {description ? (
                 <D.Description className="text-ink-700">{description}</D.Description>
               ) : (

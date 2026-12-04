@@ -12,6 +12,8 @@ type SegmentedProps<T extends string> = {
   value: T;
   onValueChange: (value: T) => void;
   className?: string;
+  /** "grid": equal tiles, icon above label (3 per row on phones, 5 from sm). */
+  layout?: "inline" | "grid";
 };
 
 /**
@@ -24,7 +26,9 @@ export function Segmented<T extends string>({
   value,
   onValueChange,
   className,
+  layout = "inline",
 }: SegmentedProps<T>) {
+  const grid = layout === "grid";
   return (
     <ToggleGroup.Root
       type="single"
@@ -32,7 +36,9 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v) => v && onValueChange(v as T)}
       className={cn(
-        "flex max-w-full flex-wrap gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1",
+        grid
+          ? "grid grid-cols-3 gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1 sm:grid-cols-5"
+          : "flex max-w-full flex-wrap gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1",
         className,
       )}
     >
@@ -41,7 +47,9 @@ export function Segmented<T extends string>({
           key={v}
           value={v}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] px-3.5 text-[0.9375rem] font-medium text-ink-700",
+            grid
+              ? "flex h-16 flex-col items-center justify-center gap-1 rounded-[var(--radius-control)] px-1 text-sm font-medium text-ink-700"
+              : "inline-flex h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] px-3.5 text-[0.9375rem] font-medium text-ink-700",
             "transition-colors duration-[var(--dur-small)] hover:text-ink-900",
             "data-[state=on]:bg-surface data-[state=on]:text-ink-900 data-[state=on]:shadow-[var(--shadow-float)]",
           )}

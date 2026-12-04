@@ -40,7 +40,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
               {lesson.category} · {lesson.minutes} min read
             </span>
           </span>
-          <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
+          <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
             {lesson.title}
           </h1>
           <p className="flex items-start gap-2 rounded-[var(--radius-card)] bg-paper-sunken p-4 text-ink-900">
@@ -53,7 +53,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
 
         {lesson.sections.map((s) => (
           <section key={s.heading} className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold text-ink-900">{s.heading}</h2>
+            <h2 className="text-xl font-medium text-ink-900">{s.heading}</h2>
             {s.body.map((p) => (
               <p key={p} className="text-ink-700">
                 {p}
@@ -63,11 +63,11 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
         ))}
 
         <section aria-labelledby="example-h" className="flex flex-col gap-3">
-          <h2 id="example-h" className="text-xl font-semibold text-ink-900">
+          <h2 id="example-h" className="text-xl font-medium text-ink-900">
             See it in a real-style example
           </h2>
           <figure className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-            <figcaption className="text-xs font-semibold tracking-[0.06em] text-ink-500 uppercase">
+            <figcaption className="text-sm font-medium text-ink-500">
               {lesson.example.label}: not a real message
             </figcaption>
             <blockquote className="rounded-[var(--radius-control)] bg-paper-sunken p-4 font-mono text-sm break-words text-ink-900">
@@ -83,7 +83,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
         </section>
 
         <section aria-labelledby="takeaway-h" className="flex flex-col gap-3 border-l-2 border-brand pl-5">
-          <h2 id="takeaway-h" className="text-xl font-semibold text-ink-900">
+          <h2 id="takeaway-h" className="text-xl font-medium text-ink-900">
             Remember
           </h2>
           <ul className="flex flex-col gap-1.5 text-ink-900">
@@ -94,7 +94,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/[slug]">)
         </section>
 
         <section aria-labelledby="quiz-h" className="flex flex-col gap-3">
-          <h2 id="quiz-h" className="text-xl font-semibold text-ink-900">
+          <h2 id="quiz-h" className="text-xl font-medium text-ink-900">
             Quick check
           </h2>
           <Quiz slug={lesson.slug} questions={lesson.quiz} />

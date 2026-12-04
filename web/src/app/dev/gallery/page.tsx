@@ -25,12 +25,12 @@ export default function GalleryPage() {
         </div>
       </header>
       <main id="main" className="mx-auto flex max-w-[var(--content-max)] flex-col gap-16 px-[var(--gutter)] py-12">
-        <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none sm:text-4xl">
+        <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none sm:text-4xl">
           Component gallery
         </h1>
 
         <section className="flex flex-col gap-6">
-          <h2 className="text-2xl font-semibold text-ink-900">Risk banners, all six classes</h2>
+          <h2 className="text-2xl font-medium text-ink-900">Risk banners, all six classes</h2>
           {CLASSES.map((c) => (
             <RiskBanner
               key={c}
@@ -43,12 +43,12 @@ export default function GalleryPage() {
         </section>
 
         <section className="flex flex-col gap-6">
-          <h2 className="text-2xl font-semibold text-ink-900">Controls</h2>
+          <h2 className="text-2xl font-medium text-ink-900">Controls</h2>
           <InteractiveDemos />
         </section>
 
         <section className="flex flex-col gap-6">
-          <h2 className="text-2xl font-semibold text-ink-900">States</h2>
+          <h2 className="text-2xl font-medium text-ink-900">States</h2>
           <div className="grid gap-6 md:grid-cols-2">
             <EmptyState title="No saved reports yet" body="When you save a check, it appears here so you can come back to it." />
             <ErrorState
@@ -65,7 +65,7 @@ export default function GalleryPage() {
         </section>
 
         <section className="flex flex-col gap-10">
-          <h2 className="text-2xl font-semibold text-ink-900">Full reports</h2>
+          <h2 className="text-2xl font-medium text-ink-900">Full reports</h2>
           <Report assessment={criticalUrl} />
           <Report assessment={unableToVerify} />
           <Report assessment={noKnownThreat} />

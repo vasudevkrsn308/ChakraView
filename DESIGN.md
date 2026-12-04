@@ -88,12 +88,12 @@ Risk is **always** label + icon + colour. Measured 2026-12-04: all risk colours 
 | Role | Font | Size / line-height (mobile → desktop) | Weight |
 |---|---|---|---|
 | Display (hero only) | **Instrument Serif** | 44/48 → 72/76 | 400 |
-| H1 page | IBM Plex Sans | 30/36 → 40/48 | 600 |
-| H2 section | IBM Plex Sans | 22/28 → 28/36 | 600 |
-| H3 | IBM Plex Sans | 18/26 → 20/28 | 600 |
+| H1 page | IBM Plex Sans | 30/36 → 40/48 | 500 |
+| H2 section | IBM Plex Sans | 22/28 → 28/36 | 500 |
+| H3 | IBM Plex Sans | 18/26 → 20/28 | 500 |
 | Body | IBM Plex Sans | 16/26 → 17/28 | 400 |
 | Small / support | IBM Plex Sans | 14/22 | 400 |
-| Label / overline | IBM Plex Sans | 12/16, +0.06em, uppercase | 600 |
+| Label / eyebrow | IBM Plex Sans | 14/20, sentence case, no tracking | 500 |
 | Technical values (domains, hashes, timestamps) | IBM Plex Mono | 14/22 | 400/500 |
 | Metric numerals | IBM Plex Sans, `tabular-nums` | 32/36 | 600 |
 
@@ -199,6 +199,14 @@ Scenario picker (large cards with icons) → urgency-ordered steps: **Do now** (
 
 ## 13. Content voice
 Plain, calm, direct. Second person. Short sentences. Explain jargon inline on first use ("phishing (a fake message that tries to steal your details)"). Never blame the user. Never guarantee. Use "we found / we couldn't check" honestly.
+
+## 13b. Unslop polish (2026-12-05)
+Ran the unslop audit (CC BY 4.0, by Damir Sokolovsky). Light slop, so polish mode: brand, layout and content kept. Rules now in force:
+- Weights 400 and 500 only; 600 is reserved for the wordmark. Hierarchy comes from size and colour.
+- Labels and eyebrows in sentence case, no wide tracking. No negative tracking below 40 px.
+- One accent in the chrome (oxblood). The top bar has one bordered button (Sign in); "Larger text" is a quiet toggle and "Get help now" a normal link.
+- No exclamation marks in interface text (fictional example messages may contain them).
+- Headings use `text-wrap: balance`. Programmatic focus targets (`tabindex="-1"`) show no ring; real controls always do (focus rule lives in `@layer base` so utilities can override it).
 
 ## 14. Anti-generic review checklist (run per page)
 ☐ Does the page use the spiral/dot motif functionally, not decoratively?  ☐ Any section repeating the previous section's layout?  ☐ Every gradient/shadow justified?  ☐ Any fake number, testimonial or "live" claim?  ☐ Hierarchy readable in a 3-second glance?  ☐ Works at 360 px, in night mode, senior mode, reduced motion?

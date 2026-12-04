@@ -15,12 +15,12 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
   if (finished || !item) {
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6" role="status">
-        <p className="text-2xl font-semibold text-ink-900">
+        <p className="text-2xl font-medium text-ink-900">
           You spotted {score} of {items.length}
         </p>
         <p className="text-ink-700">
           {score === items.length
-            ? "Excellent! You read messages like a pro."
+            ? "Excellent. You read every message correctly."
             : "Each wrong answer is a lesson. Scammers count on rushed decisions, and now you know their tricks."}
         </p>
         <Button
@@ -85,9 +85,9 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
         </div>
       ) : (
         <div aria-live="polite" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-          <p className={right ? "inline-flex items-center gap-2 font-semibold text-risk-none" : "inline-flex items-center gap-2 font-semibold text-risk-critical"}>
+          <p className={right ? "inline-flex items-center gap-2 font-medium text-risk-none" : "inline-flex items-center gap-2 font-medium text-risk-critical"}>
             {right ? <CircleCheck aria-hidden="true" className="size-5" /> : <CircleX aria-hidden="true" className="size-5" />}
-            {right ? "Correct!" : "Not quite."} This {item.isScam ? "is a scam" : "looks genuine"}.
+            {right ? "Correct." : "Not quite."} This {item.isScam ? "is a scam" : "looks genuine"}.
           </p>
           <p className="font-medium text-ink-900">{item.isScam ? "Warning signs:" : "Why it looks genuine:"}</p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-700">

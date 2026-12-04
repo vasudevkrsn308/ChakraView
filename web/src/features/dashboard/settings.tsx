@@ -15,7 +15,7 @@ type SessionRow = { id: string; ua_label: string | null; created_at: string; las
 function Section({ title, children, id }: { title: string; children: React.ReactNode; id: string }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 id={id} className="text-xl font-semibold text-ink-900">
+      <h2 id={id} className="text-xl font-medium text-ink-900">
         {title}
       </h2>
       {children}
@@ -120,7 +120,7 @@ export function Settings() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none">
+        <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
           Account &amp; security
         </h1>
         <p className="text-ink-700">{auth.user?.email}</p>

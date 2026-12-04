@@ -26,8 +26,8 @@ export default function GuidesPage() {
               >
                 <GuideIcon icon={g.icon} className="mt-0.5 size-7 shrink-0 text-brand" />
                 <span className="flex flex-1 flex-col gap-1">
-                  <span className="text-xs font-semibold tracking-[0.06em] text-ink-500 uppercase">{g.eyebrow}</span>
-                  <span className="text-lg font-semibold text-ink-900">{g.title}</span>
+                  <span className="text-sm font-medium text-ink-500">{g.eyebrow}</span>
+                  <span className="text-lg font-medium text-ink-900">{g.title}</span>
                   <span className="text-ink-700">{g.short}</span>
                 </span>
                 <ArrowRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-500" />

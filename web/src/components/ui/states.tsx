@@ -20,7 +20,7 @@ export function EmptyState({
       <span className="opacity-30">
         <Mark height={48} />
       </span>
-      <h3 className="text-lg font-semibold text-ink-900">{title}</h3>
+      <h3 className="text-lg font-medium text-ink-900">{title}</h3>
       <p className="max-w-md text-ink-700">{body}</p>
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -48,7 +48,7 @@ export function ErrorState({
       <div className="flex items-start gap-3">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-risk-high" />
         <div className="flex flex-col gap-1">
-          <h3 className="font-semibold text-ink-900">{title}</h3>
+          <h3 className="font-medium text-ink-900">{title}</h3>
           <p className="text-ink-700">{body}</p>
         </div>
       </div>

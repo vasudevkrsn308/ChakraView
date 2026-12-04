@@ -201,6 +201,7 @@ export function ScamCenter() {
     <div className="grid gap-10 lg:grid-cols-12">
       <form onSubmit={submit} className="flex flex-col gap-6 lg:col-span-5" noValidate aria-busy={busy}>
         <Segmented<Mode>
+          layout="grid"
           label="What are you checking?"
           value={mode}
           onValueChange={switchMode}
@@ -302,7 +303,7 @@ export function ScamCenter() {
 
         {mode === "screenshot" && (
           <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-5">
-            <h2 className="font-semibold text-ink-900">Screenshot checks are coming soon</h2>
+            <h2 className="font-medium text-ink-900">Screenshot checks are coming soon</h2>
             <p className="text-ink-700">
               Reading text from screenshots needs our AI service, which isn&apos;t switched on yet. For now, copy the text
               from the chat or SMS and check it as a message.
@@ -365,7 +366,7 @@ function QrPreview({ qr }: { qr: QrContent }) {
       <p className="text-sm font-medium text-ink-500">This QR code contains</p>
       {qr.kind === "upi" ? (
         <>
-          <p className="font-semibold text-ink-900">A UPI payment request</p>
+          <p className="font-medium text-ink-900">A UPI payment request</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9375rem]">
             {qr.payee && (<><dt className="text-ink-500">Pays to</dt><dd className="font-mono break-all text-ink-900">{qr.payee}</dd></>)}
             {qr.name && (<><dt className="text-ink-500">Name shown</dt><dd className="text-ink-900">{qr.name}</dd></>)}
@@ -389,7 +390,7 @@ function QrPreview({ qr }: { qr: QrContent }) {
 function HowItWorks() {
   return (
     <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 className="text-lg font-semibold text-ink-900">How a check works</h2>
+      <h2 className="text-lg font-medium text-ink-900">How a check works</h2>
       <ol className="flex flex-col gap-3 text-ink-700">
         <li><strong className="text-ink-900">1. Structure.</strong> We read the address or message for tricks like look-alike bank names.</li>
         <li><strong className="text-ink-900">2. Reputation.</strong> Links are checked against threat lists (being connected).</li>

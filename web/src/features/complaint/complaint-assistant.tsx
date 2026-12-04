@@ -116,17 +116,17 @@ export function ComplaintAssistant() {
     const total = totalAmount(d);
     return (
       <div className="flex flex-col gap-8">
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold text-ink-900 outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-medium text-ink-900 outline-none">
           Your complaint summary is ready
         </h2>
 
         {d.moneyLost && (
           <section aria-label="Urgent" className="complaint-no-print flex flex-col gap-3 rounded-[var(--radius-card)] bg-indigo p-6 text-[var(--on-indigo)]">
-            <p className="text-lg font-semibold">
+            <p className="text-lg font-medium">
               Money was lost{total > 0 ? ` (₹${total.toLocaleString("en-IN")})` : ""}: call 1930 now if you haven&apos;t already
             </p>
             <p className="opacity-90">Reporting quickly gives the best chance of the money being held. Keep this summary open while you call.</p>
-            <a href="tel:1930" className="inline-flex h-12 w-fit items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 text-lg font-semibold text-indigo">
+            <a href="tel:1930" className="inline-flex h-12 w-fit items-center gap-2 rounded-[var(--radius-control)] bg-[var(--on-indigo)] px-5 text-lg font-medium text-indigo">
               <Phone aria-hidden="true" className="size-5" /> Call 1930
             </a>
           </section>
@@ -134,7 +134,7 @@ export function ComplaintAssistant() {
 
         <section aria-labelledby={`${id}-sum`} className="flex flex-col gap-3">
           <div className="complaint-no-print flex flex-wrap items-center justify-between gap-3">
-            <h3 id={`${id}-sum`} className="text-lg font-semibold text-ink-900">
+            <h3 id={`${id}-sum`} className="text-lg font-medium text-ink-900">
               Summary
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export function ComplaintAssistant() {
         </section>
 
         <section aria-labelledby={`${id}-next`} className="complaint-no-print flex flex-col gap-3">
-          <h3 id={`${id}-next`} className="text-lg font-semibold text-ink-900">
+          <h3 id={`${id}-next`} className="text-lg font-medium text-ink-900">
             What to do next
           </h3>
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-ink-900">
@@ -180,7 +180,7 @@ export function ComplaintAssistant() {
         </section>
 
         <section aria-labelledby={`${id}-ev`} className="complaint-no-print flex flex-col gap-3">
-          <h3 id={`${id}-ev`} className="text-lg font-semibold text-ink-900">
+          <h3 id={`${id}-ev`} className="text-lg font-medium text-ink-900">
             Evidence to keep ready
           </h3>
           <ul className="flex flex-col gap-2">
@@ -237,7 +237,7 @@ export function ComplaintAssistant() {
             <span key={s} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-brand" : "bg-paper-sunken")} />
           ))}
         </div>
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold text-ink-900 outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-medium text-ink-900 outline-none">
           {STEPS[step]}
         </h2>
       </div>
@@ -287,7 +287,7 @@ export function ComplaintAssistant() {
               <TextInput label="Your bank or payment app" value={d.bankOrApp} onChange={(e) => set("bankOrApp", e.target.value)} help="For example the bank or UPI app the money left from." />
               {d.payments.map((p, i) => (
                 <fieldset key={i} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line p-4">
-                  <legend className="px-1 text-sm font-semibold text-ink-900">Payment {i + 1}</legend>
+                  <legend className="px-1 text-sm font-medium text-ink-900">Payment {i + 1}</legend>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <TextInput label="Amount (₹)" inputMode="decimal" value={p.amount} onChange={(e) => setPayment(i, "amount", e.target.value)} />
                     <TextInput label="How you paid" value={p.method} onChange={(e) => setPayment(i, "method", e.target.value)} help="UPI, card, net banking, wallet…" />

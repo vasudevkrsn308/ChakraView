@@ -39,7 +39,7 @@ export function Logo({ height = 32 }: { height?: number }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <Mark height={height} />
-      <span className="text-lg font-semibold tracking-[-0.01em] text-ink-900">ChakraView</span>
+      <span className="text-lg font-semibold text-ink-900">ChakraView</span>
     </span>
   );
 }

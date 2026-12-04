@@ -76,7 +76,7 @@ export default function ToolsPage() {
         </PageIntro>
         {GROUPS.map((g) => (
           <section key={g.title} aria-labelledby={`g-${g.title}`} className="flex flex-col gap-4">
-            <h2 id={`g-${g.title}`} className="text-xl font-semibold text-ink-900">
+            <h2 id={`g-${g.title}`} className="text-xl font-medium text-ink-900">
               {g.title}
             </h2>
             <ul className="grid gap-3 md:grid-cols-2">
@@ -85,7 +85,7 @@ export default function ToolsPage() {
                   <>
                     <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-brand" strokeWidth={1.75} />
                     <span className="flex flex-1 flex-col gap-1">
-                      <span className="font-semibold text-ink-900">{title}</span>
+                      <span className="font-medium text-ink-900">{title}</span>
                       <span className="text-[0.9375rem] text-ink-700">{body}</span>
                     </span>
                     {href ? (

@@ -28,7 +28,7 @@ test("practice game: answer all 8 and get a score", async ({ page }) => {
   for (let i = 0; i < 8; i++) {
     await expect(page.getByText(`Message ${i + 1} of 8`)).toBeVisible();
     await page.getByRole("button", { name: "Looks like a scam" }).click();
-    await expect(page.getByText(/Correct!|Not quite\./)).toBeVisible();
+    await expect(page.getByText(/Correct\.|Not quite\./)).toBeVisible();
     await page.getByRole("button", { name: i < 7 ? "Next message" : "See my score" }).click();
   }
   // 5 of 8 messages are scams, so always answering "scam" scores 5.

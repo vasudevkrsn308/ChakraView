@@ -31,14 +31,14 @@ export function RiskBanner({
       <Icon aria-hidden="true" className="mt-0.5 size-7 shrink-0" style={{ color: meta.color }} strokeWidth={1.75} />
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h2 className="text-xl font-semibold sm:text-2xl" style={{ color: meta.color }}>
+          <h2 className="text-xl font-medium sm:text-2xl" style={{ color: meta.color }}>
             {meta.label}
           </h2>
           <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-700">
             {CONFIDENCE_LABEL[confidence.level]}
           </span>
           {demo && (
-            <span className="rounded-full bg-indigo px-2.5 py-0.5 text-xs font-semibold text-[var(--on-indigo)]">
+            <span className="rounded-full bg-indigo px-2.5 py-0.5 text-xs font-medium text-[var(--on-indigo)]">
               Demonstration, not a live scan
             </span>
           )}

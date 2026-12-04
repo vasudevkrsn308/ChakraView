@@ -13,7 +13,7 @@ export default function AboutPage() {
         </PageIntro>
         <div className="flex max-w-[var(--reading-max)] flex-col gap-6 text-ink-700">
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-ink-900">How it works</h2>
+            <h2 className="text-xl font-medium text-ink-900">How it works</h2>
             <p>
               Every check looks at the structure of what you send (for example, a website pretending to be your bank),
               compares it with patterns from real Indian scams, and, once connected, with threat-intelligence lists and
@@ -21,7 +21,7 @@ export default function AboutPage() {
             </p>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-ink-900">What it can&apos;t do</h2>
+            <h2 className="text-xl font-medium text-ink-900">What it can&apos;t do</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
               <li>It can&apos;t guarantee anything is safe. New scams appear every day.</li>
               <li>It can&apos;t listen to, record or identify phone calls.</li>
@@ -30,7 +30,7 @@ export default function AboutPage() {
             </ul>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-ink-900">Early preview</h2>
+            <h2 className="text-xl font-medium text-ink-900">Early preview</h2>
             <p>
               ChakraView is in early development. Today, checks use built-in rules only; threat-intelligence lists and
               AI are being connected. Results always say which checks ran.

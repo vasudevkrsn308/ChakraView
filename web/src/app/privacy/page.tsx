@@ -13,7 +13,7 @@ export default function PrivacyPage() {
         </PageIntro>
         <div className="flex max-w-[var(--reading-max)] flex-col gap-6 text-ink-700">
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-ink-900">What you check</h2>
+            <h2 className="text-xl font-medium text-ink-900">What you check</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
               <li>Links and messages you submit are analysed and then discarded. We don&apos;t save them.</li>
               <li>QR codes are read on your device. The image is never uploaded; only a web address inside it is sent for checking.</li>
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             </ul>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-semibold text-ink-900">Accounts, cookies and tracking</h2>
+            <h2 className="text-xl font-medium text-ink-900">Accounts, cookies and tracking</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
               <li>There are no accounts yet, and we don&apos;t use advertising or analytics trackers.</li>
               <li>Your browser remembers that you&apos;ve seen the intro animation (stored only on your device).</li>

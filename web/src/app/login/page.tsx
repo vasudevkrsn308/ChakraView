@@ -11,7 +11,7 @@ export default function Page() {
     <PageShell>
       <div className="mx-auto flex max-w-md flex-col gap-8 px-[var(--gutter)] py-12 sm:py-16">
         <div className="flex flex-col gap-2">
-          <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none">
+          <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
             Sign in
           </h1>
           <p className="text-ink-700">Welcome back. Sign in to see your saved checks and progress.</p>

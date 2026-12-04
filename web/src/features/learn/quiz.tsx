@@ -60,8 +60,8 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
     const all = correct === questions.length;
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6" role="status">
-        <p className="text-xl font-semibold text-ink-900">
-          You got {correct} of {questions.length} right{all ? ". Well done!" : "."}
+        <p className="text-xl font-medium text-ink-900">
+          You got {correct} of {questions.length} right{all ? ". Well done." : "."}
         </p>
         <p className="text-ink-700">
           {all
@@ -93,7 +93,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
         {progress?.completed && <span>Completed before: {progress.score}/{progress.total}</span>}
       </div>
       <fieldset className="flex flex-col gap-3">
-        <legend id={`${baseId}-q`} className="mb-2 text-lg font-semibold text-ink-900">
+        <legend id={`${baseId}-q`} className="mb-2 text-lg font-medium text-ink-900">
           {q.question}
         </legend>
         {q.options.map((opt, i) => {
@@ -116,12 +116,12 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
             >
               <span>{opt}</span>
               {answered && isAnswer && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-risk-none">
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-risk-none">
                   <CircleCheck aria-hidden="true" className="size-5" /> Right answer
                 </span>
               )}
               {answered && isPicked && !isAnswer && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-risk-critical">
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-risk-critical">
                   <CircleX aria-hidden="true" className="size-5" /> Your answer
                 </span>
               )}

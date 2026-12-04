@@ -18,8 +18,8 @@ export function PageShell({ children }: { children: ReactNode }) {
 export function PageIntro({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
     <div className="flex max-w-[var(--reading-max)] flex-col gap-3">
-      {eyebrow && <p className="text-xs font-semibold tracking-[0.06em] text-brand uppercase">{eyebrow}</p>}
-      <h1 tabIndex={-1} className="text-3xl font-semibold text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
+      {eyebrow && <p className="text-sm font-medium text-brand">{eyebrow}</p>}
+      <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
         {title}
       </h1>
       {children && <div className="text-lg text-ink-700">{children}</div>}

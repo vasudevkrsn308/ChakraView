@@ -44,7 +44,7 @@ export function StrengthChecker() {
   const level = shown ? LEVELS[shown.score] : null;
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 id={`${id}-h`} className="text-xl font-semibold text-ink-900">
+      <h2 id={`${id}-h`} className="text-xl font-medium text-ink-900">
         How strong is my password?
       </h2>
       <p className="text-ink-700">
@@ -93,7 +93,7 @@ export function StrengthChecker() {
                   />
                 ))}
               </div>
-              <span className="font-semibold" style={{ color: level.color }}>
+              <span className="font-medium" style={{ color: level.color }}>
                 {level.label}
               </span>
             </div>
@@ -162,7 +162,7 @@ export function PasswordGenerator() {
   const bits = entropyBits(length, opts);
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 id={`${id}-h`} className="text-xl font-semibold text-ink-900">
+      <h2 id={`${id}-h`} className="text-xl font-medium text-ink-900">
         Make a strong password
       </h2>
       <p className="text-ink-700">Created on this device with secure randomness. We never see or store it.</p>

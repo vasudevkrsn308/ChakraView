@@ -48,7 +48,6 @@ export function SiteHeader() {
                     className={cn(
                       "rounded-[var(--radius-control)] px-3 py-2 text-[0.9375rem] font-medium transition-colors",
                       active ? "text-brand" : "text-ink-700 hover:bg-paper-sunken hover:text-ink-900",
-                      item.href === "/help" && !active && "text-risk-high",
                     )}
                   >
                     {item.label}
@@ -107,7 +106,7 @@ export function SiteHeader() {
                     <Link
                       href={account.href}
                       onClick={() => setOpen(false)}
-                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-semibold text-brand hover:bg-paper-sunken"
+                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-brand hover:bg-paper-sunken"
                     >
                       {account.label}
                     </Link>

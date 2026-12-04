@@ -38,7 +38,7 @@ export function ForgotForm() {
     return (
       <div role="status" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
         <MailCheck aria-hidden="true" className="size-7 text-risk-none" />
-        <h2 className="text-xl font-semibold text-ink-900">Check your email</h2>
+        <h2 className="text-xl font-medium text-ink-900">Check your email</h2>
         <p className="text-ink-700">
           If an account exists for <strong className="text-ink-900">{email.trim()}</strong>, we&apos;ve sent a link to choose a
           new password. It works once and expires in 30 minutes.

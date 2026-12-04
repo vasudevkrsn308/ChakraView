@@ -39,7 +39,7 @@ export function ResetForm() {
     return (
       <div role="status" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
         <CircleCheck aria-hidden="true" className="size-7 text-risk-none" />
-        <h2 className="text-xl font-semibold text-ink-900">Password changed</h2>
+        <h2 className="text-xl font-medium text-ink-900">Password changed</h2>
         <p className="text-ink-700">For your safety, we&apos;ve signed you out on every device. Sign in with your new password.</p>
         <Link
           href="/login?next=/dashboard"

@@ -85,7 +85,7 @@ export function InteractiveDemos() {
     <ToastProvider>
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Segmented control</h3>
+          <h3 className="font-medium text-ink-900">Segmented control</h3>
           <Segmented<Kind>
             label="What are you checking?"
             value={kind}
@@ -116,7 +116,7 @@ export function InteractiveDemos() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Buttons</h3>
+          <h3 className="font-medium text-ink-900">Buttons</h3>
           <div className="flex flex-wrap items-center gap-2">
             <Button>Primary</Button>
             <Button variant="secondary">Secondary</Button>
@@ -140,7 +140,7 @@ export function InteractiveDemos() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Dropzone</h3>
+          <h3 className="font-medium text-ink-900">Dropzone</h3>
           <Dropzone
             label="Upload a screenshot"
             accept={["image/png", "image/jpeg", "image/webp"]}
@@ -152,7 +152,7 @@ export function InteractiveDemos() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Dialog, sheet, toast</h3>
+          <h3 className="font-medium text-ink-900">Dialog, sheet, toast</h3>
           <div className="flex flex-wrap gap-2">
             <Dialog
               title="Save this report?"
@@ -169,7 +169,7 @@ export function InteractiveDemos() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Tabs</h3>
+          <h3 className="font-medium text-ink-900">Tabs</h3>
           <Tabs
             label="Report views"
             tabs={[
@@ -180,7 +180,7 @@ export function InteractiveDemos() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h3 className="font-semibold text-ink-900">Spiral progress</h3>
+          <h3 className="font-medium text-ink-900">Spiral progress</h3>
           <SpiralDemo />
         </div>
       </div>

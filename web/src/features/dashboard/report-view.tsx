@@ -63,7 +63,7 @@ export function ReportView() {
       ) : (
         <>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <h1 tabIndex={-1} className="text-2xl font-semibold break-words text-ink-900 outline-none sm:text-3xl">
+            <h1 tabIndex={-1} className="text-2xl font-medium break-words text-ink-900 outline-none sm:text-3xl">
               {report.title}
             </h1>
             <Dialog

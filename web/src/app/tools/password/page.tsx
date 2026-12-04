@@ -26,13 +26,13 @@ export default function PasswordPage() {
           <PasswordGenerator />
         </div>
         <section aria-labelledby="tips-h" className="flex flex-col gap-4">
-          <h2 id="tips-h" className="text-2xl font-semibold text-ink-900">
+          <h2 id="tips-h" className="text-2xl font-medium text-ink-900">
             Four habits that protect you most
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {TIPS.map(([title, body]) => (
               <li key={title} className="flex flex-col gap-1 border-l-2 border-brand pl-4">
-                <span className="font-semibold text-ink-900">{title}</span>
+                <span className="font-medium text-ink-900">{title}</span>
                 <span className="text-ink-700">{body}</span>
               </li>
             ))}
