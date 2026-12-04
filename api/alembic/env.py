@@ -15,7 +15,7 @@ target_metadata = Base.metadata
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=get_settings().database_url, target_metadata=target_metadata, literal_binds=True
+        url=get_settings().async_migration_url, target_metadata=target_metadata, literal_binds=True
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -28,7 +28,11 @@ def _do_run(connection: Connection) -> None:
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(get_settings().database_url)
+    settings = get_settings()
+    engine = create_async_engine(
+        settings.async_migration_url,
+        connect_args={"ssl": "require"} if settings.database_requires_ssl else {},
+    )
     async with engine.connect() as conn:
         await conn.run_sync(_do_run)
     await engine.dispose()

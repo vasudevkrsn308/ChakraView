@@ -19,7 +19,8 @@ async def test_ready_reports_degraded_without_db_and_redis(client: httpx.AsyncCl
     assert r.status_code == 503
     data = r.json()["data"]
     assert data["status"] == "degraded"
-    assert data["checks"] == {"database": "error", "redis": "error"}
+    # Tests use the in-memory limiter, so Redis is reported as not used rather than failing.
+    assert data["checks"] == {"database": "error", "redis": "not_used"}
     # Presence only, never secret values.
     assert set(data["providers_configured"]) >= {"anthropic", "google_safe_browsing", "urlhaus"}
     assert all(isinstance(v, bool) for v in data["providers_configured"].values())
@@ -100,3 +101,19 @@ async def test_oversized_body_rejected_with_413() -> None:
         r = await c.post("/api/v1/_test/echo", json={"url": "x" * 70_000})
     assert r.status_code == 413
     assert r.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+
+
+def test_hosted_postgres_url_is_converted_for_asyncpg() -> None:
+    from app.core.config import Settings
+
+    s = Settings(
+        database_url="postgresql://u:p@ep-x-pooler.ap-southeast-1.aws.neon.tech/neondb"
+        "?sslmode=require&channel_binding=require",
+    )
+    assert s.async_database_url == (
+        "postgresql+asyncpg://u:p@ep-x-pooler.ap-southeast-1.aws.neon.tech/neondb"
+    )
+    assert s.database_requires_ssl
+    local = Settings(database_url="postgresql+asyncpg://a:b@localhost:5432/db")
+    assert local.async_database_url == "postgresql+asyncpg://a:b@localhost:5432/db"
+    assert not local.database_requires_ssl

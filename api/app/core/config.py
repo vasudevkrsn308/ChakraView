@@ -6,6 +6,7 @@ Variable names and meaning: ARCHITECTURE.md §9 and .env.example. Secrets never 
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,6 +26,8 @@ class Settings(BaseSettings):
     demo_mode: bool = False
 
     database_url: str = "postgresql+asyncpg://chakraview:change-me@localhost:5432/chakraview"
+    # Direct (non-pooled) connection for migrations; Neon provides DATABASE_URL_UNPOOLED.
+    database_url_unpooled: str | None = None
     redis_url: str = "redis://localhost:6379/0"
 
     session_secret_pepper: SecretStr = SecretStr("")
@@ -46,6 +49,45 @@ class Settings(BaseSettings):
     rate_limit_backend: Literal["redis", "memory"] = "redis"
     # Trust X-Forwarded-For only when the API sits behind our own proxy (the Next.js app).
     trust_forwarded_for: bool = True
+
+    @property
+    def database_is_pooled(self) -> bool:
+        return "-pooler." in (urlsplit(self.database_url).hostname or "")
+
+    @property
+    def async_database_url(self) -> str:
+        return self._to_async(self.database_url)
+
+    @property
+    def async_migration_url(self) -> str:
+        """Migrations need a direct connection (Neon: schema changes not via the pooler)."""
+        return self._to_async(self.database_url_unpooled or self.database_url)
+
+    @staticmethod
+    def _to_async(url: str) -> str:
+        """DATABASE_URL in the form SQLAlchemy's asyncpg driver needs.
+
+        Hosted Postgres (e.g. Neon) hands out `postgresql://...?sslmode=require&channel_binding=...`.
+        asyncpg wants the `postgresql+asyncpg://` scheme and takes SSL as a connect argument,
+        so libpq-only query parameters are removed here and reported via `database_requires_ssl`.
+        """
+        parts = urlsplit(url)
+        scheme = parts.scheme
+        if scheme in ("postgres", "postgresql"):
+            scheme = "postgresql+asyncpg"
+        query = [
+            (k, v)
+            for k, v in parse_qsl(parts.query)
+            if k not in ("sslmode", "channel_binding", "sslrootcert")
+        ]
+        return urlunsplit((scheme, parts.netloc, parts.path, urlencode(query), ""))
+
+    @property
+    def database_requires_ssl(self) -> bool:
+        params = dict(parse_qsl(urlsplit(self.database_url).query))
+        mode = params.get("sslmode", "")
+        host = urlsplit(self.database_url).hostname or ""
+        return mode in ("require", "verify-ca", "verify-full") or host.endswith(".neon.tech")
 
     @property
     def is_production(self) -> bool:

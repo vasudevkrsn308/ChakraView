@@ -40,6 +40,8 @@ test.describe("logo intro (DESIGN.md §3)", () => {
   test("Escape dismisses the intro", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("intro-overlay")).toBeVisible();
+    // Interactive once hydrated: the intro focuses its Skip button at that moment.
+    await expect(page.getByRole("button", { name: "Skip intro" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
   });

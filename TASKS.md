@@ -42,6 +42,7 @@ Status 2026-12-04 (a): 3.1 ◐ (git, `.gitignore`, `.env.example`, compose file 
 - ☑ Password strength (zxcvbn-ts, local) + secure generator `/tools/password` (Phase 9)
 - ☑ Public pages: home (working check links), `/tools`, `/help` (6 emergency scenarios, verified 1930 + cybercrime.gov.in), `/about`, `/privacy` + `/terms` (drafts, pending legal review), shared header/footer (Phase 4)
 - Tests: API **63/63** (ruff, pyright strict clean); web E2E **78/78** on Edge desktop + mobile (axe WCAG 2.2 AA on all 11 pages, live link/message/call checks, password tools make no network calls, all nav links 200); `next build` clean.
+- ☑ **Neon Postgres connected (2026-12-04)**: 3.10 complete. Migration applied live, `alembic check` clean, pooled round trip + readiness verified.
 - Not yet: AI (needs Anthropic key), screenshot OCR, reputation providers (keys), accounts/dashboard (needs hosted DB), learning academy, scam alerts, admin.
 
 ## Phase 4 — Public website

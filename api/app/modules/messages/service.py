@@ -149,7 +149,11 @@ def _summary(cls: Classification, context: str, indicators: list[Indicator]) -> 
     signs = " and ".join(t.title[0].lower() + t.title[1:] for t in top)
     match cls:
         case "critical":
-            action = "Hang up, and don't pay or share anything." if context == "call" else "Don't reply, pay or share anything."
+            action = (
+                "Hang up, and don't pay or share anything."
+                if context == "call"
+                else "Don't reply, pay or share anything."
+            )
             return f"This {label} matches known scam patterns: {signs}. {action}"
         case "high":
             return f"This {label} shows serious scam warning signs: {signs}."

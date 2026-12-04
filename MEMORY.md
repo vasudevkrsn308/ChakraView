@@ -61,11 +61,18 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - **E2E and rate limits**: the dev API's in-memory limiter allows 20 link / 15 message checks per hour per IP. Repeated E2E runs against a long-running dev API can hit 429; restart the API to reset.
 - Brand list for look-alike detection lives in `api/app/modules/urls/brands.py`; add a domain only after confirming it's official.
 
+- **Neon setup (2026-12-04)**: the owner pasted Neon's generic agent prompt (postgres, auth, ai-gateway, functions, realtime). Decision: **Postgres only**. Neon Auth/AI gateway/functions/realtime would duplicate the approved architecture (own session auth in FastAPI, Anthropic AI). CLI run via `npx neon@9.13.0` (no global install), `--no-agent-setup` (didn't modify coding-agent configs). `neon.ts` declares Postgres only (`auth: false`); `config plan` showed no changes before deploy. `.neon` link file is git-ignored; root `package.json` holds only `@neon/config`/`@neon/env` for `neon.ts`.
+  - A pre-existing `neon_auth` schema exists in the database (Neon-managed). ChakraView tables live in `public`. Never touch `neon_auth`.
+  - App uses the **pooled** URL (PgBouncer transaction mode): no session `SET`/`server_settings` on pooled hosts (driver `command_timeout` instead), unique prepared-statement names, `pool_recycle=300` (scale-to-zero). Migrations use `DATABASE_URL_UNPOOLED` (direct), per Neon docs.
+  - Commands: `api/.venv/Scripts/python.exe -m alembic upgrade head` (from `api/`), `... -m alembic check`.
+- **uvicorn --reload is unreliable in this OneDrive folder**: restart the `api` preview server after backend changes.
+
 ## Known limitations (product)
 - Cannot identify incoming calls, inspect devices or social-account settings; all such features are guided checklists or descriptions.
 - Assessment accuracy unknown until eval dataset is run; no accuracy claims until then.
 
 ## Progress log
+- 2026-12-04 (e): **Neon Postgres connected** (project icy-night-23640808, branch `production`, Postgres 18). Migration 0001 applied; `alembic check` = no drift; app round-trip verified through the pooler; readiness OK via web proxy. E2E 78/78.
 - 2026-12-04 (d): Owner is non-technical and wants Claude to drive; Docker dropped (virtualization off). Built rule-based URL + message engines, endpoints, /check, QR, password tools, help/tools/about/privacy/terms. API 63/63, E2E 78/78.
 - 2026-12-04 (c): API venv rebuilt with signed Python; ruff + pyright strict + pytest 22/22 green; API ↔ web proxy verified end-to-end.
 - 2026-12-04 (b): Component library + report components + dev gallery; Next proxy + security headers; FastAPI skeleton, rate limiter, DB models + Alembic baseline (Python side unexecuted, blocked by OS policy). Web E2E 26/26.

@@ -15,7 +15,7 @@ from app.core.responses import Envelope, ok
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-CheckStatus = Literal["ok", "error"]
+CheckStatus = Literal["ok", "error", "not_used"]
 
 
 class Live(BaseModel):
@@ -44,12 +44,17 @@ async def _check(name: str, coro: object) -> CheckStatus:
 
 @router.get("/ready", response_model=Envelope[Ready])
 async def ready() -> JSONResponse:
-    db, redis = await asyncio.gather(
-        _check("database", ping_db()),
-        _check("redis", get_redis().ping()),  # pyright: ignore[reportUnknownMemberType]
-    )
+    # Redis only matters where it's in use (rate limits); local dev may use the memory limiter.
+    uses_redis = get_settings().rate_limit_backend == "redis"
+    if uses_redis:
+        db, redis = await asyncio.gather(
+            _check("database", ping_db()),
+            _check("redis", get_redis().ping()),  # pyright: ignore[reportUnknownMemberType]
+        )
+    else:
+        db, redis = await _check("database", ping_db()), "not_used"
     checks: dict[str, CheckStatus] = {"database": db, "redis": redis}
-    healthy = all(v == "ok" for v in checks.values())
+    healthy = all(v in ("ok", "not_used") for v in checks.values())
     body = ok(
         Ready(
             status="ok" if healthy else "degraded",

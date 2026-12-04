@@ -4,6 +4,7 @@ Created lazily so the app can start (and report "degraded") without a database.
 """
 
 from collections.abc import AsyncIterator
+from uuid import uuid4
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -28,19 +29,29 @@ _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 def get_engine() -> AsyncEngine:
     global _engine, _sessionmaker
     if _engine is None:
+        settings = get_settings()
+        connect_args: dict[str, object] = {
+            "timeout": 5,  # connect timeout (s)
+            "command_timeout": 10,  # per-query timeout enforced by the driver (s)
+            "ssl": "require" if settings.database_requires_ssl else None,
+            # Unique names: safe behind PgBouncer, which supports protocol-level prepared
+            # statements but may route a session's statements to different server connections.
+            "prepared_statement_name_func": lambda: f"__cv_{uuid4().hex}__",
+        }
+        if not settings.database_is_pooled:
+            # Session settings are rejected by transaction-mode poolers (Neon -pooler hosts).
+            connect_args["server_settings"] = {
+                "statement_timeout": "5000",
+                "idle_in_transaction_session_timeout": "10000",
+                "application_name": "chakraview-api",
+            }
         _engine = create_async_engine(
-            get_settings().database_url,
-            pool_size=10,
-            max_overflow=10,
+            settings.async_database_url,
+            pool_size=5,
+            max_overflow=5,
             pool_pre_ping=True,
-            connect_args={
-                "timeout": 3,
-                "server_settings": {
-                    "statement_timeout": "5000",
-                    "idle_in_transaction_session_timeout": "10000",
-                    "application_name": "chakraview-api",
-                },
-            },
+            pool_recycle=300,  # Neon computes can scale to zero; don't hold stale connections
+            connect_args=connect_args,
         )
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
