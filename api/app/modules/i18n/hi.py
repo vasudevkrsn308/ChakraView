@@ -180,6 +180,10 @@ EXACT.update(
         "This result is too old to save. Run the check again, then save it.": "यह नतीजा सेव करने के लिए बहुत पुराना है। जाँच फिर से करें, फिर सेव करें।",
         "Your current password isn't right.": "आपका मौजूदा पासवर्ड सही नहीं है।",
         "Your session security check failed. Please refresh the page.": "आपके सेशन की सुरक्षा जाँच नहीं हो सकी। कृपया पेज रीफ़्रेश करें।",
+        "This confirmation link isn't valid. Request a new one.": "यह पुष्टि लिंक सही नहीं है। नया लिंक मँगवाएँ।",
+        "This confirmation link has expired or was already used. Request a new one.": "यह पुष्टि लिंक पुराना हो गया है या पहले इस्तेमाल हो चुका है। नया लिंक मँगवाएँ।",
+        "Your email is already confirmed.": "आपका ईमेल पहले ही पुष्ट हो चुका है।",
+        "We've sent a confirmation link to your email.": "हमने आपके ईमेल पर पुष्टि लिंक भेज दिया है।",
     }
 )
 

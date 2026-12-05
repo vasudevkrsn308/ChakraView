@@ -74,7 +74,8 @@ interface ProviderResult { name: string;
 | POST | `/auth/password/forgot` | Public | `{email}` | 202 always | |
 | POST | `/auth/password/reset` | Public | `{token, new_password}` | 204 | revokes all sessions |
 | POST | `/auth/password/change` | User | `{current_password, new_password}` | 204 | revokes other sessions |
-| POST | `/auth/email/verify` | Public | `{token}` | 204 | |
+| POST | `/auth/verify/send` | User | – | 202 `{message}` | (re)sends the confirm link; older links retired; bucket `auth.verify_send` 5/h |
+| POST | `/auth/verify/confirm` | Public | `{token}` | 200 `{user}` | single-use, 48 h; works signed out (other device); bucket `auth.verify_confirm` 20/h. Sign-up sends the first link automatically. `user.email_verified` is in every user response. |
 | GET | `/auth/sessions` | User | – | `[{id, ua_label, created_at, last_seen_at, current}]` | |
 | DELETE | `/auth/sessions/{id}` | User | – | 204 | owner only |
 | DELETE | `/auth/sessions` | User | – | 204 | all except current |

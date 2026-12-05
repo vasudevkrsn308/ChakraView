@@ -18,7 +18,7 @@ from app.core.ratelimit import enforce
 from app.core.responses import Envelope, ok
 from app.modules.audit.service import record
 from app.modules.auth.deps import require_user
-from app.modules.auth.emails import password_reset
+from app.modules.auth.emails import email_verification, password_reset
 from app.modules.auth.security import (
     email_subject,
     hash_password_async,
@@ -51,6 +51,7 @@ class UserOut(BaseModel):
     id: str
     email: str
     role: str
+    email_verified: bool = False
     created_at: datetime | None = None
 
 
@@ -79,7 +80,13 @@ class PasswordChange(BaseModel):
 
 
 def _user_out(u: User) -> UserOut:
-    return UserOut(id=str(u.id), email=u.email, role=u.role, created_at=u.created_at)
+    return UserOut(
+        id=str(u.id),
+        email=u.email,
+        role=u.role,
+        email_verified=u.email_verified_at is not None,
+        created_at=u.created_at,
+    )
 
 
 @router.get("/csrf", response_model=Envelope[CsrfOut])
@@ -108,7 +115,11 @@ async def me(request: Request, db: DB) -> Envelope[UserOut | None]:
 
 @router.post("/register", status_code=201, response_model=Envelope[UserOut])
 async def register(
-    body: Credentials, request: Request, response: Response, db: DB
+    body: Credentials,
+    request: Request,
+    response: Response,
+    background: BackgroundTasks,
+    db: DB,
 ) -> Envelope[UserOut]:
     await enforce("auth.register", request)
     email = body.email.strip().lower()
@@ -137,8 +148,10 @@ async def register(
         ip=client_ip(request),
         ua_label=ua_label(request.headers.get("user-agent")),
     )
+    link, token_id = await _new_verify_link(db, user)
     await db.commit()
     await db.refresh(user)
+    background.add_task(_send_verify_email, user.email, link, token_id)
     return ok(_user_out(user))
 
 
@@ -411,3 +424,105 @@ async def reset_password(body: ResetIn, request: Request, db: DB) -> Response:
     await record(db, "auth.password.reset", actor_id=user.id, ip=client_ip(request))
     await db.commit()
     return Response(status_code=204)
+
+
+# ---------- Email verification ----------
+
+VERIFY_HOURS = 48
+
+
+class VerifyIn(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    token: str = Field(min_length=20, max_length=200)
+
+
+async def _new_verify_link(db: AsyncSession, user: User) -> tuple[str, str]:
+    """Retire older unused verification links and create a new one (caller commits)."""
+    now = datetime.now(UTC)
+    await db.execute(
+        update(AuthToken)
+        .where(
+            AuthToken.user_id == user.id,
+            AuthToken.purpose == "verify_email",
+            AuthToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+    raw = new_token()
+    token = AuthToken(
+        user_id=user.id,
+        purpose="verify_email",
+        token_hash=token_hash(raw),
+        expires_at=now + timedelta(hours=VERIFY_HOURS),
+    )
+    db.add(token)
+    await db.flush()
+    # After '#': the token never reaches a server log as part of a URL.
+    return f"{get_settings().app_base_url.rstrip('/')}/verify-email#token={raw}", str(token.id)
+
+
+async def _send_verify_email(to: str, link: str, token_id: str) -> None:
+    subject, text, html = email_verification(link, VERIFY_HOURS)
+    try:
+        await send_email(
+            to=to, subject=subject, text=text, html=html, idempotency_key=f"verify-{token_id}"
+        )
+    except Exception as exc:
+        log.error("verify_email_failed", error_type=type(exc).__name__)
+
+
+@router.post("/verify/send", status_code=202, response_model=Envelope[AcceptedOut])
+async def send_verification(
+    user: Me, request: Request, background: BackgroundTasks, db: DB
+) -> Envelope[AcceptedOut]:
+    """Send (again) the confirm-your-email link to the signed-in user's address."""
+    await enforce("auth.verify_send", request, subject=str(user.id))
+    row = await db.get(User, user.id)
+    if row is None:
+        raise AppError("UNAUTHENTICATED", 401, "Please sign in to continue.")
+    if row.email_verified_at is not None:
+        return ok(AcceptedOut(message="Your email is already confirmed."))
+    link, token_id = await _new_verify_link(db, row)
+    await record(db, "auth.verify.requested", actor_id=row.id, ip=client_ip(request))
+    await db.commit()
+    background.add_task(_send_verify_email, row.email, link, token_id)
+    return ok(AcceptedOut(message="We've sent a confirmation link to your email."))
+
+
+@router.post("/verify/confirm", response_model=Envelope[UserOut])
+async def confirm_verification(body: VerifyIn, request: Request, db: DB) -> Envelope[UserOut]:
+    """Works without being signed in: the link may be opened on another device."""
+    await enforce("auth.verify_confirm", request)
+    now = datetime.now(UTC)
+    row = (
+        await db.execute(
+            select(AuthToken, User)
+            .join(User, User.id == AuthToken.user_id)
+            .where(
+                AuthToken.token_hash == token_hash(body.token),
+                AuthToken.purpose == "verify_email",
+            )
+        )
+    ).first()
+    if row is None:
+        raise AppError(
+            "VALIDATION_ERROR",
+            422,
+            "This confirmation link isn't valid. Request a new one.",
+            fields=[{"field": "token", "issue": "invalid"}],
+        )
+    token, user = row.tuple()
+    if token.used_at is not None or token.expires_at <= now:
+        raise AppError(
+            "VALIDATION_ERROR",
+            422,
+            "This confirmation link has expired or was already used. Request a new one.",
+            fields=[{"field": "token", "issue": "expired"}],
+        )
+    token.used_at = now
+    if user.email_verified_at is None:
+        user.email_verified_at = now
+    await record(db, "auth.verify.confirmed", actor_id=user.id, ip=client_ip(request))
+    await db.commit()
+    await db.refresh(user)
+    return ok(_user_out(user))

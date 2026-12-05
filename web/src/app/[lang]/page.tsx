@@ -7,7 +7,10 @@ import { Mark } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
-import { dictOf } from "@/i18n/server";
+import { landingFor } from "@/content/landing";
+import { AccountBand, Faq, PrivacyFacts, ResultPreview } from "@/features/landing/sections";
+import { getDict } from "@/i18n/dict";
+import { langOf } from "@/i18n/server";
 
 type CheckKey = "link" | "message" | "call" | "qr";
 
@@ -21,7 +24,10 @@ const CHECKS: { key: CheckKey; icon: LucideIcon; href: string }[] = [
 const reveal = (i: number) => ({ ["--reveal-i" as string]: i });
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
-  const t = (await dictOf(params)).home;
+  const lang = await langOf(params);
+  const dict = getDict(lang);
+  const t = dict.home;
+  const landing = landingFor(lang);
   return (
     <>
       <IntroOverlay />
@@ -100,6 +106,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </ul>
           </section>
 
+          <ResultPreview c={landing.preview} t={dict} />
+
+          <AccountBand c={landing.account} />
+
           <section aria-labelledby="help-heading" className="bg-indigo text-[var(--on-indigo)]">
             <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-6 px-[var(--gutter)] py-14 md:flex-row md:items-center md:justify-between">
               <div className="flex max-w-xl flex-col gap-2">
@@ -160,6 +170,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </Link>
             </div>
           </section>
+          <PrivacyFacts c={landing.privacy} />
+
+          <Faq c={landing.faq} />
         </main>
 
         <SiteFooter />

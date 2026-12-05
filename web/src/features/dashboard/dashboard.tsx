@@ -11,6 +11,7 @@ import type { Classification } from "@/lib/api/assessment";
 import { ApiError, apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/features/auth/session";
+import { VerifyBanner } from "@/features/auth/verify-email";
 
 type Overview = {
   email: string;
@@ -94,6 +95,8 @@ export function Dashboard() {
   return (
     <div className="flex flex-col gap-8">
       {heading}
+
+      <VerifyBanner />
 
       {!allDone && (
         <section aria-labelledby="start-h" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">

@@ -40,6 +40,7 @@ export function SiteFooter() {
           <h2 className="font-medium text-ink-900">ChakraView</h2>
           <Link href="/guides" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.guides}</Link>
           <Link href="/alerts" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.alerts}</Link>
+          <Link href="/#faq" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.faq}</Link>
           <Link href="/about" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.about}</Link>
           <Link href="/privacy" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.privacy}</Link>
           <Link href="/terms" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.terms}</Link>

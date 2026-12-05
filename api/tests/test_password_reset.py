@@ -26,6 +26,11 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     return sent
 
 
+def resets(outbox: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Reset emails only (sign-up also sends a confirm-your-email message)."""
+    return [m for m in outbox if "/reset-password#token=" in m["text"]]
+
+
 def token_from(mail: dict[str, Any]) -> str:
     m = re.search(r"/reset-password#token=([A-Za-z0-9_-]+)", mail["text"])
     assert m, mail["text"]
@@ -49,11 +54,12 @@ async def test_unknown_and_known_emails_get_identical_answers(
     known = await client.post("/api/v1/auth/password/forgot", json={"email": "ASHA@example.com"})
     assert unknown.status_code == known.status_code == 202
     assert unknown.json()["data"] == known.json()["data"]
-    assert len(outbox) == 1 and outbox[0]["to"] == "asha@example.com"
-    assert "expires in 30 minutes" in outbox[0]["text"]
+    sent = resets(outbox)
+    assert len(sent) == 1 and sent[0]["to"] == "asha@example.com"
+    assert "expires in 30 minutes" in sent[0]["text"]
     # Token in the fragment: never sent to servers, so never in access logs.
-    assert "http://test/reset-password#token=" in outbox[0]["text"]
-    assert "?token=" not in outbox[0]["text"]
+    assert "http://test/reset-password#token=" in sent[0]["text"]
+    assert "?token=" not in sent[0]["text"]
 
 
 @pytest.mark.db
@@ -63,7 +69,7 @@ async def test_full_reset_signs_out_everywhere_and_link_is_single_use(
     await register(client)  # this client is now signed in
     async with make_client() as anon:
         await anon.post("/api/v1/auth/password/forgot", json={"email": "asha@example.com"})
-        token = token_from(outbox[-1])
+        token = token_from(resets(outbox)[-1])
         # Stored only as a hash.
         # Compared as raw bytes: a random hash can contain 0x00, which Postgres can't decode
         # as text (that made the old convert_from() check fail about 1 run in 8).
@@ -107,9 +113,9 @@ async def test_only_newest_link_works_and_expired_links_fail(
 ) -> None:
     await register(client)
     await client.post("/api/v1/auth/password/forgot", json={"email": "asha@example.com"})
-    first = token_from(outbox[-1])
+    first = token_from(resets(outbox)[-1])
     await client.post("/api/v1/auth/password/forgot", json={"email": "asha@example.com"})
-    second = token_from(outbox[-1])
+    second = token_from(resets(outbox)[-1])
     r = await client.post(
         "/api/v1/auth/password/reset", json={"token": first, "new_password": NEW_PW}
     )

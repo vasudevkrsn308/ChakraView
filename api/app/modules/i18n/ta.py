@@ -180,6 +180,10 @@ EXACT.update(
         "This result is too old to save. Run the check again, then save it.": "இந்த முடிவு சேமிக்க மிகப் பழையது. மீண்டும் சரிபார்த்து, பிறகு சேமியுங்கள்.",
         "Your current password isn't right.": "உங்கள் தற்போதைய கடவுச்சொல் சரியில்லை.",
         "Your session security check failed. Please refresh the page.": "உங்கள் அமர்வுப் பாதுகாப்புச் சரிபார்ப்பு தோல்வியடைந்தது. பக்கத்தைப் புதுப்பியுங்கள்.",
+        "This confirmation link isn't valid. Request a new one.": "இந்த உறுதிப்படுத்தல் லிங்க் சரியானது அல்ல. புதியதைக் கேளுங்கள்.",
+        "This confirmation link has expired or was already used. Request a new one.": "இந்த உறுதிப்படுத்தல் லிங்க் காலாவதியானது அல்லது ஏற்கனவே பயன்படுத்தப்பட்டது. புதியதைக் கேளுங்கள்.",
+        "Your email is already confirmed.": "உங்கள் மின்னஞ்சல் ஏற்கனவே உறுதிப்படுத்தப்பட்டது.",
+        "We've sent a confirmation link to your email.": "உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தல் லிங்கை அனுப்பியுள்ளோம்.",
     }
 )
 

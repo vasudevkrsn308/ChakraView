@@ -7,7 +7,7 @@ import { apiGet, apiPost, apiRequest } from "@/lib/api/client";
  * Who is signed in, as the browser sees it. Cosmetic only: the API checks every request.
  * status "loading" until the first /auth/me answer, so pages never flash the wrong state.
  */
-export type User = { id: string; email: string; role: string; created_at?: string | null };
+export type User = { id: string; email: string; role: string; email_verified?: boolean; created_at?: string | null };
 export type AuthState = {
   status: "loading" | "signed_out" | "signed_in";
   user: User | null;

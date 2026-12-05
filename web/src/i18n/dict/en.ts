@@ -53,6 +53,7 @@ export const en = {
     guides: "Safety guides",
     alerts: "Official scam alerts",
     about: "About",
+    faq: "FAQ",
     privacy: "Privacy",
     terms: "Terms",
   },
@@ -536,6 +537,19 @@ export const en = {
     },
   },
   auth: {
+    verify: {
+      title: "Confirm your email",
+      checking: "Confirming your email…",
+      done: "Email confirmed",
+      doneBody: "Thanks. Your email address is confirmed.",
+      toOverview: "Go to my overview",
+      failed: "We couldn't confirm your email",
+      failedBody: "Sign in and send a new link from your overview.",
+      banner: "Please confirm your email address. We sent a link when you signed up.",
+      resend: "Send the link again",
+      sent: "Link sent. Check your inbox (and spam folder).",
+      incomplete: "This link is incomplete. Open the link from your email again.",
+    },
     login: { title: "Sign in", intro: "Welcome back. Sign in to see your saved checks and progress." },
     register: {
       title: "Create your free account",
