@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocalePath } from "@/components/i18n/lang-context";
+import { useLang, useLocalePath } from "@/components/i18n/lang-context";
 import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { ApiError, apiGet, apiPost, apiRequest } from "@/lib/api/client";
+import { ProfileName } from "./profile-name";
+import { accountExtrasFor } from "@/content/account-extras";
 import { ThemeChoiceGroup } from "@/features/theme/theme-switch";
 import { markSignedOut, signOut, useAuth } from "@/features/auth/session";
 
@@ -48,6 +50,7 @@ function PasswordInput({ label, value, onChange, autoComplete }: { label: string
 export function Settings() {
   const auth = useAuth();
   const dict = useDict();
+  const lang = useLang();
   const t = dict.settings;
   const formatTime = useFormatTime();
   const router = useRouter();
@@ -136,6 +139,10 @@ export function Settings() {
         {notice && <p className="rounded-[var(--radius-card)] border border-risk-none bg-surface p-4 text-ink-900">{notice}</p>}
       </div>
       {error && <ErrorState body={error.message} requestId={error.requestId} />}
+
+      <Section title={accountExtrasFor(lang).profile.title} id="profile-h">
+        <ProfileName />
+      </Section>
 
       <Section title={dict.theme.label} id="theme-h">
         <ThemeChoiceGroup className="self-start" />

@@ -54,6 +54,8 @@ def test_migration_creates_every_model_table_and_column() -> None:
         assert match, f"migration does not create {table.name}"
         body = match.group(1)
         migration_cols = set(re.findall(r"^\s+(\w+) ", body, re.M)) - SQL_KEYWORDS
+        # Columns added by later revisions.
+        migration_cols |= set(re.findall(rf"ALTER TABLE {table.name} ADD COLUMN (\w+) ", sql))
         model_cols = {c.name for c in table.columns}
         assert migration_cols == model_cols, f"{table.name}: {migration_cols ^ model_cols}"
 

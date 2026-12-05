@@ -104,7 +104,8 @@ async def test_purge_removes_only_what_retention_allows(
     assert await q(owner, "SELECT count(*) FROM sessions") == 1
     assert (await client.get("/api/v1/auth/me")).json()["data"]["email"] == "asha@example.com"
     # Only the still-valid, unused token remains.
-    assert await q(owner, "SELECT count(*) FROM auth_tokens") == 1
+    # (Sign-up also issues an email-verification token, which is still valid.)
+    assert await q(owner, "SELECT count(*) FROM auth_tokens WHERE purpose <> 'verify_email'") == 1
     # Audit: the year-old row is deleted; 90+ days keep the row but lose the IP.
     assert await q(owner, "SELECT count(*) FROM audit_events") == audit_before - 1
     assert await q(owner, "SELECT count(*) FROM audit_events WHERE created_at < :t AND ip_prefix IS NOT NULL",

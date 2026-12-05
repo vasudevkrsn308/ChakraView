@@ -18,6 +18,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { RequireAuth } from "@/features/auth/require-auth";
 import { signOut, useAuth } from "@/features/auth/session";
 import { ThemeToggle } from "@/features/theme/theme-switch";
+import { NotificationsBell } from "./notifications-bell";
 import type { Dict } from "@/i18n/dict";
 import { stripLang } from "@/i18n/config";
 import { cn } from "@/lib/cn";
@@ -314,6 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="hidden sm:block">
               <LanguageSwitch />
             </div>
+            <NotificationsBell />
             <ThemeToggle />
             <AccountMenu t={t} />
           </div>

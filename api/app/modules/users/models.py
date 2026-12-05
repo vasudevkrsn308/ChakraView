@@ -92,6 +92,7 @@ class UserPreferences(Base):
     theme: Mapped[str] = mapped_column(Text, nullable=False, server_default="system")
     senior_mode: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     language: Mapped[str] = mapped_column(String(8), nullable=False, server_default="en")
+    display_name: Mapped[str | None] = mapped_column(String(60), nullable=True)
     notify_in_app: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
     notify_email_security: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default="true"

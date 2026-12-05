@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.core.errors import AppError
-from app.core.ratelimit import enforce
+from app.core.ratelimit import RateLimit, enforce
 from app.core.responses import Envelope, ok
 from app.modules.audit.models import AuditEvent
 from app.modules.audit.service import record
@@ -21,7 +21,7 @@ from app.modules.auth.sessions import CurrentUser, clear_session_cookie, client_
 from app.modules.learning.models import LearningProgress
 from app.modules.learning.router import LESSON_IDS
 from app.modules.reports.models import SavedReport, ScanRecord
-from app.modules.users.models import Session, User
+from app.modules.users.models import Session, User, UserPreferences
 
 router = APIRouter(prefix="/me", tags=["me"])
 DB = Annotated[AsyncSession, Depends(get_session)]
@@ -315,3 +315,36 @@ async def delete_me(body: DeleteMeIn, user: Me, request: Request, db: DB) -> Res
     out = Response(status_code=204)
     clear_session_cookie(out)
     return out
+
+
+class ProfileOut(BaseModel):
+    display_name: str | None
+
+
+class ProfileIn(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+    display_name: str | None = Field(default=None, max_length=60, pattern=r"^[^<>\x00-\x1f]*$")
+
+
+async def _prefs(db: AsyncSession, user_id: Any) -> UserPreferences:
+    prefs = await db.get(UserPreferences, user_id)
+    if prefs is None:
+        prefs = UserPreferences(user_id=user_id)
+        db.add(prefs)
+    return prefs
+
+
+@router.get("/profile", response_model=Envelope[ProfileOut])
+async def get_profile(user: Me, db: DB) -> Envelope[ProfileOut]:
+    prefs = await db.get(UserPreferences, user.id)
+    return ok(ProfileOut(display_name=prefs.display_name if prefs else None))
+
+
+@router.patch(
+    "/profile", response_model=Envelope[ProfileOut], dependencies=[Depends(RateLimit("writes"))]
+)
+async def update_profile(body: ProfileIn, user: Me, db: DB) -> Envelope[ProfileOut]:
+    prefs = await _prefs(db, user.id)
+    prefs.display_name = body.display_name or None
+    await db.commit()
+    return ok(ProfileOut(display_name=prefs.display_name))
