@@ -89,21 +89,30 @@ def _field_issues(exc: RequestValidationError) -> list[dict[str, str]]:
     return issues
 
 
+def _tr(request: Request, message: str) -> str:
+    """Error text in the visitor's language (Accept-Language); English if not translated."""
+    from app.modules.i18n.localize import request_lang, translate
+
+    return translate(message, request_lang(request))
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
-    async def _app_error(_: Request, exc: AppError) -> JSONResponse:
+    async def _app_error(request: Request, exc: AppError) -> JSONResponse:
         return error_response(
-            exc.code, exc.status, exc.message, fields=exc.fields, headers=exc.headers
+            exc.code, exc.status, _tr(request, exc.message), fields=exc.fields, headers=exc.headers
         )
 
     @app.exception_handler(RequestValidationError)
-    async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
-        return error_response("VALIDATION_ERROR", 422, fields=_field_issues(exc))
+    async def _validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+        msg = _tr(request, _DEFAULT_MESSAGES["VALIDATION_ERROR"])
+        return error_response("VALIDATION_ERROR", 422, msg, fields=_field_issues(exc))
 
     @app.exception_handler(StarletteHTTPException)
-    async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def _http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = _STATUS_CODES.get(exc.status_code, "INTERNAL")
-        return error_response(code, exc.status_code, headers=getattr(exc, "headers", None))
+        msg = _tr(request, _DEFAULT_MESSAGES.get(code, _DEFAULT_MESSAGES["INTERNAL"]))
+        return error_response(code, exc.status_code, msg, headers=getattr(exc, "headers", None))
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
@@ -113,4 +122,4 @@ def install_error_handlers(app: FastAPI) -> None:
             method=request.method,
             error_type=type(exc).__name__,
         )
-        return error_response("INTERNAL", 500)
+        return error_response("INTERNAL", 500, _tr(request, _DEFAULT_MESSAGES["INTERNAL"]))

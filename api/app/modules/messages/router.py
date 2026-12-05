@@ -2,7 +2,7 @@
 
 from typing import Annotated, Self
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from app.core.ratelimit import RateLimit
 from app.core.responses import Envelope, ok
 from app.modules.auth.deps import optional_user
 from app.modules.auth.sessions import CurrentUser
+from app.modules.i18n.localize import localize, request_lang
 from app.modules.messages.service import (
     MSG_ENGINE_VERSION,
     CallDescription,
@@ -47,11 +48,14 @@ class AnalyzeMessageIn(BaseModel):
     dependencies=[Depends(RateLimit("messages.analyze"))],
 )
 async def analyze(
+    request: Request,
     body: AnalyzeMessageIn,
     db: Annotated[AsyncSession, Depends(get_session)],
     user: Annotated[CurrentUser | None, Depends(optional_user)],
 ) -> Envelope[Assessment]:
     result = await analyze_message(body.context, body.text, body.call)
+    # Findings in the visitor's language; the saved history label matches what they saw.
+    result = localize(result, request_lang(request))
     if user:
         await record_scan(db, user, result)
     return ok(result, engine_version=MSG_ENGINE_VERSION)

@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +12,7 @@ from app.core.ratelimit import RateLimit
 from app.core.responses import Envelope, ok
 from app.modules.auth.deps import optional_user
 from app.modules.auth.sessions import CurrentUser
+from app.modules.i18n.localize import localize, request_lang
 from app.modules.reports.service import record_scan
 from app.modules.risk.schemas import Assessment
 from app.modules.urls.normalize import InvalidUrlError
@@ -32,6 +33,7 @@ class AnalyzeUrlIn(BaseModel):
     dependencies=[Depends(RateLimit("urls.analyze"))],
 )
 async def analyze(
+    request: Request,
     body: AnalyzeUrlIn,
     db: Annotated[AsyncSession, Depends(get_session)],
     user: Annotated[CurrentUser | None, Depends(optional_user)],
@@ -42,6 +44,8 @@ async def analyze(
         raise AppError(
             "VALIDATION_ERROR", 422, exc.message, fields=[{"field": "url", "issue": exc.issue}]
         ) from exc
+    # Findings in the visitor's language; the saved history label matches what they saw.
+    result = localize(result, request_lang(request))
     if user:
         await record_scan(db, user, result)
     return ok(result, engine_version=URL_ENGINE_VERSION)
