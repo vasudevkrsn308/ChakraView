@@ -23,13 +23,9 @@
   --color-risk-none: var(--risk-none);
   --color-risk-unknown: var(--risk-unknown);
 
-  --font-sans: var(--font-anek-devanagari), var(--font-anek-bangla), var(--font-anek-tamil),
-    var(--font-anek-telugu), var(--font-anek-gujarati), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  /* Script faces first: each covers only its own script (unicode-range), so Latin headlines still
-     get Instrument Serif. Listed after it, Instrument Serif's local fallback face swallowed Indic text. */
-  --font-display: var(--font-tiro-hi), var(--font-tiro-bn), var(--font-tiro-ta), var(--font-tiro-te), var(--font-rasa),
-    var(--font-instrument-serif), Georgia, serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
 
   --radius-control: 6px;
   --radius-card: 10px;
@@ -253,18 +249,54 @@ html[data-senior="on"] *::after {
   }
 }
 
-/* Indic scripts stack vowel signs above and below the letters: give lines more room so marks
-   never touch the line above (DESIGN.md §5). Tamil and Telugu words also run long, so allow
-   breaks inside very long words on narrow screens. */
-:lang(hi), :lang(mr), :lang(bn), :lang(gu) {
-  line-height: 1.7;
+/* Fonts per language (owner's choice, see app/[lang]/layout.tsx). The script face comes first; the
+   English faces after it cover any Latin words inside Indian text. */
+:lang(hi),
+:lang(mr) {
+  --font-display: var(--font-tillana), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-teko), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 }
-:lang(ta), :lang(te) {
-  line-height: 1.75;
-  overflow-wrap: anywhere;
+:lang(bn) {
+  --font-display: var(--font-tiro-bn), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-anek-bangla), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+}
+:lang(ta) {
+  --font-display: var(--font-noto-serif-tamil), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-noto-serif-tamil), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+}
+:lang(te) {
+  --font-display: var(--font-dhurjati), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-gidugu), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+}
+:lang(gu) {
+  --font-display: var(--font-rasa), var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-anek-gujarati), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Marathi headlines use the Marathi cut of Tiro (its own letterforms for ल, श, etc.). */
-:lang(mr) {
-  --font-display: var(--font-tiro-mr), var(--font-instrument-serif), Georgia, serif;
+/* Page and section titles use the stylish face; card titles (h3) stay in the reading face.
+   Unlayered and listing .font-display too: Tailwind inlines theme values into its utilities, so
+   the per-language variables above would not reach a `font-display` class otherwise. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
+}
+
+/* Indian scripts: taller lines so marks above and below letters never touch or get clipped. Words
+   break only when a single word is wider than its box (never mid-word otherwise). */
+:lang(hi),
+:lang(mr),
+:lang(bn),
+:lang(gu),
+:lang(ta),
+:lang(te) {
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* Noto Serif Tamil is wide and Tamil words run long: scale its headlines down so the hero title
+   fits in two or three lines instead of five. */
+:lang(ta) :is(h1, h2) {
+  zoom: 0.72;
 }

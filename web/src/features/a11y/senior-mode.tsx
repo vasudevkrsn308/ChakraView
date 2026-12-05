@@ -43,7 +43,7 @@ export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "f
       aria-pressed={on}
       onClick={() => setSeniorMode(!on)}
       className={cn(
-        "inline-flex items-center gap-2 rounded-[var(--radius-control)] font-medium transition-colors",
+        "inline-flex items-center gap-2 rounded-[var(--radius-control)] font-medium whitespace-nowrap transition-colors",
         variant === "compact" ? "h-10 px-3 text-[0.9375rem]" : "h-12 border px-4 text-base",
         on
           ? "border-ink-900 bg-ink-900 text-[var(--surface)]"

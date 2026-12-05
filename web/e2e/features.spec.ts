@@ -51,7 +51,8 @@ test("clean result shows no report/warn block", async ({ page }) => {
   await page.goto("/check?mode=link");
   await page.getByLabel("Paste the link").fill("https://www.example.com/");
   await page.getByRole("button", { name: "Check this link" }).click();
-  await expect(page.getByRole("heading", { name: "Unable to verify" })).toBeVisible({ timeout: 15_000 });
+  // Either clean outcome, depending on whether the live threat list answered in time.
+  await expect(page.getByRole("heading", { name: /^(Unable to verify|No known threat detected)$/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Stop it reaching others" })).toHaveCount(0);
 });
 
