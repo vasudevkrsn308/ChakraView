@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { BookmarkPlus, Check } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { useState } from "react";
@@ -10,6 +11,7 @@ import { useAuth } from "@/features/auth/session";
 /** Save a just-run result. The server uses its own held copy; the client never uploads it. */
 export function SaveReport({ scanId }: { scanId: string }) {
   const auth = useAuth();
+  const t = useDict().save;
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [reportId, setReportId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,9 +21,9 @@ export function SaveReport({ scanId }: { scanId: string }) {
     return (
       <p className="text-sm text-ink-700">
         <Link href="/login?next=/check" className="font-medium text-brand underline underline-offset-2">
-          Sign in
+          {t.signIn}
         </Link>{" "}
-        to save results like this one to your dashboard.
+        {t.signInRest}
       </p>
     );
   }
@@ -34,7 +36,7 @@ export function SaveReport({ scanId }: { scanId: string }) {
       setReportId(r.id);
       setState("saved");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't save this result.");
+      setError(e instanceof ApiError ? e.message : t.failed);
       setState("idle");
     }
   };
@@ -43,14 +45,14 @@ export function SaveReport({ scanId }: { scanId: string }) {
     <div className="flex flex-col gap-2" aria-live="polite">
       {state === "saved" && reportId ? (
         <p className="inline-flex flex-wrap items-center gap-2 text-ink-900">
-          <Check aria-hidden="true" className="size-5 text-risk-none" /> Saved to your reports.
+          <Check aria-hidden="true" className="size-5 text-risk-none" /> {t.saved}
           <Link href={`/dashboard/report?id=${reportId}`} className="font-medium text-brand underline underline-offset-2">
-            View it
+            {t.view}
           </Link>
         </p>
       ) : (
         <Button variant="secondary" onClick={save} loading={state === "saving"} className="w-fit">
-          <BookmarkPlus aria-hidden="true" className="size-4" /> Save to my reports
+          <BookmarkPlus aria-hidden="true" className="size-4" /> {t.save}
         </Button>
       )}
       {error && <p className="text-sm text-risk-critical">{error}</p>}

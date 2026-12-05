@@ -1,9 +1,12 @@
+"use client";
+
+import { useDict } from "@/components/i18n/use-dict";
+import { useFormatTime } from "@/components/i18n/use-format-time";
 import type { Assessment } from "@/lib/api/assessment";
 import { EvidenceList } from "./evidence-list";
 import { LimitationsNote } from "./limitations-note";
 import { ProviderStrip } from "./provider-strip";
 import { RecommendationPanel } from "./recommendation-panel";
-import { formatTime } from "./risk-meta";
 import { RiskBanner } from "./risk-banner";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -17,9 +20,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** Report layout, top to bottom (DESIGN.md §12 Report). */
 export function Report({ assessment: a }: { assessment: Assessment }) {
+  const t = useDict().report;
+  const formatTime = useFormatTime();
   const warnings = a.indicators.filter((i) => i.severity !== "info");
   return (
-    <article className="flex max-w-[var(--reading-max)] flex-col gap-8" aria-label="Analysis report">
+    <article className="flex max-w-[var(--reading-max)] flex-col gap-8" aria-label={t.label}>
       <RiskBanner
         classification={a.classification}
         summary={a.summary}
@@ -27,13 +32,13 @@ export function Report({ assessment: a }: { assessment: Assessment }) {
         demo={a.demo}
       />
 
-      <Section title="What we checked">
+      <Section title={t.whatChecked}>
         <p className="font-mono text-sm break-all text-ink-700">{a.subject.display}</p>
         <ProviderStrip providers={a.providers} />
       </Section>
 
       {warnings.length > 0 && (
-        <Section title="Warning signs">
+        <Section title={t.warningSigns}>
           <ul className="flex flex-col gap-3">
             {warnings.map((w) => (
               <li key={w.code} className="flex flex-col gap-0.5">
@@ -45,18 +50,18 @@ export function Report({ assessment: a }: { assessment: Assessment }) {
         </Section>
       )}
 
-      <Section title="Evidence">
+      <Section title={t.evidence}>
         <EvidenceList items={a.evidence} />
       </Section>
 
-      <Section title="What to do now">
+      <Section title={t.whatToDo}>
         <RecommendationPanel items={a.recommendations} />
       </Section>
 
       <LimitationsNote items={a.limitations} />
 
       <p className="text-sm text-ink-500">
-        Checked <time dateTime={a.analyzed_at}>{formatTime(a.analyzed_at)}</time> · engine {a.engine_version}
+        {t.checkedAt} <time dateTime={a.analyzed_at}>{formatTime(a.analyzed_at)}</time> · {t.engine} {a.engine_version}
       </p>
     </article>
   );

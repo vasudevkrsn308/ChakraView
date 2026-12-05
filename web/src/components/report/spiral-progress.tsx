@@ -1,15 +1,11 @@
+"use client";
+
+import { useDict } from "@/components/i18n/use-dict";
 import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type StageStatus = "pending" | "running" | "done" | "unavailable";
 export type Stage = { key: string; label: string; status: StageStatus; note?: string };
-
-const STATUS_TEXT: Record<StageStatus, string> = {
-  pending: "Waiting",
-  running: "Checking…",
-  done: "Done",
-  unavailable: "Unavailable",
-};
 
 /**
  * The brand spiral doing real work: one concentric ring per analysis layer, outermost first
@@ -17,6 +13,7 @@ const STATUS_TEXT: Record<StageStatus, string> = {
  * through a polite live region.
  */
 export function SpiralProgress({ stages, compact = false }: { stages: Stage[]; compact?: boolean }) {
+  const STATUS_TEXT = useDict().stages.status;
   const size = compact ? 72 : 132;
   const stroke = compact ? 4 : 6;
   const gap = compact ? 4 : 7;

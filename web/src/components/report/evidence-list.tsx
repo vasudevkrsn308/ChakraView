@@ -1,10 +1,15 @@
+"use client";
+
+import { useDict } from "@/components/i18n/use-dict";
+import { useFormatTime } from "@/components/i18n/use-format-time";
 import type { Evidence } from "@/lib/api/assessment";
-import { formatTime, SOURCE_LABEL } from "./risk-meta";
 
 /** Annotated case-file rows: source type in the margin, finding, mono detail (DESIGN.md §1, §8). */
 export function EvidenceList({ items }: { items: Evidence[] }) {
+  const t = useDict().report;
+  const formatTime = useFormatTime();
   if (items.length === 0) {
-    return <p className="text-ink-500">No specific evidence was recorded for this check.</p>;
+    return <p className="text-ink-500">{t.noEvidence}</p>;
   }
   return (
     <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
@@ -17,7 +22,7 @@ export function EvidenceList({ items }: { items: Evidence[] }) {
           >
             <div className="flex flex-row items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
               <span className="inline-flex w-fit items-center gap-1 rounded-full bg-paper-sunken px-2 py-0.5 text-xs font-medium text-ink-700">
-                {SOURCE_LABEL[e.source_type]}
+                {t.source[e.source_type]}
               </span>
               <span className="text-xs text-ink-500">{e.source_name}</span>
             </div>

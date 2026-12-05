@@ -16,63 +16,29 @@ import { cn } from "@/lib/cn";
 import { classifyQr, decodeQrFile, type QrContent } from "./qr";
 import { ResultActions } from "./result-actions";
 import { SaveReport } from "./save-report";
-import { PENDING_STAGES, stagesFrom } from "./stages";
+import { pendingStages, stagesFrom } from "./stages";
+import { useDict } from "@/components/i18n/use-dict";
 
 type Mode = "link" | "message" | "qr" | "call";
 const MODES: Mode[] = ["link", "message", "qr", "call"];
 
-const MESSAGE_CONTEXTS = [
-  ["sms", "SMS"],
-  ["whatsapp", "WhatsApp"],
-  ["email", "Email"],
-  ["job", "Job offer"],
-  ["loan", "Loan offer"],
-  ["investment", "Investment"],
-  ["lottery", "Prize / lottery"],
-  ["shopping", "Shopping"],
-  ["payment", "Payment request"],
-  ["donation", "Donation"],
-  ["other", "Something else"],
-] as const;
+const MESSAGE_CONTEXTS = ["sms", "whatsapp", "email", "job", "loan", "investment", "lottery", "shopping", "payment", "donation", "other"] as const;
 
-const CALLERS = [
-  ["bank", "A bank or UPI app"],
-  ["police_or_government", "Police, CBI, customs or government"],
-  ["courier", "A courier or delivery company"],
-  ["telecom", "Phone company (SIM, TRAI)"],
-  ["customer_support", "Customer support for a shop or app"],
-  ["investment", "Investment or trading adviser"],
-  ["employer", "A company offering a job"],
-  ["family_or_friend", "Someone saying they're family or a friend"],
-  ["other", "Someone else"],
-] as const;
-const CALL_REQUESTS = [
-  ["otp", "Share an OTP"],
-  ["pin_or_password", "Tell a PIN or password"],
-  ["card_details", "Give card details"],
-  ["remote_app", "Install an app (AnyDesk, etc.)"],
-  ["payment", "Pay or transfer money"],
-  ["personal_documents", "Share Aadhaar, PAN or bank details"],
-  ["stay_on_call", "Stay on the call / not hang up"],
-  ["video_call", "Join a video call"],
-] as const;
-const CALL_PRESSURE = [
-  ["urgency", "Rushed me"],
-  ["arrest_or_legal_threat", "Threatened arrest or legal action"],
-  ["account_block", "Threatened to block my account or SIM"],
-  ["secrecy", "Told me to keep it secret"],
-  ["prize", "Said I won something"],
-] as const;
+const CALLERS = ["bank", "police_or_government", "courier", "telecom", "customer_support", "investment", "employer", "family_or_friend", "other"] as const;
+const CALL_REQUESTS = ["otp", "pin_or_password", "card_details", "remote_app", "payment", "personal_documents", "stay_on_call", "video_call"] as const;
+const CALL_PRESSURE = ["urgency", "arrest_or_legal_threat", "account_block", "secrecy", "prize"] as const;
 
 function Chips<T extends string>({
   legend,
   options,
+  labels,
   selected,
   onToggle,
   multiple,
 }: {
   legend: string;
-  options: readonly (readonly [T, string])[];
+  options: readonly T[];
+  labels: Readonly<Record<T, string>>;
   selected: T[];
   onToggle: (v: T) => void;
   multiple?: boolean;
@@ -81,7 +47,8 @@ function Chips<T extends string>({
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium text-ink-900">{legend}</legend>
       <div className="flex flex-wrap gap-2">
-        {options.map(([value, label]) => {
+        {options.map((value) => {
+          const label = labels[value];
           const on = selected.includes(value);
           return (
             <label
@@ -116,9 +83,11 @@ export function ScamCenter() {
   const params = useSearchParams();
   const [mode, setMode] = useState<Mode>(() => modeFrom(params.get("mode")));
   const [url, setUrl] = useState("");
-  const [context, setContext] = useState<(typeof MESSAGE_CONTEXTS)[number][0]>("sms");
+  const t = useDict();
+  const c = t.check;
+  const [context, setContext] = useState<(typeof MESSAGE_CONTEXTS)[number]>("sms");
   const [text, setText] = useState("");
-  const [caller, setCaller] = useState<(typeof CALLERS)[number][0] | null>(null);
+  const [caller, setCaller] = useState<(typeof CALLERS)[number] | null>(null);
   const [requests, setRequests] = useState<string[]>([]);
   const [pressure, setPressure] = useState<string[]>([]);
   const [callNotes, setCallNotes] = useState("");
@@ -156,7 +125,7 @@ export function ScamCenter() {
       setResult(await apiPost<Assessment>(path, body, ac.signal));
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      const err = e instanceof ApiError ? e : new ApiError("INTERNAL", "Something went wrong. Please try again.", 0);
+      const err = e instanceof ApiError ? e : new ApiError("INTERNAL", c.errGeneric, 0);
       if (err.code === "VALIDATION_ERROR") setFieldError(err.message);
       else setError(err);
     } finally {
@@ -168,15 +137,15 @@ export function ScamCenter() {
     e.preventDefault();
     setFieldError(null);
     if (mode === "link") {
-      if (!url.trim()) return setFieldError("Please paste the link you want to check.");
+      if (!url.trim()) return setFieldError(c.errEmptyLink);
       void run("/urls/analyze", { url, context: "link" });
     } else if (mode === "message") {
-      if (!text.trim()) return setFieldError("Please paste the message you received.");
+      if (!text.trim()) return setFieldError(c.errEmptyMessage);
       void run("/messages/analyze", { context, text });
     } else if (mode === "call") {
-      if (!caller) return setFieldError("Choose who the caller said they were.");
+      if (!caller) return setFieldError(c.errNoCaller);
       if (!requests.length && !pressure.length && !callNotes.trim())
-        return setFieldError("Tell us at least one thing the caller asked for or said.");
+        return setFieldError(c.errNoCallDetail);
       void run("/messages/analyze", {
         context: "call",
         call: { claimed_caller: caller, requests, pressure, description: callNotes },
@@ -203,20 +172,20 @@ export function ScamCenter() {
       <form onSubmit={submit} className="flex flex-col gap-6 lg:col-span-5" noValidate aria-busy={busy}>
         <Segmented<Mode>
           layout="grid"
-          label="What are you checking?"
+          label={c.whatChecking}
           value={mode}
           onValueChange={switchMode}
           options={[
-            { value: "link", label: "Link", icon: Link2 },
-            { value: "message", label: "Message", icon: MessageSquareText },
-            { value: "qr", label: "QR code", icon: QrCode },
-            { value: "call", label: "Call", icon: Phone },
+            { value: "link", label: c.modes.link, icon: Link2 },
+            { value: "message", label: c.modes.message, icon: MessageSquareText },
+            { value: "qr", label: c.modes.qr, icon: QrCode },
+            { value: "call", label: c.modes.call, icon: Phone },
           ]}
         />
 
         {mode === "link" && (
           <TextInput
-            label="Paste the link"
+            label={c.linkLabel}
             name="url"
             inputMode="url"
             autoComplete="off"
@@ -225,37 +194,38 @@ export function ScamCenter() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             error={fieldError ?? undefined}
-            help="We never open the link. We look at the address itself and check it against threat lists."
+            help={c.linkHelp}
           />
         )}
 
         {mode === "message" && (
           <>
             <Chips
-              legend="Where did it come from?"
+              legend={c.whereFrom}
               options={MESSAGE_CONTEXTS}
+              labels={c.contexts}
               selected={[context]}
               onToggle={(v) => setContext(v)}
             />
             <TextArea
-              label="Paste the message"
+              label={c.messageLabel}
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={5000}
               showCount
               error={fieldError ?? undefined}
-              help="Paste it exactly as you got it. We don't store it."
+              help={c.messageHelp}
             />
           </>
         )}
 
         {mode === "call" && (
           <>
-            <Chips legend="Who did the caller say they were?" options={CALLERS} selected={caller ? [caller] : []} onToggle={(v) => setCaller(v)} />
-            <Chips legend="What did they ask you to do? (choose all that apply)" options={CALL_REQUESTS} selected={requests as never[]} onToggle={toggle(requests, setRequests)} multiple />
-            <Chips legend="How did they pressure you? (optional)" options={CALL_PRESSURE} selected={pressure as never[]} onToggle={toggle(pressure, setPressure)} multiple />
+            <Chips legend={c.callerLegend} options={CALLERS} labels={c.callers} selected={caller ? [caller] : []} onToggle={(v) => setCaller(v)} />
+            <Chips legend={c.requestsLegend} options={CALL_REQUESTS} labels={c.requests} selected={requests as never[]} onToggle={toggle(requests, setRequests)} multiple />
+            <Chips legend={c.pressureLegend} options={CALL_PRESSURE} labels={c.pressure} selected={pressure as never[]} onToggle={toggle(pressure, setPressure)} multiple />
             <TextArea
-              label="Anything else they said (optional)"
+              label={c.callNotes}
               value={callNotes}
               onChange={(e) => setCallNotes(e.target.value)}
               maxLength={2000}
@@ -267,7 +237,7 @@ export function ScamCenter() {
               </p>
             )}
             <p className="text-sm text-ink-500">
-              We can&apos;t listen to or identify calls. This checks what you tell us against common phone-scam patterns.
+              {c.callDisclaimer}
             </p>
           </>
         )}
@@ -275,20 +245,20 @@ export function ScamCenter() {
         {mode === "qr" && (
           <div className="flex flex-col gap-4">
             <Dropzone
-              label="Upload a photo or screenshot of the QR code"
+              label={c.qrUpload}
               accept={["image/png", "image/jpeg", "image/webp"]}
               maxBytes={8 * 1024 * 1024}
-              disclosure="The QR code is read on your device. The image is never uploaded. Only a web address inside it is sent for checking."
+              disclosure={c.qrDisclosure}
               onFile={async (f) => {
                 setQr(null);
                 setQrError(null);
                 setResult(null);
                 try {
                   const data = await decodeQrFile(f);
-                  if (!data) setQrError("We couldn't find a QR code in that image. Try a sharper, closer photo.");
+                  if (!data) setQrError(c.qrNotFound);
                   else setQr(classifyQr(data));
                 } catch {
-                  setQrError("We couldn't read that image. Try a PNG or JPEG photo.");
+                  setQrError(c.qrUnreadable);
                 }
               }}
             />
@@ -303,27 +273,27 @@ export function ScamCenter() {
 
         {!(mode === "qr" && qr?.kind !== "url") && (
           <Button type="submit" size="lg" loading={busy} className="w-full sm:w-fit">
-            {mode === "link" ? "Check this link" : mode === "qr" ? "Check this web address" : mode === "call" ? "Check this call" : "Check this message"}
+            {c.submit[mode]}
           </Button>
         )}
       </form>
 
-      <section aria-label="Result" className="lg:col-span-7">
+      <section aria-label={c.resultRegion} className="lg:col-span-7">
         {busy && (
           <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6" role="status">
-            <p className="font-medium text-ink-900">Checking…</p>
-            <SpiralProgress stages={PENDING_STAGES} />
+            <p className="font-medium text-ink-900">{c.checking}</p>
+            <SpiralProgress stages={pendingStages(t)} />
           </div>
         )}
         {error && !busy && (
           <ErrorState
-            title={error.code === "RATE_LIMITED" ? "Please wait a moment" : "We couldn't run this check"}
+            title={error.code === "RATE_LIMITED" ? c.errRateTitle : c.errTitle}
             body={error.message}
             requestId={error.requestId}
             action={
               error.code !== "RATE_LIMITED" ? (
                 <Button variant="secondary" onClick={(e) => submit(e as unknown as FormEvent)}>
-                  Try again
+                  {c.tryAgain}
                 </Button>
               ) : undefined
             }
@@ -332,13 +302,13 @@ export function ScamCenter() {
         {result && !busy && (
           <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-6 outline-none focus-visible:outline-none">
             <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
-              <SpiralProgress compact stages={stagesFrom(result)} />
+              <SpiralProgress compact stages={stagesFrom(result, t)} />
             </div>
             <Report assessment={result} />
             <ResultActions assessment={result} />
             <SaveReport scanId={result.id} />
             <Button variant="secondary" onClick={reset} className="w-fit">
-              <RotateCcw aria-hidden="true" className="size-4" /> Check something else
+              <RotateCcw aria-hidden="true" className="size-4" /> {c.checkAnother}
             </Button>
           </div>
         )}
@@ -349,44 +319,47 @@ export function ScamCenter() {
 }
 
 function QrPreview({ qr }: { qr: QrContent }) {
+  const c = useDict().check;
   return (
     <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-      <p className="text-sm font-medium text-ink-500">This QR code contains</p>
+      <p className="text-sm font-medium text-ink-500">{c.qrContains}</p>
       {qr.kind === "upi" ? (
         <>
-          <p className="font-medium text-ink-900">A UPI payment request</p>
+          <p className="font-medium text-ink-900">{c.qrUpi}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9375rem]">
-            {qr.payee && (<><dt className="text-ink-500">Pays to</dt><dd className="font-mono break-all text-ink-900">{qr.payee}</dd></>)}
-            {qr.name && (<><dt className="text-ink-500">Name shown</dt><dd className="text-ink-900">{qr.name}</dd></>)}
-            {qr.amount && (<><dt className="text-ink-500">Amount</dt><dd className="text-ink-900">₹{qr.amount}</dd></>)}
-            {qr.note && (<><dt className="text-ink-500">Note</dt><dd className="text-ink-900">{qr.note}</dd></>)}
+            {qr.payee && (<><dt className="text-ink-500">{c.qrPaysTo}</dt><dd className="font-mono break-all text-ink-900">{qr.payee}</dd></>)}
+            {qr.name && (<><dt className="text-ink-500">{c.qrName}</dt><dd className="text-ink-900">{qr.name}</dd></>)}
+            {qr.amount && (<><dt className="text-ink-500">{c.qrAmount}</dt><dd className="text-ink-900">₹{qr.amount}</dd></>)}
+            {qr.note && (<><dt className="text-ink-500">{c.qrNote}</dt><dd className="text-ink-900">{qr.note}</dd></>)}
           </dl>
           <p className="rounded-[var(--radius-control)] bg-paper-sunken p-3 text-[0.9375rem] text-ink-900">
-            <strong>Scanning this will send money</strong>{qr.name ? ` to ${qr.name}` : ""}. If someone sent you this QR
-            code so you can <em>receive</em> money, prize or a refund, it is a scam. You never scan to receive.
+            <strong>{c.qrSendsMoney}</strong>
+            {qr.name ? c.qrToName(qr.name) : ""}
+            {c.qrScamWarning}
           </p>
         </>
       ) : (
         <p className="font-mono text-sm break-all text-ink-900">{qr.value}</p>
       )}
-      {qr.kind === "text" && <p className="text-sm text-ink-500">This is plain text, not a link or payment. Nothing to open.</p>}
-      {qr.kind === "url" && <p className="text-sm text-ink-500">We haven&apos;t opened it. Check it below before you do.</p>}
+      {qr.kind === "text" && <p className="text-sm text-ink-500">{c.qrText}</p>}
+      {qr.kind === "url" && <p className="text-sm text-ink-500">{c.qrUrl}</p>}
     </div>
   );
 }
 
 function HowItWorks() {
+  const c = useDict().check;
   return (
     <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
-      <h2 className="text-lg font-medium text-ink-900">How a check works</h2>
+      <h2 className="text-lg font-medium text-ink-900">{c.howTitle}</h2>
       <ol className="flex flex-col gap-3 text-ink-700">
-        <li><strong className="text-ink-900">1. Structure.</strong> We read the address or message for tricks like look-alike bank names.</li>
-        <li><strong className="text-ink-900">2. Reputation.</strong> Links are checked against public lists of known harmful websites.</li>
-        <li><strong className="text-ink-900">3. Scam patterns.</strong> We look for patterns from real Indian scams: OTP requests, KYC threats, fake jobs, &quot;digital arrest&quot; and more.</li>
+        {c.how.map(([head, body]) => (
+          <li key={head}>
+            <strong className="text-ink-900">{head}</strong> {body}
+          </li>
+        ))}
       </ol>
-      <p className="text-sm text-ink-500">
-        Every result shows its evidence and what we couldn&apos;t check. We never say something is &quot;100% safe&quot;.
-      </p>
+      <p className="text-sm text-ink-500">{c.howNote}</p>
     </div>
   );
 }
