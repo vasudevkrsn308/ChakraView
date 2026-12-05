@@ -15,8 +15,8 @@ access_log = structlog.get_logger("chakraview.access")
 _SAFE_INCOMING_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 DEFAULT_MAX_BODY = 64 * 1024
-# Path prefix -> max body bytes. Screenshot upload is the only large body (API.md §3).
-BODY_LIMITS: dict[str, int] = {"/api/v1/screenshots/": 6 * 1024 * 1024}
+# Path prefix -> max body bytes, for any endpoint that needs more than the default (none today).
+BODY_LIMITS: dict[str, int] = {}
 
 
 def get_request_id() -> str:

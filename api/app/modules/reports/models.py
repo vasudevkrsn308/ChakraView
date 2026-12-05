@@ -17,9 +17,7 @@ CLASSIFICATIONS = "('critical','high','medium','low','no_known_threat','unable_t
 class ScanRecord(Base):
     __tablename__ = "scan_records"
     __table_args__ = (
-        CheckConstraint(
-            "input_kind IN ('url','message','screenshot','qr','call')", name="ck_scans_kind"
-        ),
+        CheckConstraint("input_kind IN ('url','message','qr','call')", name="ck_scans_kind"),
         CheckConstraint(f"classification IN {CLASSIFICATIONS}", name="ck_scans_class"),
         CheckConstraint("confidence IN ('low','medium','high')", name="ck_scans_conf"),
         Index("ix_scans_owner_created", "owner_id", "created_at"),

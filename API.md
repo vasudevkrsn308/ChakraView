@@ -87,6 +87,8 @@ Validation: http/https only (bare host allowed → https), host required; `javas
 | POST | `/messages/analyze` | Public | `{context, text ≤ 5000}` or for `context:"call"`: `{context:"call", call: {claimed_caller, requests: string[], pressure: string[], description ≤ 2000}}` | `Assessment` |
 
 ### Screenshots (`/screenshots`)
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 | POST | `/screenshots/analyze` | Public | `multipart/form-data`: `file` (PNG/JPEG/WebP ≤ 5 MB), `context?`, `consent=true` (required: user acknowledged provider disclosure) | `Assessment` + `extracted_text_preview` (≤ 500 chars, so the user can confirm OCR) |
 Sync in MVP (timeout 25 s). P1 → `202 {job_id}` + `GET /screenshots/jobs/{id}`.
 
@@ -106,13 +108,19 @@ No upload endpoint: QR is decoded in the browser. The web posts the decoded stri
 Note: after an analysis by a signed-in user, the full assessment JSON is held server-side for 30 min in Redis keyed by scan id, so `POST /reports` sends only `{scan_id}`; client-sent assessments are never trusted. After 30 min the scan can no longer be saved (409 `CONFLICT`, "Run the check again to save it").
 
 ### AI assistant (`/assistant`)
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 | POST | `/assistant/chat` | Public | `{messages: [{role, content ≤ 2000}] ≤ 20, attach_report_id?}` | `text/event-stream`: `delta` events then `final` with `{sections:{short_answer, explanation, actions[], limitations[], resources[]}}` |
 No server-side conversation storage in MVP (history kept client-side in `sessionStorage`).
 
 ### Breach lookup (`/breaches`): P1
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 | POST | `/breaches/check` | User | `{email}` | `{provider, checked_at, breaches:[{name, date, data_classes}]|[], coverage_note}` | rate 5/day/user; email not stored; only own verified email in MVP of feature **[A]** |
 
 ### Incidents (`/incidents`)
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 | GET | `/incidents/templates` | Public | – | `[{scenario, title, summary}]` |
 | GET | `/incidents/templates/{scenario}` | Public | – | full template (questions, steps by urgency, evidence checklist, official channels) |
 | POST | `/incidents` | User | `{scenario, title?, answers}` | 201 `{incident}` |
@@ -141,11 +149,15 @@ Lesson content is served statically by the web app.
 | POST | `/notifications/{id}/read` · `/notifications/read-all` | User | – | 204 |
 
 ### Alerts (`/alerts`)
+> **Changed 2026-12-05 (owner decision):** no alerts API. `/alerts` is a static web page linking to official sources (`web/src/content/alerts.ts`).
+
 | GET | `/alerts` | Public | `?category&limit&cursor` | published alerts only |
 | GET | `/alerts/{id}` | Public | – | |
 | POST · PATCH · DELETE | `/admin/alerts…` | Mod | `{title, category, summary, precautions[], source_name, source_url, published_at, status}` | audit-logged |
 
 ### Admin (`/admin`)
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 | GET | `/admin/providers` | Admin | – | provider_status + configured flags |
 | GET | `/admin/users` | Admin | `?email` | `[{id, email, role, status, created_at}]` (no content) |
 | PATCH | `/admin/users/{id}` | Admin | `{status?, role?}` | audit-logged; cannot demote self |
@@ -161,12 +173,7 @@ Lesson content is served statically by the web app.
 | `auth.password_forgot` | 3 / hour per email, 10 / hour per IP | – |
 | `urls.analyze` | 20 / hour | 100 / hour |
 | `messages.analyze` | 15 / hour | 60 / hour |
-| `screenshots.analyze` | 5 / hour, 15 / day | 20 / hour, 60 / day |
-| `assistant.chat` | 20 msgs / day | 100 msgs / day |
-| `breaches.check` | – | 5 / day |
-| writes (reports, incidents, prefs) | – | 120 / hour |
-| `admin.*` | – | 300 / hour |
-Global: AI daily spend cap → AI steps return limitation "AI interpretation temporarily unavailable" (not 429).
+| writes (reports, learning progress) | – | 120 / hour |
 
 ## 5. External services (verify docs, terms, pricing, limits before integrating; Rule 7)
 

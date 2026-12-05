@@ -45,7 +45,6 @@ export const SOURCE_LABEL: Record<SourceType, string> = {
   provider: "Provider",
   deterministic: "Technical check",
   heuristic: "Pattern",
-  ai_inference: "AI interpretation",
   user_provided: "You said",
 };
 

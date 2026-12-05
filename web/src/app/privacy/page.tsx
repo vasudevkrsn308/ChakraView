@@ -15,21 +15,39 @@ export default function PrivacyPage() {
           <section className="flex flex-col gap-2">
             <h2 className="text-xl font-medium text-ink-900">What you check</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
-              <li>Links and messages you submit are analysed and then discarded. We don&apos;t save them.</li>
+              <li>If you aren&apos;t signed in, links and messages you check are analysed and then discarded. Nothing is saved.</li>
+              <li>
+                If you are signed in, your history keeps a short record of each check: what kind it was, the result, the
+                website name (for links) or message type, the warning signs found, and the date. It never keeps the text
+                of your messages. You can delete any entry.
+              </li>
+              <li>
+                A full report is kept only when you press Save. It can quote short parts (up to 200 characters) of what
+                you checked. You can delete saved reports at any time.
+              </li>
               <li>QR codes are read on your device. The image is never uploaded; only a web address inside it is sent for checking.</li>
               <li>Passwords you test or generate never leave your device.</li>
               <li>
                 Links you check are also looked up on URLhaus (abuse.ch), a public list of harmful websites. Only the web
-                address is sent, never message text. ChakraView does not use AI services.
+                address is sent, never message text.
               </li>
             </ul>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="text-xl font-medium text-ink-900">Accounts, cookies and tracking</h2>
+            <h2 className="text-xl font-medium text-ink-900">Your account</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5">
-              <li>There are no accounts yet, and we don&apos;t use advertising or analytics trackers.</li>
-              <li>Your browser remembers that you&apos;ve seen the intro animation (stored only on your device).</li>
-              <li>Our servers keep short technical logs (time, error codes, a request reference) without the content you checked.</li>
+              <li>We store your email address, your password in scrambled (hashed) form that can&apos;t be turned back into the password, your lesson progress and your settings.</li>
+              <li>Password-reset emails are sent through Resend, an email delivery service. It receives your email address and the message.</li>
+              <li>In Settings you can download everything we hold about you, or delete your account and all of it.</li>
+            </ul>
+          </section>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-xl font-medium text-ink-900">Cookies, logs and tracking</h2>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5">
+              <li>We use two essential cookies: one keeps you signed in, one protects forms from misuse. No advertising or analytics trackers.</li>
+              <li>Your browser remembers your larger-text setting, and that you&apos;ve seen the intro during this visit. These stay on your device.</li>
+              <li>Our servers keep short technical logs (time, page address, result code, how long it took, a request reference) without the content you checked.</li>
+              <li>For security we log sign-ins and account changes with a shortened IP address that can&apos;t pinpoint you.</li>
             </ul>
           </section>
         </div>

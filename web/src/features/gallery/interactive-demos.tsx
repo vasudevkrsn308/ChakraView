@@ -1,6 +1,6 @@
 "use client";
 
-import { FileImage, Link2, MessageSquareText, Phone, QrCode } from "lucide-react";
+import { Link2, MessageSquareText, Phone, QrCode } from "lucide-react";
 import { useState } from "react";
 import { SpiralProgress, type Stage } from "@/components/report/spiral-progress";
 import { Button } from "@/components/ui/button";
@@ -12,27 +12,26 @@ import { Tabs } from "@/components/ui/tabs";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { Tooltip } from "@/components/ui/tooltip";
 
-type Kind = "link" | "message" | "screenshot" | "qr" | "call";
+type Kind = "link" | "message" | "qr" | "call";
 
 const STAGES: Omit<Stage, "status">[] = [
   { key: "format", label: "Format & structure" },
   { key: "reputation", label: "Reputation lists" },
   { key: "patterns", label: "Scam patterns" },
-  { key: "ai", label: "AI interpretation" },
 ];
 
 function SpiralDemo() {
   const [step, setStep] = useState(-1);
-  const [failAi, setFailAi] = useState(false);
+  const [failLists, setFailLists] = useState(false);
   const stages: Stage[] = STAGES.map((s, i) => ({
     ...s,
     status:
       i < step
-        ? failAi && s.key === "ai"
+        ? failLists && s.key === "reputation"
           ? "unavailable"
           : "done"
         : i === step
-          ? failAi && s.key === "ai"
+          ? failLists && s.key === "reputation"
             ? "unavailable"
             : "running"
           : "pending",
@@ -48,8 +47,8 @@ function SpiralDemo() {
           Reset
         </Button>
         <label className="inline-flex items-center gap-2 text-sm text-ink-700">
-          <input type="checkbox" checked={failAi} onChange={(e) => setFailAi(e.target.checked)} />
-          Simulate AI step unavailable
+          <input type="checkbox" checked={failLists} onChange={(e) => setFailLists(e.target.checked)} />
+          Simulate reputation lists unavailable
         </label>
       </div>
       <SpiralProgress compact stages={stages} />
@@ -93,7 +92,6 @@ export function InteractiveDemos() {
             options={[
               { value: "link", label: "Link", icon: Link2 },
               { value: "message", label: "Message", icon: MessageSquareText },
-              { value: "screenshot", label: "Screenshot", icon: FileImage },
               { value: "qr", label: "QR code", icon: QrCode },
               { value: "call", label: "Call", icon: Phone },
             ]}
@@ -142,7 +140,7 @@ export function InteractiveDemos() {
         <div className="flex flex-col gap-3">
           <h3 className="font-medium text-ink-900">Dropzone</h3>
           <Dropzone
-            label="Upload a screenshot"
+            label="Upload a photo of the QR code"
             accept={["image/png", "image/jpeg", "image/webp"]}
             maxBytes={5 * 1024 * 1024}
             disclosure="Demo only: nothing is uploaded from this gallery."

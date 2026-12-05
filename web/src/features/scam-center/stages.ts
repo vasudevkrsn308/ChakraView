@@ -17,7 +17,7 @@ export function stagesFrom(a: Assessment): Stage[] {
       ? { key: "reputation", label: "Reputation lists", status: "done", note: "No links to look up" }
       : answered.length > 0
         ? { key: "reputation", label: "Reputation lists", status: "done", note: `${answered.length} of ${reputation.length} sources answered` }
-        : { key: "reputation", label: "Reputation lists", status: "unavailable", note: "Not set up yet" },
+        : { key: "reputation", label: "Reputation lists", status: "unavailable", note: "Couldn't be checked right now" },
     { key: "patterns", label: "Scam patterns", status: "done", note: `${a.indicators.filter((i) => i.severity !== "info").length} warning signs` },
   ];
 }

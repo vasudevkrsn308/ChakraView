@@ -1,5 +1,5 @@
 """Unified message analysis (ARCHITECTURE.md §4.2): SMS, WhatsApp, email, job, loan,
-investment, lottery, shopping, donation, payment, call descriptions and (later) screenshots."""
+investment, lottery, shopping, donation, payment and call descriptions."""
 
 import re
 import unicodedata

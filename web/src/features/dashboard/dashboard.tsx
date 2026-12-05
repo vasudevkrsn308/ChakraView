@@ -22,7 +22,7 @@ type Overview = {
 };
 type ReportSummary = { id: string; scan_id: string; title: string; classification: Classification; input_kind: string; created_at: string };
 
-const KIND: Record<string, string> = { url: "Link", qr: "QR code", message: "Message", call: "Phone call", screenshot: "Screenshot" };
+const KIND: Record<string, string> = { url: "Link", qr: "QR code", message: "Message", call: "Phone call" };
 
 export function Dashboard() {
   const auth = useAuth();

@@ -30,7 +30,6 @@ SOURCE_WEIGHT: dict[SourceType, float] = {
     "provider": 1.0,
     "deterministic": 1.0,
     "heuristic": 0.7,
-    "ai_inference": 0.5,
     "user_provided": 0.8,
 }
 THRESHOLDS: list[tuple[int, Classification]] = [
@@ -125,10 +124,6 @@ def assess(
         reasons.append("No reputation source could check this.")
         level = 0
 
-    non_ai = [i for i in indicators if i.source_type != "ai_inference"]
-    if indicators and not non_ai:
-        level -= 1
-        reasons.append("Only the AI interpretation found concerns.")
     if rules_only:
         limitations.append(
             "Only ChakraView's built-in scam-pattern rules checked this, "

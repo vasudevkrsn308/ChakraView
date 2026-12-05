@@ -50,12 +50,6 @@ export const criticalUrl: Assessment = {
       detail: "subdomain=kyc-update-bank · domain=example-alerts.test",
       observed_at: at,
     },
-    {
-      source_type: "ai_inference",
-      source_name: "ChakraView AI",
-      finding: "The path and wording resemble KYC-update scams targeting bank customers.",
-      observed_at: at,
-    },
   ],
   providers: [
     { name: "Demo provider", status: "match", category: "phishing", checked_at: at },
@@ -82,7 +76,7 @@ export const unableToVerify: Assessment = {
     "We couldn't reach our reputation sources, so we can't say whether this link is known to be harmful.",
   confidence: {
     level: "low",
-    reasons: ["Both reputation providers were unavailable.", "No AI interpretation was run."],
+    reasons: ["Both reputation providers were unavailable."],
   },
   indicators: [],
   evidence: [],

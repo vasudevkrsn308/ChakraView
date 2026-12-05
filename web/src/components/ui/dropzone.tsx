@@ -5,7 +5,7 @@ import { useId, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 
 type DropzoneProps = {
-  /** Accessible name, e.g. "Upload a screenshot". */
+  /** Accessible name, e.g. "Upload a photo of the QR code". */
   label: string;
   /** MIME types, e.g. ["image/png","image/jpeg","image/webp"]. */
   accept: string[];

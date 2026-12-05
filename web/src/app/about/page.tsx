@@ -32,8 +32,8 @@ export default function AboutPage() {
           <section className="flex flex-col gap-2">
             <h2 className="text-xl font-medium text-ink-900">Early preview</h2>
             <p>
-              ChakraView is in early development. Checks use built-in rules and the URLhaus list of harmful links; more
-              lists may be added. ChakraView doesn&apos;t use AI. Results always say which checks ran.
+              ChakraView is in early development. Checks use built-in rules and the URLhaus list of harmful links.
+              Results always say which checks ran.
             </p>
           </section>
         </div>

@@ -65,16 +65,14 @@ async def test_full_reset_signs_out_everywhere_and_link_is_single_use(
         await anon.post("/api/v1/auth/password/forgot", json={"email": "asha@example.com"})
         token = token_from(outbox[-1])
         # Stored only as a hash.
+        # Compared as raw bytes: a random hash can contain 0x00, which Postgres can't decode
+        # as text (that made the old convert_from() check fail about 1 run in 8).
         async with get_engine().connect() as conn:
-            stored = (
-                await conn.execute(
-                    text(
-                        "select count(*) from auth_tokens where convert_from(token_hash, 'LATIN1') like :t"
-                    ),
-                    {"t": f"%{token}%"},
-                )
-            ).scalar()
-        assert stored == 0
+            hashes = [
+                bytes(r[0]) for r in await conn.execute(text("select token_hash from auth_tokens"))
+            ]
+        assert hashes, "a reset token should have been stored"
+        assert all(token.encode() not in h for h in hashes)
 
         weak = await anon.post(
             "/api/v1/auth/password/reset", json={"token": token, "new_password": "short"}

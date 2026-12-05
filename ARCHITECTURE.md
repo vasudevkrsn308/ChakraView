@@ -110,6 +110,8 @@ Context presets (`link`, `payment`, `shopping`, `qr`, `website_reputation`) only
 Contexts: `sms, whatsapp, email, job, loan, investment, lottery, shopping, donation, payment, call, other`. `call` takes a structured description (claimed caller, requests made, pressure tactics) instead of raw text.
 
 ### 4.3 Screenshot (`modules/screenshots`)
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 Upload (multipart, ≤ 5 MB) → magic-byte sniff (PNG/JPEG/WebP only) → decode with Pillow in a size-guarded context (`MAX_IMAGE_PIXELS` 25 MP), strip metadata, re-encode to PNG ≤ 2000 px long edge → held **in memory only** (no disk/S3 in MVP) → OCR provider → text → message engine (`context=screenshot`) → image discarded. Object storage (S3-compatible) introduced only if async jobs require it; then lifecycle rule deletes objects after 1 h.
 
 ### 4.4 Risk engine (`modules/risk`): pure functions, fully unit-tested
@@ -121,6 +123,8 @@ Input: list of `Indicator{code, severity 0–100, source_type, weight}` + `Provi
 - Weights and thresholds live in a versioned config; `engine_version` recorded on every assessment. Calibrated against the eval set; changes require eval re-run.
 
 ### 4.5 Incident engine (`modules/incidents`)
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 Templates in `content/incidents/*.yaml` (reviewed content, not AI-generated at runtime): steps with `urgency ∈ {now, 24h, followup}`, conditions on user answers (e.g. "money already debited?"), evidence checklist, official channels with `verified_on` date. AI may *explain* a step in chat but never invents channels.
 
 ## 5. Authentication & authorization
@@ -134,6 +138,8 @@ Templates in `content/incidents/*.yaml` (reviewed content, not AI-generated at r
 - Library choice: hand-assembled from vetted primitives (argon2-cffi, `secrets`, itsdangerous not needed). No custom crypto. **[Alternative for approval: fastapi-users]**. Decision: own thin layer, because session-cookie + same-origin model is simpler than fastapi-users' JWT-first defaults and fully auditable.
 
 ## 6. AI orchestration (`modules/ai` + `providers/ai`)
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 
 ```python
 class AIProvider(Protocol):

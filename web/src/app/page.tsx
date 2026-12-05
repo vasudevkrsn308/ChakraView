@@ -6,10 +6,9 @@ import Link from "next/link";
 import { Mark } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { Badge } from "@/components/ui/badge";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
 
-type CheckChoice = { icon: LucideIcon; title: string; body: string; href?: string };
+type CheckChoice = { icon: LucideIcon; title: string; body: string; href: string };
 
 const CHECKS: CheckChoice[] = [
   { icon: Link2, title: "A suspicious link", body: "See what's wrong with a website address before you open it.", href: "/check?mode=link" },
@@ -75,31 +74,23 @@ export default function HomePage() {
             <h2 id="checks-heading" className="text-2xl font-medium text-ink-900 sm:text-[1.75rem]">
               What would you like to check?
             </h2>
-            <ul className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
               {CHECKS.map(({ icon: Icon, title, body, href }) => {
                 const content = (
                   <>
                     <Icon aria-hidden="true" className="size-6 text-brand" strokeWidth={1.75} />
                     <h3 className="text-lg font-medium text-ink-900">{title}</h3>
                     <p className="text-[0.9375rem] text-ink-700">{body}</p>
-                    {href ? (
-                      <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand">
-                        Check now <ArrowRight aria-hidden="true" className="size-3.5" />
-                      </span>
-                    ) : (
-                      <Badge className="mt-auto">Coming soon</Badge>
-                    )}
+                    <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand">
+                      Check now <ArrowRight aria-hidden="true" className="size-3.5" />
+                    </span>
                   </>
                 );
                 return (
                   <li key={title} className="bg-surface">
-                    {href ? (
-                      <Link href={href} className="flex h-full flex-col gap-3 p-6 transition-colors hover:bg-paper-sunken">
-                        {content}
-                      </Link>
-                    ) : (
-                      <div className="flex h-full flex-col gap-3 p-6">{content}</div>
-                    )}
+                    <Link href={href} className="flex h-full flex-col gap-3 p-6 transition-colors hover:bg-paper-sunken">
+                      {content}
+                    </Link>
                   </li>
                 );
               })}

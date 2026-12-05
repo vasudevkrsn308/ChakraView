@@ -6,14 +6,13 @@ import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
-import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Safety tools",
   description: "All ChakraView tools, grouped by what you need to do.",
 };
 
-type Tool = { title: string; body: string; href?: string; icon: LucideIcon };
+type Tool = { title: string; body: string; href: string; icon: LucideIcon };
 
 const GROUPS: { title: string; tools: Tool[] }[] = [
   {
@@ -70,8 +69,7 @@ export default function ToolsPage() {
     <PageShell>
       <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-12 px-[var(--gutter)] py-10 sm:py-14">
         <PageIntro eyebrow="Tools" title="Safety tools">
-          Grouped by what you need to do. More tools are being added. Ones marked &quot;Coming soon&quot; aren&apos;t
-          working yet.
+          Grouped by what you need to do.
         </PageIntro>
         {GROUPS.map((g) => (
           <section key={g.title} aria-labelledby={`g-${g.title}`} className="flex flex-col gap-4">
@@ -87,22 +85,14 @@ export default function ToolsPage() {
                       <span className="font-medium text-ink-900">{title}</span>
                       <span className="text-[0.9375rem] text-ink-700">{body}</span>
                     </span>
-                    {href ? (
-                      <ArrowRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-500" />
-                    ) : (
-                      <Badge>Coming soon</Badge>
-                    )}
+                    <ArrowRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-ink-500" />
                   </>
                 );
                 return (
                   <li key={title}>
-                    {href ? (
-                      <Link href={href} className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-ink-700">
-                        {inner}
-                      </Link>
-                    ) : (
-                      <div className="flex gap-4 rounded-[var(--radius-card)] border border-dashed border-line-strong p-5">{inner}</div>
-                    )}
+                    <Link href={href} className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 transition-colors hover:border-ink-700">
+                      {inner}
+                    </Link>
                   </li>
                 );
               })}

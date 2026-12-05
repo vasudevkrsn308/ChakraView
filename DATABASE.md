@@ -69,7 +69,7 @@ Index `(user_id, purpose)`.
 |---|---|---|
 | id | uuid PK | |
 | owner_id | uuid FK→users CASCADE | NOT NULL |
-| input_kind | text | CHECK in ('url','message','screenshot','qr','call') |
+| input_kind | text | CHECK in ('url','message','qr','call') (screenshot dropped in migration 0003, 2026-12-05) |
 | context | text | e.g. 'payment','job','sms' |
 | classification | text | CHECK in ('critical','high','medium','low','no_known_threat','unable_to_verify') |
 | confidence | text | CHECK in ('low','medium','high') |
@@ -87,22 +87,32 @@ Anonymous scans: **not stored** (only aggregated counters in Redis for ops).
 Index `(owner_id, created_at desc)`.
 
 ### incidents
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `id uuid PK · owner_id FK CASCADE · scenario text CHECK in ('upi_fraud','account_takeover','lost_device','otp_shared','identity_misuse','phishing_clicked','other') · status text CHECK in ('open','in_progress','resolved') · title text ≤ 120 · answers jsonb (template question answers, e.g. {"money_debited": true}; free text ≤ 1000 chars) · completed_steps text[] · created_at · updated_at`
 Index `(owner_id, updated_at desc)`.
 
 ### incident_events
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `id uuid PK · incident_id FK CASCADE · kind text CHECK in ('created','step_completed','status_changed','note') · note text ≤ 1000 null · created_at`
 Index `(incident_id, created_at)`.
 Sensitive evidence files are **not** stored in MVP (user keeps their own; checklist tells them what to keep).
 
 ### recommendations
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `id uuid PK · owner_id FK CASCADE · code text (e.g. 'ENABLE_MFA_EMAIL') · category text CHECK in ('passwords','mfa','recovery','device','scam_awareness','privacy') · status text CHECK in ('open','done','dismissed') · source text CHECK in ('onboarding','checklist','scan') · completed_at null · created_at`
 UNIQUE `(owner_id, code)`. Explanation text lives in content files keyed by `code`.
 
 ### checklist_answers  (device/account guided checks → risk score inputs)
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `owner_id FK CASCADE · checklist text · item_code text · answer text CHECK in ('yes','no','unsure','na') · verification text CHECK in ('user_confirmed','auto_detected') · answered_at` — PK `(owner_id, checklist, item_code)`.
 
 ### notifications
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `id uuid PK · recipient_id FK CASCADE · type text · template_code text · params jsonb (no sensitive values) · read_at null · created_at`
 Index `(recipient_id, read_at, created_at desc)`.
 
@@ -110,10 +120,14 @@ Index `(recipient_id, read_at, created_at desc)`.
 `owner_id FK CASCADE · lesson_id text · status text CHECK in ('started','completed') · quiz_score smallint null CHECK 0–100 · updated_at` — PK `(owner_id, lesson_id)`. Lessons themselves are versioned content files, not DB rows.
 
 ### scam_alerts  (verified public warnings; moderator-curated)
+> **Not built (2026-12-05, owner decision):** `/alerts` links to official sources instead; no table.
+
 `id uuid PK · title text ≤ 160 · category text · summary text ≤ 1200 · precautions text[] · source_name text NOT NULL · source_url text NOT NULL (https only) · published_at date NOT NULL (source's date) · status text CHECK in ('draft','published','archived') · author_id FK→users SET NULL · created_at · updated_at`
 Index `(status, published_at desc)`.
 
 ### official_channels  (only allow-list the AI may cite)
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 `code text PK (e.g. 'IN_CYBERCRIME_HELPLINE') · name · value (e.g. '1930' / URL) · kind CHECK in ('phone','url','email') · scope text · verified_on date NOT NULL · verified_by uuid FK SET NULL`
 
 ### audit_events
@@ -121,10 +135,14 @@ Index `(status, published_at desc)`.
 Index `(actor_id, created_at desc)`, `(event, created_at desc)`. Append-only: app DB role has INSERT/SELECT only on this table.
 
 ### ai_usage
+> **Removed 2026-12-05 (owner decision): ChakraView has no AI and no screenshot reading.** Kept for history only; do not build.
+
 `id bigint identity PK · user_id FK SET NULL null · anon_key bytea null (HMAC of IP prefix, rotating daily key) · task text · model text · input_tokens int · output_tokens int · cost_usd numeric(10,6) · status text CHECK in ('ok','schema_error','timeout','error','quota_blocked') · created_at`
 Index `(created_at)`, `(user_id, created_at)`.
 
 ### provider_status
+> **Not built.** Planned in the original spec; no code exists. Build only after the owner asks.
+
 `provider text PK · last_ok_at · last_error_at · last_error_code text · consecutive_failures int · updated_at` (ops dashboard; no request content).
 
 ## 4. Ownership & authorization rules
@@ -143,6 +161,8 @@ Index `(created_at)`, `(user_id, created_at)`.
 | TOTP secret (P1) | AES-GCM encrypted with key from secret manager |
 
 ## 6. Retention
+> **Gap (2026-12-05): no automatic cleanup job exists yet.** Rows below are kept until the user deletes them or their account; scheduled purges (scan_records 180 d, audit IP prefix 90 d, expired sessions/tokens) still need building before launch.
+
 | Table | Retention |
 |---|---|
 | sessions | deleted at expiry (+ daily cleanup) |

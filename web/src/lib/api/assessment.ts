@@ -11,7 +11,7 @@ export type Classification =
   | "no_known_threat"
   | "unable_to_verify";
 
-export type SourceType = "provider" | "deterministic" | "heuristic" | "ai_inference" | "user_provided";
+export type SourceType = "provider" | "deterministic" | "heuristic" | "user_provided";
 
 export type ProviderStatus =
   | "match"
@@ -60,7 +60,7 @@ export interface OfficialResource {
 
 export interface Assessment {
   id: string;
-  input_kind: "url" | "message" | "screenshot" | "qr" | "call";
+  input_kind: "url" | "message" | "qr" | "call";
   context: string;
   subject: { display: string; normalized?: string; registrable_domain?: string };
   classification: Classification;

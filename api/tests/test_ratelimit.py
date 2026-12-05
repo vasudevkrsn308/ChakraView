@@ -56,7 +56,7 @@ async def test_signed_in_users_get_their_own_larger_bucket() -> None:
 
 async def test_user_only_bucket_rejects_anonymous() -> None:
     with pytest.raises(AppError) as exc:
-        await enforce("breaches.check", _request())
+        await enforce("writes", _request())
     assert exc.value.code == "UNAUTHENTICATED"
 
 

@@ -8,12 +8,12 @@ from pydantic import BaseModel, Field
 Classification = Literal[
     "critical", "high", "medium", "low", "no_known_threat", "unable_to_verify"
 ]  # fmt: skip
-SourceType = Literal["provider", "deterministic", "heuristic", "ai_inference", "user_provided"]
+SourceType = Literal["provider", "deterministic", "heuristic", "user_provided"]
 Severity = Literal["info", "low", "medium", "high", "critical"]
 ProviderStatus = Literal[
     "match", "no_match", "error", "timeout", "not_configured", "skipped_cached"
 ]
-InputKind = Literal["url", "message", "screenshot", "qr", "call"]
+InputKind = Literal["url", "message", "qr", "call"]
 ConfidenceLevel = Literal["low", "medium", "high"]
 
 
