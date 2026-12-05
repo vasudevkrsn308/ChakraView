@@ -36,6 +36,7 @@ export const gu: Dict = {
     workspace: "વર્કસ્પેસ",
     tools: "સુરક્ષા ટૂલ્સ",
     account: "એકાઉન્ટ",
+    history: "તપાસ ઇતિહાસ",
     overview: "સારાંશ",
     scam: "કૌભાંડની ઓળખ",
     password: "પાસવર્ડ સુરક્ષા",

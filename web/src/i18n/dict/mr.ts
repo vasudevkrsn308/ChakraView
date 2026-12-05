@@ -36,6 +36,7 @@ export const mr: Dict = {
     workspace: "वर्कस्पेस",
     tools: "सुरक्षा टूल्स",
     account: "अकाउंट",
+    history: "तपासणी इतिहास",
     overview: "आढावा",
     scam: "स्कॅमची ओळख",
     password: "पासवर्ड सुरक्षा",

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ChevronsLeft, ChevronsRight, GraduationCap, KeyRound, LayoutDashboard, LifeBuoy, LogOut, Menu, Search,
+  ChevronsLeft, ChevronsRight, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy, LogOut, Menu, Search,
   Settings, ShieldCheck, UserRound,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
@@ -27,13 +27,15 @@ import { cn } from "@/lib/cn";
  * language, theme and account menu; a drawer on small screens. Only real destinations are listed
  * (owner decision 2026-12-06: no modules without a working tool behind them).
  */
-type NavKey = "overview" | "scam" | "password" | "learning" | "help" | "settings";
+type NavKey = "overview" | "history" | "scam" | "password" | "learning" | "help" | "settings";
 type NavItem = { key: NavKey; href: string; icon: LucideIcon; match?: (p: string) => boolean };
 
 const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] = [
   {
     label: "workspace",
-    items: [{ key: "overview", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/") }],
+    items: [{ key: "overview", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/report") },
+      { key: "history", href: "/dashboard/history", icon: History },
+    ],
   },
   {
     label: "tools",

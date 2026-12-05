@@ -31,6 +31,7 @@ export const en = {
     workspace: "Workspace",
     tools: "Security tools",
     account: "Account",
+    history: "History",
     overview: "Overview",
     scam: "Scam detection",
     password: "Password security",

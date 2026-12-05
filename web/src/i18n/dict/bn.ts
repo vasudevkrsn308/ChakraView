@@ -36,6 +36,7 @@ export const bn: Dict = {
     workspace: "ওয়ার্কস্পেস",
     tools: "নিরাপত্তা টুল",
     account: "অ্যাকাউন্ট",
+    history: "যাচাইয়ের ইতিহাস",
     overview: "সারসংক্ষেপ",
     scam: "স্ক্যাম শনাক্তকরণ",
     password: "পাসওয়ার্ড নিরাপত্তা",

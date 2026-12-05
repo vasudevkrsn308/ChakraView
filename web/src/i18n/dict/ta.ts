@@ -36,6 +36,7 @@ export const ta: Dict = {
     workspace: "பணியிடம்",
     tools: "பாதுகாப்புக் கருவிகள்",
     account: "கணக்கு",
+    history: "சரிபார்ப்பு வரலாறு",
     overview: "மேலோட்டம்",
     scam: "மோசடி கண்டறிதல்",
     password: "கடவுச்சொல் பாதுகாப்பு",
