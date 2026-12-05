@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, RotateCcw } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { bandOf, CHECKUP, scoreOf, type CheckupAnswer } from "@/content/checkup";

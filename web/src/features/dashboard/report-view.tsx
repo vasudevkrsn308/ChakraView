@@ -1,7 +1,8 @@
 "use client";
 
+import { useLocalePath } from "@/components/i18n/lang-context";
 import { ArrowLeft, Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Report } from "@/components/report/report";
@@ -16,6 +17,7 @@ type ReportOut = { id: string; title: string; created_at: string; assessment: As
 export function ReportView() {
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
+  const lp = useLocalePath();
   const [report, setReport] = useState<ReportOut | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -39,7 +41,7 @@ export function ReportView() {
     setDeleting(true);
     try {
       await apiRequest<void>("DELETE", `/reports/${id}`);
-      router.replace("/dashboard");
+      router.replace(lp("/dashboard"));
     } catch (e) {
       setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't delete this report.", 0));
       setDeleting(false);

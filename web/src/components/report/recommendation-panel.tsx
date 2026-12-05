@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import type { Recommendation } from "@/lib/api/assessment";
 import { cn } from "@/lib/cn";
 

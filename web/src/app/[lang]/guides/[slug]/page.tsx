@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/site/page-shell";
 import { getGuide, GUIDES } from "@/content/guides";
@@ -15,12 +15,12 @@ export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/guides/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/guides/[slug]">): Promise<Metadata> {
   const g = getGuide((await params).slug);
   return g ? { title: g.title, description: g.short } : { title: "Guide not found" };
 }
 
-export default async function GuidePage({ params }: PageProps<"/guides/[slug]">) {
+export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[slug]">) {
   const guide = getGuide((await params).slug);
   if (!guide) notFound();
   // Continuous numbering across sections (computed up front, not mutated during render).

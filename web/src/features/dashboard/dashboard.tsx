@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, BookOpenCheck, CircleCheck, Circle, FileText, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useEffect, useState } from "react";
 import { RiskBadge } from "@/components/report/risk-badge";
 import { formatTime } from "@/components/report/risk-meta";

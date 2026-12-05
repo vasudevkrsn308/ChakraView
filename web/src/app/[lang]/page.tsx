@@ -2,7 +2,7 @@ import {
   ArrowRight, Gamepad2, GraduationCap, KeyRound, Link2, MessageSquareText, Phone, QrCode,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Mark } from "@/components/brand/logo";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";

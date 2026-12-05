@@ -45,10 +45,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "npm run dev",
+      // Tests run against a production build by default: it is what visitors get, and the dev
+      // server stalls under many parallel first-time compiles (seen after adding languages).
+      // E2E_DEV=1 tests the dev server instead (faster to start while iterating).
+      command: process.env.E2E_DEV ? "npm run dev" : "npm run build && npm run start",
       url: "http://localhost:3000",
       reuseExistingServer: true,
-      timeout: 120_000,
+      timeout: 600_000,
     },
     {
       // API on the signed Python venv (see MEMORY.md: Smart App Control).

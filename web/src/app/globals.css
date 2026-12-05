@@ -23,7 +23,8 @@
   --color-risk-none: var(--risk-none);
   --color-risk-unknown: var(--risk-unknown);
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), var(--font-plex-devanagari), var(--font-noto-bengali), var(--font-noto-tamil),
+    var(--font-noto-telugu), var(--font-noto-gujarati), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --font-display: var(--font-instrument-serif), Georgia, serif;
 
@@ -247,4 +248,15 @@ html[data-senior="on"] *::after {
     transition-duration: 120ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+/* Indic scripts stack vowel signs above and below the letters: give lines more room so marks
+   never touch the line above (DESIGN.md §5). Tamil and Telugu words also run long, so allow
+   breaks inside very long words on narrow screens. */
+:lang(hi), :lang(mr), :lang(bn), :lang(gu) {
+  line-height: 1.7;
+}
+:lang(ta), :lang(te) {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }

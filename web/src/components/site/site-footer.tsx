@@ -1,5 +1,5 @@
 import { Phone } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { Mark } from "@/components/brand/logo";
 
 /** Footer with the always-available help route (WCAG 3.2.6 consistent help). */

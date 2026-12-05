@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { GUIDES } from "@/content/guides";
+import { LESSONS } from "@/content/lessons";
+import { LANGS } from "@/i18n/config";
 
 /**
  * Runs before /api/v1/* is forwarded to the FastAPI service (security review 2026-12-05).
@@ -14,6 +17,9 @@ import { NextResponse, type NextRequest } from "next/server";
 const STRIP = ["x-forwarded-for", "x-real-ip", "forwarded", "x-cv-client-ip", "x-cv-proxy-auth"];
 
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (!pathname.startsWith("/api/")) return routeLanguage(request);
+
   const headers = new Headers(request.headers);
   const platformHeader = process.env.CLIENT_IP_HEADER?.toLowerCase();
   const platformIp = platformHeader ? request.headers.get(platformHeader)?.split(",")[0]?.trim() : undefined;
@@ -27,4 +33,41 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: "/api/v1/:path*" };
+/**
+ * Languages (i18n/config.ts). Pages live in app/[lang]/. English keeps plain addresses: "/check"
+ * is served by /en/check behind the scenes; other languages are prefixed ("/hi/...", "/ta/...").
+ * Prefixed paths (including "/en/...", which Next may pass back through here after the rewrite)
+ * are served as they are, so the rewrite can never loop.
+ */
+function routeLanguage(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const first = pathname.split("/")[1] ?? "";
+  const hasLang = (LANGS as readonly string[]).includes(first);
+  const bare = hasLang ? pathname.slice(first.length + 1) || "/" : pathname;
+  const url = request.nextUrl.clone();
+  if (isUnknownContent(bare)) {
+    // Prerendered pages stream their shell before the slug is checked, so an unknown guide or
+    // lesson would answer 200. Send it to a path that doesn't exist to get a real 404.
+    url.pathname = `/${hasLang ? first : "en"}/_not-found-content`;
+    return NextResponse.rewrite(url);
+  }
+  if (hasLang) return NextResponse.next();
+  url.pathname = `/en${pathname === "/" ? "" : pathname}`;
+  return NextResponse.rewrite(url);
+}
+
+const GUIDE_SLUGS = new Set(GUIDES.map((g) => g.slug));
+const LESSON_SLUGS = new Set([...LESSONS.map((l) => l.slug), "practice"]);
+
+/** /guides/<slug> or /learn/<slug> where the slug isn't real content. */
+function isUnknownContent(path: string): boolean {
+  const m = /^\/(guides|learn)\/([^/]+)\/?$/.exec(path);
+  if (!m) return false;
+  return m[1] === "guides" ? !GUIDE_SLUGS.has(m[2] ?? "") : !LESSON_SLUGS.has(m[2] ?? "");
+}
+
+export const config = {
+  // API calls, plus every page. Skips Next internals and files with an extension (images,
+  // video, robots.txt, sitemap.xml, favicons).
+  matcher: ["/api/v1/:path*", "/((?!_next/|api/|.*\\..*).*)"],
+};

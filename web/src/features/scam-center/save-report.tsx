@@ -1,7 +1,7 @@
 "use client";
 
 import { BookmarkPlus, Check } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError, apiPost } from "@/lib/api/client";

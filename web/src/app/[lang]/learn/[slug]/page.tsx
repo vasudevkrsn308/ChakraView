@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Target } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/site/page-shell";
 import { Badge } from "@/components/ui/badge";
@@ -15,12 +15,12 @@ export function generateStaticParams() {
   return LESSONS.map((l) => ({ slug: l.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/learn/[slug]">): Promise<Metadata> {
   const lesson = getLesson((await params).slug);
   return lesson ? { title: lesson.title, description: lesson.summary } : { title: "Lesson not found" };
 }
 
-export default async function LessonPage({ params }: PageProps<"/learn/[slug]">) {
+export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[slug]">) {
   const { slug } = await params;
   const lesson = getLesson(slug);
   if (!lesson) notFound();

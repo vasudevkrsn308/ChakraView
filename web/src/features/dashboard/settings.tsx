@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalePath } from "@/components/i18n/lang-context";
 import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
@@ -45,6 +46,7 @@ function PasswordInput({ label, value, onChange, autoComplete }: { label: string
 export function Settings() {
   const auth = useAuth();
   const router = useRouter();
+  const lp = useLocalePath();
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export function Settings() {
     try {
       await apiRequest<void>("DELETE", "/me", { password: delPw });
       markSignedOut();
-      router.replace("/?nointro");
+      router.replace(lp("/?nointro"));
     } catch (err) {
       setDelError(err instanceof ApiError ? err.message : "Couldn't delete your account.");
       setDelBusy(false);
@@ -201,7 +203,7 @@ export function Settings() {
             variant="secondary"
             onClick={async () => {
               await signOut();
-              router.replace("/?nointro");
+              router.replace(lp("/?nointro"));
             }}
           >
             <LogOut aria-hidden="true" className="size-4" /> Sign out

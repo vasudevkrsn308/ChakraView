@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, Gamepad2 } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { LESSONS } from "@/content/lessons";

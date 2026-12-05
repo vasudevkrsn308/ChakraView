@@ -1,7 +1,8 @@
 "use client";
 
+import { useLocalePath } from "@/components/i18n/lang-context";
 import { Eye, EyeOff } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/i18n/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import type { ZxcvbnResult } from "@zxcvbn-ts/core";
@@ -17,7 +18,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const id = useId();
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const lp = useLocalePath();
+  const next = lp(safeNext(params.get("next")));
   const auth = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

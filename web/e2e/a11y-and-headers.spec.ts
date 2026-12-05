@@ -35,7 +35,9 @@ for (const scheme of ["light", "dark"] as const) {
   for (const path of PAGES) {
     test(`no WCAG 2.2 AA violations on ${path} (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-      await page.goto(path);
+      const res = await page.goto(path);
+      // The component gallery is development-only (404 in production builds, by design).
+      test.skip(path === "/dev/gallery" && res?.status() === 404, "dev-only page");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
