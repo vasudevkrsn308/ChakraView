@@ -28,6 +28,8 @@ export default function PrivacyPage() {
               </li>
               <li>QR codes are read on your device. The image is never uploaded; only a web address inside it is sent for checking.</li>
               <li>Passwords you test or generate never leave your device.</li>
+              <li>Safety checkup answers stay on your device and are never sent or saved.</li>
+              <li>A scam warning you share is sent by your own phone. It names only the website or the kind of message, never what you pasted.</li>
               <li>
                 Links you check are also looked up on URLhaus (abuse.ch), a public list of harmful websites. Only the web
                 address is sent, never message text.

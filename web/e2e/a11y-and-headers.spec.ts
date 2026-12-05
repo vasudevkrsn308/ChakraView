@@ -17,6 +17,7 @@ const PAGES = [
   "/learn/practice",
   "/guides",
   "/alerts",
+  "/checkup",
   "/guides/upi",
   "/guides/banking",
   "/guides/whatsapp",

@@ -31,6 +31,16 @@ export const metadata: Metadata = {
   description:
     "Check suspicious links, messages, calls and QR codes, understand the evidence, and know exactly what to do next.",
   applicationName: "ChakraView",
+  // Defaults for link previews; opengraph-image.tsx supplies the picture.
+  openGraph: {
+    type: "website",
+    siteName: "ChakraView",
+    locale: "en_IN",
+    title: "ChakraView: Cybersecurity for Everyone",
+    description:
+      "Is it a scam? Check suspicious links, messages, calls and QR codes, and know exactly what to do next.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

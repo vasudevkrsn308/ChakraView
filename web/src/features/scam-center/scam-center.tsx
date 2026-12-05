@@ -14,6 +14,7 @@ import type { Assessment } from "@/lib/api/assessment";
 import { ApiError, apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { classifyQr, decodeQrFile, type QrContent } from "./qr";
+import { ResultActions } from "./result-actions";
 import { SaveReport } from "./save-report";
 import { PENDING_STAGES, stagesFrom } from "./stages";
 
@@ -334,6 +335,7 @@ export function ScamCenter() {
               <SpiralProgress compact stages={stagesFrom(result)} />
             </div>
             <Report assessment={result} />
+            <ResultActions assessment={result} />
             <SaveReport scanId={result.id} />
             <Button variant="secondary" onClick={reset} className="w-fit">
               <RotateCcw aria-hidden="true" className="size-4" /> Check something else

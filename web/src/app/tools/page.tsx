@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ClipboardList, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
+  ArrowRight, ClipboardCheck, ClipboardList, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
   Link2, MessageCircle, MessageSquareText, Phone, QrCode, ShoppingCart,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
@@ -31,7 +31,10 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   },
   {
     title: "Passwords & accounts",
-    tools: [{ title: "Password strength & generator", body: "Test a password or make a strong new one, on your device.", href: "/tools/password", icon: KeyRound }],
+    tools: [
+      { title: "Safety checkup", body: "12 quick questions, a score, and the fixes that matter most.", href: "/checkup", icon: ClipboardCheck },
+      { title: "Password strength & generator", body: "Test a password or make a strong new one, on your device.", href: "/tools/password", icon: KeyRound },
+    ],
   },
   {
     title: "Money & payments",
