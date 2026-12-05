@@ -4,16 +4,12 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { bandOf, CHECKUP, scoreOf, type CheckupAnswer } from "@/content/checkup";
+import { useLang } from "@/components/i18n/lang-context";
+import { useDict } from "@/components/i18n/use-dict";
+import { bandOf, checkupFor, scoreOf, type CheckupAnswer } from "@/content/checkup";
 import { cn } from "@/lib/cn";
 
-const CHOICES: { value: CheckupAnswer; label: string }[] = [
-  { value: "yes", label: "Yes" },
-  { value: "no", label: "No" },
-  { value: "unsure", label: "Not sure" },
-];
-
-const GROUPS = [...new Set(CHECKUP.map((q) => q.group))];
+const CHOICES: CheckupAnswer[] = ["yes", "no", "unsure"];
 
 const TONE = {
   good: "var(--risk-none)",
@@ -23,6 +19,9 @@ const TONE = {
 
 /** Safety checkup. Everything stays in this component's state: nothing is sent or stored. */
 export function Checkup() {
+  const t = useDict().checkup;
+  const CHECKUP = checkupFor(useLang());
+  const GROUPS = [...new Set(CHECKUP.map((q) => q.group))];
   const [answers, setAnswers] = useState<Record<string, CheckupAnswer>>({});
   const [done, setDone] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -40,13 +39,14 @@ export function Checkup() {
 
   if (done) {
     const score = scoreOf(answers);
-    const band = bandOf(score);
+    const tone = bandOf(score);
+    const band = t.bands[tone];
     // Biggest wins first: heaviest habits that were "no" or "not sure".
     const gaps = CHECKUP.filter((q) => answers[q.id] !== "yes").sort((a, b) => b.weight - a.weight);
     return (
       <div ref={resultRef} tabIndex={-1} className="flex flex-col gap-8 outline-none" aria-live="polite">
         <section className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:gap-8">
-          <p className="flex items-baseline gap-1 tabular-nums" style={{ color: TONE[band.tone] }}>
+          <p className="flex items-baseline gap-1 tabular-nums" style={{ color: TONE[tone] }}>
             <span className="text-6xl font-medium">{score}</span>
             <span className="text-xl">/ 100</span>
           </p>
@@ -54,7 +54,7 @@ export function Checkup() {
             <h2 className="text-2xl font-medium text-ink-900">{band.label}</h2>
             <p className="text-ink-700">{band.summary}</p>
             <p className="text-sm text-ink-500">
-              This score is about your habits. Even a perfect score doesn&apos;t mean you can&apos;t be scammed, so stay alert.
+              {t.disclaimer}
             </p>
           </div>
         </section>
@@ -62,7 +62,7 @@ export function Checkup() {
         {gaps.length > 0 && (
           <section aria-labelledby="gaps-h" className="flex flex-col gap-4">
             <h2 id="gaps-h" className="text-xl font-medium text-ink-900">
-              {gaps.length === 1 ? "One thing to fix" : `${gaps.length} things to fix, most important first`}
+              {t.gaps(gaps.length)}
             </h2>
             <ol className="flex flex-col gap-3">
               {gaps.map((q, i) => (
@@ -91,7 +91,7 @@ export function Checkup() {
         )}
 
         <Button variant="secondary" onClick={restart} className="w-fit">
-          <RotateCcw aria-hidden="true" className="size-4" /> Take it again
+          <RotateCcw aria-hidden="true" className="size-4" /> {t.again}
         </Button>
       </div>
     );
@@ -109,7 +109,8 @@ export function Checkup() {
                 {q.question}
               </p>
               <div className="grid grid-cols-3 gap-2">
-                {CHOICES.map((c) => {
+                {CHOICES.map((value) => {
+                  const c = { value, label: t.choices[value] };
                   const checked = answers[q.id] === c.value;
                   return (
                     <label
@@ -139,10 +140,10 @@ export function Checkup() {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         <Button size="lg" onClick={finish} disabled={!complete} className="w-full sm:w-fit">
-          See my score
+          {t.seeScore}
         </Button>
         <p className="text-sm text-ink-500" aria-live="polite">
-          {complete ? "All done." : `${answered} of ${CHECKUP.length} answered`}
+          {complete ? t.allDone : t.progress(answered, CHECKUP.length)}
         </p>
       </div>
     </div>

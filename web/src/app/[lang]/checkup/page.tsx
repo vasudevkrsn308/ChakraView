@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
-import { CHECKUP } from "@/content/checkup";
+import { QUESTION_COUNT } from "@/content/checkup";
+import { dictOf } from "@/i18n/server";
 import { Checkup } from "@/features/checkup/checkup";
 
-export const metadata: Metadata = {
-  title: "Safety checkup",
-  description: `${CHECKUP.length} quick questions about your phone, accounts and UPI habits, with a score and the fixes that matter most. Answers never leave your device.`,
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/checkup">): Promise<Metadata> {
+  const t = (await dictOf(params)).checkup;
+  return { title: t.eyebrow, description: t.metaDescription(QUESTION_COUNT) };
+}
 
-export default function CheckupPage() {
+export default async function CheckupPage({ params }: PageProps<"/[lang]/checkup">) {
+  const t = (await dictOf(params)).checkup;
   return (
     <PageShell>
       <div className="mx-auto flex max-w-[var(--reading-max)] flex-col gap-10 px-[var(--gutter)] py-10 sm:py-14">
-        <PageIntro eyebrow="Safety checkup" title="How scam-proof are your habits?">
-          {CHECKUP.length} quick questions, about two minutes. You get a score and the fixes that matter most. Your
-          answers stay on this device and are never sent anywhere.
+        <PageIntro eyebrow={t.eyebrow} title={t.title}>
+          {t.intro(QUESTION_COUNT)}
         </PageIntro>
         <Checkup />
       </div>

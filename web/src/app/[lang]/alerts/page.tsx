@@ -1,20 +1,25 @@
 import { ExternalLink, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
-import { ALERT_GROUPS, VERIFIED_ON } from "@/content/alerts";
+import { alertGroups, VERIFIED_ON } from "@/content/alerts";
+import { HTML_LANG } from "@/i18n/config";
+import { getDict } from "@/i18n/dict";
+import { langOf } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Official scam alerts",
-  description: "Where to find India's official scam warnings from RBI, CERT-In and PIB, and where to report a scam.",
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/alerts">): Promise<Metadata> {
+  const t = getDict(await langOf(params)).alertsPage;
+  return { title: t.title, description: t.metaDescription };
+}
 
-export default function AlertsPage() {
+export default async function AlertsPage({ params }: PageProps<"/[lang]/alerts">) {
+  const lang = await langOf(params);
+  const t = getDict(lang).alertsPage;
+  const checked = new Date(VERIFIED_ON).toLocaleDateString(HTML_LANG[lang], { day: "numeric", month: "long", year: "numeric" });
   return (
     <PageShell>
       <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-12 px-[var(--gutter)] py-10 sm:py-14">
-        <PageIntro eyebrow="Scam alerts" title="Official scam alerts">
-          New scams appear every week. These official sources publish warnings and take reports. ChakraView links to
-          them directly and doesn&apos;t copy or change what they say.
+        <PageIntro eyebrow={t.eyebrow} title={t.title}>
+          {t.intro}
         </PageIntro>
 
         <a
@@ -23,12 +28,12 @@ export default function AlertsPage() {
         >
           <Phone aria-hidden="true" className="size-5 text-brand" />
           <span>
-            <span className="font-medium">Lost money? Call 1930 now.</span>{" "}
-            <span className="text-ink-700">National Cyber Crime Helpline, free, every day.</span>
+            <span className="font-medium">{t.call1930}</span>{" "}
+            <span className="text-ink-700">{t.helpline}</span>
           </span>
         </a>
 
-        {ALERT_GROUPS.map((group) => (
+        {alertGroups(lang).map((group) => (
           <section key={group.title} aria-labelledby={`alerts-${group.title}`} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <h2 id={`alerts-${group.title}`} className="text-2xl font-medium text-ink-900">
@@ -39,7 +44,7 @@ export default function AlertsPage() {
             <ul className="grid gap-4 md:grid-cols-3">
               {group.sources.map((s) => (
                 <li
-                  key={s.name}
+                  key={s.id}
                   className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6"
                 >
                   <div className="flex flex-col gap-0.5">
@@ -48,7 +53,7 @@ export default function AlertsPage() {
                   </div>
                   <p className="text-ink-700">{s.what}</p>
                   <p className="text-sm text-ink-700">
-                    <span className="font-medium text-ink-900">Use it when: </span>
+                    <span className="font-medium text-ink-900">{t.useWhen} </span>
                     {s.useWhen}
                   </p>
                   <a
@@ -59,7 +64,7 @@ export default function AlertsPage() {
                   >
                     {s.linkLabel}
                     <ExternalLink aria-hidden="true" className="size-4" />
-                    <span className="sr-only">(opens an official website in a new tab)</span>
+                    <span className="sr-only">{t.newTab}</span>
                   </a>
                 </li>
               ))}
@@ -68,8 +73,7 @@ export default function AlertsPage() {
         ))}
 
         <p className="text-sm text-ink-500">
-          Links checked on {VERIFIED_ON}. Before entering any details on an official website, check that the
-          address in your browser is exactly the one shown when you hover or tap the link here.
+          {t.footnote(checked)}
         </p>
       </div>
     </PageShell>
