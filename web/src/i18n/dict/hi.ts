@@ -775,5 +775,5 @@ export const hi: Dict = {
     nextMessage: "अगला मैसेज",
     seeScore: "मेरा स्कोर देखें",
   },
-  intro: { label: "ChakraView परिचय", skip: "इंट्रो छोड़ें" },
+  intro: { label: "ChakraView परिचय" },
 };

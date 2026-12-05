@@ -773,5 +773,5 @@ export const te: Dict = {
     nextMessage: "తర్వాతి మెసేజ్",
     seeScore: "నా స్కోరు చూడండి",
   },
-  intro: { label: "ChakraView పరిచయం", skip: "పరిచయం దాటవేయండి" },
+  intro: { label: "ChakraView పరిచయం" },
 };

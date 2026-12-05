@@ -16,8 +16,9 @@ test.describe("logo intro (DESIGN.md §3)", () => {
       })
       .toBeGreaterThan(0.5);
 
-    // 10 s video + hold + transition.
-    await expect(overlay).toBeHidden({ timeout: 15_000 });
+    expect(await page.getByTestId("intro-video").evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(2);
+    // 10 s video at double speed (5 s) + hold + transition: gone within about 6 s.
+    await expect(overlay).toBeHidden({ timeout: 7_000 });
     await expect(page.locator("#page")).not.toHaveAttribute("inert", "");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
@@ -32,23 +33,20 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(next.getByTestId("intro-overlay")).toBeVisible();
   });
 
-  test("Skip intro is focused first and dismisses immediately", async ({ page }) => {
+  test("there is no Skip control and keys don't end it early (owner decision 2026-12-06)", async ({ page }) => {
     await page.goto("/");
-    const skip = page.getByRole("button", { name: "Skip intro" });
-    await expect(skip).toBeFocused();
-    await expect(skip).toBeInViewport();
-    await skip.click();
-    await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
-    expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
+    const overlay = page.getByTestId("intro-overlay");
+    await expect(overlay).toBeVisible();
+    await expect(overlay.getByRole("button")).toHaveCount(0);
+    await expect(overlay).toBeFocused(); // the overlay holds focus while it plays
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    await expect(overlay).toBeVisible();
   });
 
-  test("Escape dismisses the intro", async ({ page }) => {
-    await page.goto("/");
+  test("plays on other languages' home pages too", async ({ page }) => {
+    await page.goto("/ta");
     await expect(page.getByTestId("intro-overlay")).toBeVisible();
-    // Interactive once hydrated: the intro focuses its Skip button at that moment.
-    await expect(page.getByRole("button", { name: "Skip intro" })).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 1_000 });
   });
 
   test("reduced motion skips the intro entirely", async ({ page }) => {

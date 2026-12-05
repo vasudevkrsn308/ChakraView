@@ -769,5 +769,5 @@ export const en = {
     nextMessage: "Next message",
     seeScore: "See my score",
   },
-  intro: { label: "ChakraView introduction", skip: "Skip intro" },
+  intro: { label: "ChakraView introduction" },
 };

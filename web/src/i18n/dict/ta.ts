@@ -773,5 +773,5 @@ export const ta: Dict = {
     nextMessage: "அடுத்த மெசேஜ்",
     seeScore: "என் மதிப்பெண்ணைப் பாருங்கள்",
   },
-  intro: { label: "ChakraView அறிமுகம்", skip: "அறிமுகத்தைத் தவிர்" },
+  intro: { label: "ChakraView அறிமுகம்" },
 };

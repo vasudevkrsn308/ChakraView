@@ -8,6 +8,9 @@ const STALL_TIMEOUT_MS = 2500; // no first frame by then → static fallback
 const FALLBACK_HOLD_MS = 900; // how long the static mark shows when the video can't play
 const END_HOLD_MS = 300; // pause on the final frame before leaving
 const LEAVE_MS = 560; // matches --dur-large
+// The brand video is 10 s. With no Skip control (owner decision 2026-12-06) it plays at double speed
+// so the whole intro stays within 5 s, as WCAG 2.2.2 requires for moving content that can't be paused.
+const PLAYBACK_RATE = 2;
 
 function rememberSeen() {
   try {
@@ -24,11 +27,11 @@ function rememberSeen() {
 export function IntroOverlay() {
   const t = useDict().intro;
   const videoRef = useRef<HTMLVideoElement>(null);
-  const skipRef = useRef<HTMLButtonElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const finishing = useRef(false);
   const [fallback, setFallback] = useState(false);
 
-  const finish = useCallback((fast = false) => {
+  const finish = useCallback(() => {
     if (finishing.current) return;
     finishing.current = true;
     const root = document.documentElement;
@@ -42,7 +45,7 @@ export function IntroOverlay() {
         const heading = document.querySelector<HTMLElement>("#main h1");
         heading?.focus({ preventScroll: true });
       },
-      fast ? 250 : LEAVE_MS,
+      LEAVE_MS,
     );
   }, []);
 
@@ -52,7 +55,7 @@ export function IntroOverlay() {
 
     const page = document.getElementById("page");
     page?.setAttribute("inert", "");
-    skipRef.current?.focus({ preventScroll: true });
+    overlayRef.current?.focus({ preventScroll: true });
 
     const video = videoRef.current;
     let stallTimer = 0;
@@ -63,11 +66,6 @@ export function IntroOverlay() {
       setFallback(true);
       holdTimer = window.setTimeout(() => finish(), FALLBACK_HOLD_MS);
     };
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish(true);
-    };
-    window.addEventListener("keydown", onKey);
 
     if (!video) {
       showFallback();
@@ -86,10 +84,10 @@ export function IntroOverlay() {
       video.addEventListener("playing", onPlaying);
       video.addEventListener("ended", onEnded);
       video.addEventListener("error", onError);
+      video.playbackRate = PLAYBACK_RATE;
       video.play().catch(onError);
 
       return () => {
-        window.removeEventListener("keydown", onKey);
         video.removeEventListener("playing", onPlaying);
         video.removeEventListener("ended", onEnded);
         video.removeEventListener("error", onError);
@@ -99,7 +97,6 @@ export function IntroOverlay() {
     }
 
     return () => {
-      window.removeEventListener("keydown", onKey);
       window.clearTimeout(stallTimer);
       window.clearTimeout(holdTimer);
     };
@@ -107,7 +104,9 @@ export function IntroOverlay() {
 
   return (
     <div
-      className="intro-overlay fixed inset-0 z-50 items-center justify-center bg-[var(--intro-bg)]"
+      ref={overlayRef}
+      tabIndex={-1}
+      className="intro-overlay outline-none fixed inset-0 z-50 items-center justify-center bg-[var(--intro-bg)]"
       role="dialog"
       aria-modal="true"
       aria-label={t.label}
@@ -140,14 +139,6 @@ export function IntroOverlay() {
           <source src="/brand/intro-720.mp4" type="video/mp4" />
         </video>
       )}
-      <button
-        ref={skipRef}
-        type="button"
-        onClick={() => finish(true)}
-        className="absolute right-4 bottom-4 rounded-[var(--radius-control)] border border-white/30 bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60 sm:right-8 sm:bottom-8"
-      >
-        {t.skip}
-      </button>
     </div>
   );
 }

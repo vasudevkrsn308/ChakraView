@@ -773,5 +773,5 @@ export const gu: Dict = {
     nextMessage: "આગલો મેસેજ",
     seeScore: "મારો સ્કોર જુઓ",
   },
-  intro: { label: "ChakraView પરિચય", skip: "પરિચય છોડો" },
+  intro: { label: "ChakraView પરિચય" },
 };

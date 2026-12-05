@@ -773,5 +773,5 @@ export const bn: Dict = {
     nextMessage: "পরের মেসেজ",
     seeScore: "আমার স্কোর দেখুন",
   },
-  intro: { label: "ChakraView পরিচিতি", skip: "ইন্ট্রো বাদ দিন" },
+  intro: { label: "ChakraView পরিচিতি" },
 };
