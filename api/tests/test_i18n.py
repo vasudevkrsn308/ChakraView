@@ -1,10 +1,10 @@
-"""Hindi check results (app/modules/i18n): no English sentence may survive translation."""
+"""Translated check results (app/modules/i18n): no English sentence may survive translation."""
 
 import re
 
 import pytest
 
-from app.modules.i18n.localize import localize
+from app.modules.i18n.localize import SUPPORTED, localize
 from app.modules.messages.service import CallDescription, analyze_message
 from app.modules.risk.schemas import Assessment
 from app.modules.urls.service import analyze_url
@@ -36,23 +36,24 @@ def _texts(a: Assessment) -> list[str]:
     ]
 
 
-def _assert_hindi(a: Assessment) -> None:
-    hi = localize(a, "hi")
-    leftovers = [t for t in _texts(hi) if ENGLISH.search(t)]
-    assert leftovers == [], leftovers
-    # Structure and verdict are untouched.
-    assert hi.classification == a.classification
-    assert [i.code for i in hi.indicators] == [i.code for i in a.indicators]
+def _assert_translated(a: Assessment) -> None:
+    for lang in SUPPORTED[1:]:
+        out = localize(a, lang)
+        leftovers = [t for t in _texts(out) if ENGLISH.search(t)]
+        assert leftovers == [], (lang, leftovers)
+        # Structure and verdict are untouched.
+        assert out.classification == a.classification
+        assert [i.code for i in out.indicators] == [i.code for i in a.indicators]
 
 
 @pytest.mark.parametrize("url", URLS)
 async def test_link_results_translate_fully(url: str) -> None:
-    _assert_hindi(await analyze_url(url))
+    _assert_translated(await analyze_url(url))
 
 
 @pytest.mark.parametrize(("context", "text"), [(s[0], s[1]) for s in [*SCAMS, *GENUINE]])
 async def test_message_results_translate_fully(context: str, text: str) -> None:
-    _assert_hindi(await analyze_message(context, text))  # type: ignore[arg-type]
+    _assert_translated(await analyze_message(context, text))  # type: ignore[arg-type]
 
 
 async def test_call_results_translate_fully() -> None:
@@ -65,7 +66,7 @@ async def test_call_results_translate_fully() -> None:
             description="",
         ),
     )
-    _assert_hindi(a)
+    _assert_translated(a)
 
 
 async def test_english_is_untouched() -> None:
@@ -74,7 +75,7 @@ async def test_english_is_untouched() -> None:
 
 
 async def test_api_answers_in_hindi_when_asked() -> None:
-    from tests.conftest import make_client  # noqa: PLC0415
+    from tests.conftest import make_client
 
     async with make_client() as c:
         r = await c.post(
@@ -95,3 +96,25 @@ async def test_api_answers_in_hindi_when_asked() -> None:
         )
         en = await c.post("/api/v1/urls/analyze", json={"url": "javascript:alert(1)"})
         assert en.json()["error"]["message"].startswith("That isn't a web address")
+
+
+async def test_api_answers_in_marathi_when_asked() -> None:
+    from tests.conftest import make_client
+
+    async with make_client() as c:
+        r = await c.post(
+            "/api/v1/urls/analyze",
+            json={"url": "http://sbi-kyc-update.example-alerts.top/verify-account"},
+            headers={"Accept-Language": "mr-IN,mr;q=0.9,en;q=0.5"},
+        )
+        assert r.status_code == 200
+        assert "चिन्हे" in r.json()["data"]["summary"]
+        bad = await c.post(
+            "/api/v1/urls/analyze",
+            json={"url": "javascript:alert(1)"},
+            headers={"Accept-Language": "mr"},
+        )
+        assert (
+            bad.json()["error"]["message"]
+            == "हा वेब पत्ता नाही. हा असा लिंक आहे जो आम्ही कधीच उघडत नाही."
+        )

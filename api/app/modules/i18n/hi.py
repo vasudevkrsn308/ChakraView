@@ -6,6 +6,8 @@ input leaves English behind on a Hindi result.
 
 from app.modules.risk.schemas import Assessment
 
+JOIN = " और "
+
 EXACT: dict[str, str] = {
     # --- URL checks: titles and explanations
     "Web address check": "वेब पते की जाँच",

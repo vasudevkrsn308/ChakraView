@@ -1,5 +1,6 @@
 import type { Lang } from "@/i18n/config";
 import { PRACTICE_HI } from "./hi/practice";
+import { PRACTICE_MR } from "./mr/practice";
 
 /**
  * Scam simulator scenarios (PRD feature 25). ALL fictional: senders, numbers, links and
@@ -82,5 +83,6 @@ export const PRACTICE: PracticeItem[] = [
 ];
 
 export function practiceFor(lang: Lang): PracticeItem[] {
-  return lang === "hi" ? PRACTICE_HI : PRACTICE;
+  const by: Record<Lang, PracticeItem[]> = { en: PRACTICE, hi: PRACTICE_HI, mr: PRACTICE_MR };
+  return by[lang];
 }

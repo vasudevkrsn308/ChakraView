@@ -11,10 +11,10 @@
 export const ALL_LANGS = ["en", "hi", "mr", "bn", "ta", "te", "gu"] as const;
 export type AnyLang = (typeof ALL_LANGS)[number];
 
-export const LANGS = ["en", "hi"] as const satisfies readonly AnyLang[];
+export const LANGS = ["en", "hi", "mr"] as const satisfies readonly AnyLang[];
 export type Lang = (typeof LANGS)[number];
 
-export const LIVE_LANGS: readonly Lang[] = ["en", "hi"];
+export const LIVE_LANGS: readonly Lang[] = ["en", "hi", "mr"];
 export const DEFAULT_LANG: Lang = "en";
 
 export function isLang(v: unknown): v is Lang {

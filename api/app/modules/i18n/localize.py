@@ -9,15 +9,16 @@ English rather than disappearing (tested: the evaluation inputs leave no English
 
 import re
 from collections.abc import Callable
+from types import ModuleType
 from typing import Literal
 
 from starlette.requests import Request
 
-from app.modules.i18n import hi
+from app.modules.i18n import hi, mr
 from app.modules.risk.schemas import Assessment, Indicator
 
-Lang = Literal["en", "hi"]
-SUPPORTED: tuple[Lang, ...] = ("en", "hi")
+Lang = Literal["en", "hi", "mr"]
+SUPPORTED: tuple[Lang, ...] = ("en", "hi", "mr")
 
 
 def request_lang(request: Request) -> Lang:
@@ -25,10 +26,9 @@ def request_lang(request: Request) -> Lang:
     header = request.headers.get("accept-language", "")
     for part in header.split(","):
         code = part.split(";")[0].strip().lower().split("-")[0]
-        if code == "hi":
-            return "hi"
-        if code == "en":
-            return "en"
+        for lang in SUPPORTED:
+            if code == lang:
+                return lang
     return "en"
 
 
@@ -59,8 +59,10 @@ class _Translator:
         return text
 
 
-_HI = _Translator(hi.EXACT, hi.PATTERNS, hi.WORDS)
-_TRANSLATORS: dict[Lang, Callable[[str], str]] = {"hi": _HI}
+_CATALOGUES: dict[Lang, ModuleType] = {"hi": hi, "mr": mr}
+_TRANSLATORS: dict[Lang, Callable[[str], str]] = {
+    lang: _Translator(m.EXACT, m.PATTERNS, m.WORDS) for lang, m in _CATALOGUES.items()
+}
 
 
 def _signs(indicators: list[Indicator], tr: Callable[[str], str], joiner: str, n: int) -> str:
@@ -93,7 +95,8 @@ def localize(a: Assessment, lang: Lang) -> Assessment:
     for res in out.official_resources:
         res.name = tr(res.name)
     out.subject.display = tr(out.subject.display)
-    out.summary = hi.summary(
-        out, _signs(a.indicators, tr, " और ", 2), _signs(a.indicators, tr, "", 1)
+    cat = _CATALOGUES[lang]
+    out.summary = cat.summary(
+        out, _signs(a.indicators, tr, cat.JOIN, 2), _signs(a.indicators, tr, "", 1)
     )
     return out
