@@ -1,3 +1,6 @@
+import type { Lang } from "@/i18n/config";
+import { GUIDES_HI } from "./hi/guides";
+
 /**
  * Safety guides (PRD features 6, 9, 11, 13, 16, 27). Reviewed, static content.
  * App menu names change over time, so steps describe where to look rather than exact taps,
@@ -222,6 +225,11 @@ export const GUIDES: Guide[] = [
   },
 ];
 
-export function getGuide(slug: string): Guide | undefined {
-  return GUIDES.find((g) => g.slug === slug);
+/** Guides in a language (same slugs and order in every language). */
+export function guidesFor(lang: Lang): Guide[] {
+  return lang === "hi" ? GUIDES_HI : GUIDES;
+}
+
+export function getGuide(slug: string, lang: Lang = "en"): Guide | undefined {
+  return guidesFor(lang).find((g) => g.slug === slug);
 }

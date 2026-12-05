@@ -2,23 +2,27 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/i18n/link";
 import { PageIntro, PageShell } from "@/components/site/page-shell";
-import { GUIDES } from "@/content/guides";
+import { guidesFor } from "@/content/guides";
+import { getDict } from "@/i18n/dict";
+import { langOf } from "@/i18n/server";
 import { GuideIcon } from "@/features/guides/guide-icon";
 
-export const metadata: Metadata = {
-  title: "Safety guides",
-  description: "Plain-language guides for UPI, banking, WhatsApp, online shopping and senior citizens.",
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/guides">): Promise<Metadata> {
+  const t = getDict(await langOf(params)).guides;
+  return { title: t.title, description: t.metaDescription };
+}
 
-export default function GuidesPage() {
+export default async function GuidesPage({ params }: PageProps<"/[lang]/guides">) {
+  const lang = await langOf(params);
+  const t = getDict(lang).guides;
   return (
     <PageShell>
       <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-10 px-[var(--gutter)] py-10 sm:py-14">
-        <PageIntro eyebrow="Guides" title="Safety guides">
-          Short, practical rules you can follow today and share with family.
+        <PageIntro eyebrow={t.eyebrow} title={t.title}>
+          {t.intro}
         </PageIntro>
         <ul className="grid gap-4 md:grid-cols-2">
-          {GUIDES.map((g) => (
+          {guidesFor(lang).map((g) => (
             <li key={g.slug}>
               <Link
                 href={`/guides/${g.slug}`}
