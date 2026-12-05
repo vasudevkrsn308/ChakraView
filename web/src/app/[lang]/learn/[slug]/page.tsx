@@ -4,7 +4,9 @@ import Link from "@/components/i18n/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/site/page-shell";
 import { Badge } from "@/components/ui/badge";
-import { getLesson, LESSONS } from "@/content/lessons";
+import { getLesson, lessonsFor } from "@/content/lessons";
+import { getDict } from "@/i18n/dict";
+import { langOf } from "@/i18n/server";
 import { Quiz } from "@/features/learn/quiz";
 
 // Lessons are prerendered via generateStaticParams. Opt out of instant-navigation validation
@@ -12,17 +14,21 @@ import { Quiz } from "@/features/learn/quiz";
 export const instant = false;
 
 export function generateStaticParams() {
-  return LESSONS.map((l) => ({ slug: l.slug }));
+  return lessonsFor("en").map((l) => ({ slug: l.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/learn/[slug]">): Promise<Metadata> {
-  const lesson = getLesson((await params).slug);
-  return lesson ? { title: lesson.title, description: lesson.summary } : { title: "Lesson not found" };
+  const lang = await langOf(params);
+  const lesson = getLesson((await params).slug, lang);
+  return lesson ? { title: lesson.title, description: lesson.summary } : { title: getDict(lang).learn.notFound };
 }
 
 export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[slug]">) {
   const { slug } = await params;
-  const lesson = getLesson(slug);
+  const lang = await langOf(params);
+  const t = getDict(lang).learn;
+  const LESSONS = lessonsFor(lang);
+  const lesson = getLesson(slug, lang);
   if (!lesson) notFound();
   const i = LESSONS.indexOf(lesson);
   const next = LESSONS[i + 1];
@@ -31,13 +37,13 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[s
     <PageShell>
       <article className="mx-auto flex max-w-[var(--reading-max)] flex-col gap-8 px-[var(--gutter)] py-10 sm:py-14">
         <Link href="/learn" className="inline-flex w-fit items-center gap-1 text-sm font-medium text-ink-700 hover:text-ink-900">
-          <ArrowLeft aria-hidden="true" className="size-4" /> All lessons
+          <ArrowLeft aria-hidden="true" className="size-4" /> {t.allLessons}
         </Link>
         <header className="flex flex-col gap-3">
           <span className="flex flex-wrap items-center gap-2">
-            <Badge>{lesson.level}</Badge>
+            <Badge>{t.levels[lesson.level]}</Badge>
             <span className="text-sm text-ink-500">
-              {lesson.category} · {lesson.minutes} min read
+              {t.categories[lesson.category]} · {t.minRead(lesson.minutes)}
             </span>
           </span>
           <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none sm:text-[2.5rem] sm:leading-tight">
@@ -46,7 +52,7 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[s
           <p className="flex items-start gap-2 rounded-[var(--radius-card)] bg-paper-sunken p-4 text-ink-900">
             <Target aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
             <span>
-              <strong>You&apos;ll learn to:</strong> {lesson.objective.charAt(0).toLowerCase() + lesson.objective.slice(1)}
+              <strong>{t.youllLearn}</strong> {lang === "en" ? lesson.objective.charAt(0).toLowerCase() + lesson.objective.slice(1) : lesson.objective}
             </span>
           </p>
         </header>
@@ -64,16 +70,16 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[s
 
         <section aria-labelledby="example-h" className="flex flex-col gap-3">
           <h2 id="example-h" className="text-xl font-medium text-ink-900">
-            See it in a real-style example
+            {t.exampleTitle}
           </h2>
           <figure className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
             <figcaption className="text-sm font-medium text-ink-500">
-              {lesson.example.label}: not a real message
+              {t.notReal(lesson.example.label)}
             </figcaption>
             <blockquote className="rounded-[var(--radius-control)] bg-paper-sunken p-4 font-mono text-sm break-words text-ink-900">
               {lesson.example.message}
             </blockquote>
-            <p className="font-medium text-ink-900">Warning signs:</p>
+            <p className="font-medium text-ink-900">{t.warningSigns}</p>
             <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-700">
               {lesson.example.signs.map((s) => (
                 <li key={s}>{s}</li>
@@ -84,29 +90,29 @@ export default async function LessonPage({ params }: PageProps<"/[lang]/learn/[s
 
         <section aria-labelledby="takeaway-h" className="flex flex-col gap-3 border-l-2 border-brand pl-5">
           <h2 id="takeaway-h" className="text-xl font-medium text-ink-900">
-            Remember
+            {t.remember}
           </h2>
           <ul className="flex flex-col gap-1.5 text-ink-900">
-            {lesson.takeaway.map((t) => (
-              <li key={t}>{t}</li>
+            {lesson.takeaway.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </section>
 
         <section aria-labelledby="quiz-h" className="flex flex-col gap-3">
           <h2 id="quiz-h" className="text-xl font-medium text-ink-900">
-            Quick check
+            {t.quickCheck}
           </h2>
           <Quiz slug={lesson.slug} questions={lesson.quiz} />
         </section>
 
-        <nav aria-label="Next" className="flex flex-wrap justify-between gap-3 border-t border-line pt-6">
+        <nav aria-label={t.nextNav} className="flex flex-wrap justify-between gap-3 border-t border-line pt-6">
           <Link href="/learn/practice" className="font-medium text-brand underline-offset-2 hover:underline">
-            Try the practice game
+            {t.tryGame}
           </Link>
           {next && (
             <Link href={`/learn/${next.slug}`} className="inline-flex items-center gap-1 font-medium text-ink-900 hover:underline">
-              Next: {next.title} <ArrowRight aria-hidden="true" className="size-4" />
+              {t.next(next.title)} <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           )}
         </nav>

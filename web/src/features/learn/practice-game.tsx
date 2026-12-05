@@ -1,11 +1,13 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { CircleCheck, CircleX, MessageSquare, Phone, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PracticeItem } from "@/content/practice";
 
 export function PracticeGame({ items }: { items: PracticeItem[] }) {
+  const t = useDict().learn;
   const [index, setIndex] = useState(0);
   const [guess, setGuess] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
@@ -16,12 +18,12 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6" role="status">
         <p className="text-2xl font-medium text-ink-900">
-          You spotted {score} of {items.length}
+          {t.spotted(score, items.length)}
         </p>
         <p className="text-ink-700">
           {score === items.length
-            ? "Excellent. You read every message correctly."
-            : "Each wrong answer is a lesson. Scammers count on rushed decisions, and now you know their tricks."}
+            ? t.excellent
+            : t.eachWrong}
         </p>
         <Button
           variant="secondary"
@@ -33,7 +35,7 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
             setFinished(false);
           }}
         >
-          <RotateCcw aria-hidden="true" className="size-4" /> Play again
+          <RotateCcw aria-hidden="true" className="size-4" /> {t.playAgain}
         </Button>
       </div>
     );
@@ -46,12 +48,12 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-ink-500">
-        Message {index + 1} of {items.length} · Score {score}
+        {t.messageOf(index + 1, items.length, score)}
       </p>
       <figure className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
         <figcaption className="flex items-center gap-2 text-sm text-ink-700">
           <Icon aria-hidden="true" className="size-4" />
-          <span className="font-medium">{item.channel}</span>
+          <span className="font-medium">{t.channels[item.channel]}</span>
           <span aria-hidden="true">·</span>
           <span>{item.sender}</span>
         </figcaption>
@@ -61,7 +63,7 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
       </figure>
 
       {!answered ? (
-        <div className="flex flex-col gap-3 sm:flex-row" role="group" aria-label="Your answer">
+        <div className="flex flex-col gap-3 sm:flex-row" role="group" aria-label={t.yourAnswer}>
           <Button
             size="lg"
             variant="danger"
@@ -70,7 +72,7 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
               if (item.isScam) setScore((s) => s + 1);
             }}
           >
-            Looks like a scam
+            {t.looksScam}
           </Button>
           <Button
             size="lg"
@@ -80,16 +82,16 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
               if (!item.isScam) setScore((s) => s + 1);
             }}
           >
-            Looks genuine
+            {t.looksGenuine}
           </Button>
         </div>
       ) : (
         <div aria-live="polite" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5">
           <p className={right ? "inline-flex items-center gap-2 font-medium text-risk-none" : "inline-flex items-center gap-2 font-medium text-risk-critical"}>
             {right ? <CircleCheck aria-hidden="true" className="size-5" /> : <CircleX aria-hidden="true" className="size-5" />}
-            {right ? "Correct." : "Not quite."} This {item.isScam ? "is a scam" : "looks genuine"}.
+            {right ? t.correct : t.notQuite} {item.isScam ? t.isScam : t.isGenuine}
           </p>
-          <p className="font-medium text-ink-900">{item.isScam ? "Warning signs:" : "Why it looks genuine:"}</p>
+          <p className="font-medium text-ink-900">{item.isScam ? t.warningSigns : t.whyGenuine}</p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-700">
             {item.why.map((w) => (
               <li key={w}>{w}</li>
@@ -97,7 +99,7 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
           </ul>
           {!item.isScam && (
             <p className="text-sm text-ink-500">
-              Even genuine-looking messages can be faked. If something asks for money or codes, verify through the official app.
+              {t.genuineNote}
             </p>
           )}
           <Button
@@ -109,7 +111,7 @@ export function PracticeGame({ items }: { items: PracticeItem[] }) {
               } else setFinished(true);
             }}
           >
-            {index + 1 < items.length ? "Next message" : "See my score"}
+            {index + 1 < items.length ? t.nextMessage : t.seeScore}
           </Button>
         </div>
       )}
