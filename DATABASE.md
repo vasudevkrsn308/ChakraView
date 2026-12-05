@@ -161,7 +161,7 @@ Index `(created_at)`, `(user_id, created_at)`.
 | TOTP secret (P1) | AES-GCM encrypted with key from secret manager |
 
 ## 6. Retention
-> **Gap (2026-12-05): no automatic cleanup job exists yet.** Rows below are kept until the user deletes them or their account; scheduled purges (scan_records 180 d, audit IP prefix 90 d, expired sessions/tokens) still need building before launch.
+> **Implemented 2026-12-05:** `python -m app.scripts.purge` (owner connection, one transaction, idempotent; `--dry-run` counts only). Expired sessions; auth tokens 24 h after expiry/use; scan_records > 180 d **unless saved as a report** (saved reports live until the user deletes them); audit IP prefix nulled > 90 d, rows deleted > 1 year. Must be scheduled daily at launch (RUNBOOK.md §3). Tested in `tests/test_purge.py`.
 
 | Table | Retention |
 |---|---|

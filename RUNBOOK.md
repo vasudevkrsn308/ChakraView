@@ -50,6 +50,15 @@ python -m app.scripts.snapshot create --branch production --keep 5
 
 Makes `snap-production-<YYYYMMDD-HHMM>` (storage only, no compute) and deletes the oldest beyond 5. Needs `NEON_API_KEY` in the environment (or a signed-in Neon CLI). Free plan allows 10 branches: production + dev + test + 5 snapshots leaves one slot for a restore.
 
+### Daily data clean-up (schedule at launch, together with the snapshot)
+
+```
+python -m app.scripts.purge --dry-run   # see what would change
+python -m app.scripts.purge
+```
+
+Uses the owner connection (`DATABASE_URL_UNPOOLED`), because the app's role may not change the security log. Removes expired sign-ins and reset links, check history older than 180 days (never entries saved as reports), blanks shortened IP addresses in the security log after 90 days and deletes log rows after a year. Safe to run more than once. This is what the Privacy page relies on; if it stops running, old data is kept longer than the design says.
+
 ### Restore: something went wrong in the last 6 hours
 
 Create a branch from production at a moment before the mistake (never overwrites production):
@@ -83,4 +92,5 @@ Repeat a drill every 3 months and after changing the backup setup.
 - [ ] Rotate the Upstash token (it was once pasted in chat).
 - [ ] Uptime monitor on `/health/live` and `/health/ready`.
 - [ ] Schedule the daily snapshot with `NEON_API_KEY`.
+- [ ] Schedule the daily clean-up (`app.scripts.purge`) with the owner database URL.
 - [ ] Run the smoke check against the live URL.

@@ -19,7 +19,8 @@ export default function PrivacyPage() {
               <li>
                 If you are signed in, your history keeps a short record of each check: what kind it was, the result, the
                 website name (for links) or message type, the warning signs found, and the date. It never keeps the text
-                of your messages. You can delete any entry.
+                of your messages. You can delete any entry, and entries are deleted automatically after 180 days
+                unless you saved them as a report.
               </li>
               <li>
                 A full report is kept only when you press Save. It can quote short parts (up to 200 characters) of what
@@ -47,7 +48,10 @@ export default function PrivacyPage() {
               <li>We use two essential cookies: one keeps you signed in, one protects forms from misuse. No advertising or analytics trackers.</li>
               <li>Your browser remembers your larger-text setting, and that you&apos;ve seen the intro during this visit. These stay on your device.</li>
               <li>Our servers keep short technical logs (time, page address, result code, how long it took, a request reference) without the content you checked.</li>
-              <li>For security we log sign-ins and account changes with a shortened IP address that can&apos;t pinpoint you.</li>
+              <li>
+                For security we log sign-ins and account changes with a shortened IP address that can&apos;t pinpoint
+                you. The address is removed after 90 days and the log entry after one year.
+              </li>
             </ul>
           </section>
         </div>

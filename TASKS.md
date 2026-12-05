@@ -99,5 +99,5 @@ Full E2E (§22.4 journeys), security audit (Prompt 16), Lighthouse/k6, deploymen
 - ✔ 2026-12-05: AI assistant removed from scope (owner). No Anthropic sign-up needed.
 - ✔ 2026-12-05: `/alerts` official scam alerts page (links to official sources; in header + footer; E2E + axe).
 - ✔ 2026-12-05: Cleanup of removed-feature traces: Tools "Coming soon" note and dead branches, home grid fixed for 4 choices, "Not set up yet" wording, screenshot/AI leftovers in dashboard, report evidence, dev gallery, API types, rate limits (screenshots, breaches, admin), body limit; `screenshot` dropped from scan_records CHECK (migration 0003, applied to dev + test). Privacy page rewritten to match accounts/history/saved reports/Resend/cookies. Docs mark removed and never-built features.
-- ☐ Launch: scheduled data cleanup (scan_records 180 d, audit IP prefix 90 d, expired sessions/auth tokens). DATABASE.md §6 promises it; not built yet.
+- ✔ 2026-12-05: Data clean-up script `app.scripts.purge` (sessions, tokens, 180-day history except saved reports, audit IP 90 d / rows 1 y), tested. ☐ Schedule it daily at launch.
 - ☐ Production: run migrations 0002 + 0003, then app_role.py.
