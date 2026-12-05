@@ -3,6 +3,7 @@ import { PRACTICE_HI } from "./hi/practice";
 import { PRACTICE_MR } from "./mr/practice";
 import { PRACTICE_BN } from "./bn/practice";
 import { PRACTICE_TA } from "./ta/practice";
+import { PRACTICE_TE } from "./te/practice";
 
 /**
  * Scam simulator scenarios (PRD feature 25). ALL fictional: senders, numbers, links and
@@ -85,6 +86,6 @@ export const PRACTICE: PracticeItem[] = [
 ];
 
 export function practiceFor(lang: Lang): PracticeItem[] {
-  const by: Record<Lang, PracticeItem[]> = { en: PRACTICE, hi: PRACTICE_HI, mr: PRACTICE_MR, bn: PRACTICE_BN, ta: PRACTICE_TA };
+  const by: Record<Lang, PracticeItem[]> = { en: PRACTICE, hi: PRACTICE_HI, mr: PRACTICE_MR, bn: PRACTICE_BN, ta: PRACTICE_TA, te: PRACTICE_TE };
   return by[lang];
 }

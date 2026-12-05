@@ -4,12 +4,13 @@ import { hi } from "./hi";
 import { mr } from "./mr";
 import { bn } from "./bn";
 import { ta } from "./ta";
+import { te } from "./te";
 import type { Widen } from "./types";
 
 export type Dict = Widen<typeof en>;
 
 /** One complete dictionary per language in LANGS (config.ts). */
-const DICTS: Record<Lang, Dict> = { en, hi, mr, bn, ta };
+const DICTS: Record<Lang, Dict> = { en, hi, mr, bn, ta, te };
 
 export function getDict(lang: Lang): Dict {
   return DICTS[lang];
