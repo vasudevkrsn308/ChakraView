@@ -24,6 +24,7 @@ export const en = {
     mainNav: "Main",
     signIn: "Sign in",
     myDashboard: "My dashboard",
+    settings: "Settings",
     language: "Language",
   },
   senior: {
@@ -760,4 +761,5 @@ export const en = {
     nextMessage: "Next message",
     seeScore: "See my score",
   },
+  intro: { label: "ChakraView introduction", skip: "Skip intro" },
 };

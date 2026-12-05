@@ -92,3 +92,25 @@ test("search engines: robots, sitemap and share picture", async ({ request }) =>
   expect(og.status()).toBe(200);
   expect(og.headers()["content-type"]).toContain("image/png");
 });
+
+test("signed-in visitors get a Settings link in the top menu", async ({ page }) => {
+  const email = `settings-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.goto("/register");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Create a password").fill("blue-river-mango-42");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("link", { name: "Settings" }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Account & security" })).toBeVisible();
+
+  // The desktop menu still fits on one line at 1280 px once signed in.
+  if (!(await menu.isVisible())) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});

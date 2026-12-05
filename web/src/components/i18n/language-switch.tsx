@@ -12,7 +12,14 @@ import { useDict } from "./use-dict";
  * current one (so a page reached by a direct /hi link still shows where you are).
  * Hidden while English is the only live language.
  */
-export function LanguageSwitch({ variant = "compact" }: { variant?: "compact" | "full" }) {
+export function LanguageSwitch({
+  variant = "compact",
+  onChosen,
+}: {
+  variant?: "compact" | "full";
+  /** Called after a new language is picked (e.g. to close the phone menu). */
+  onChosen?: () => void;
+}) {
   const lang = useLang();
   const t = useDict();
   const router = useRouter();
@@ -23,6 +30,7 @@ export function LanguageSwitch({ variant = "compact" }: { variant?: "compact" | 
   const go = (next: string) => {
     if (!isLang(next) || next === lang) return;
     const search = typeof window !== "undefined" ? window.location.search : "";
+    onChosen?.();
     router.push(localePath(next, stripLang(pathname) + search));
   };
 

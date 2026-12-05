@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, Settings } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -66,6 +66,17 @@ export function SiteHeader() {
         <div className="hidden min-w-28 items-center justify-end gap-2 xl:flex">
           <LanguageSwitch />
           <SeniorToggle />
+          {auth.status === "signed_in" && (
+            <Link
+              href="/settings"
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              aria-label={t.header.settings}
+              title={t.header.settings}
+              className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] text-ink-700 hover:bg-paper-sunken hover:text-ink-900"
+            >
+              <Settings aria-hidden="true" className="size-5" />
+            </Link>
+          )}
           {account && (
             <Link
               href={account.href}
@@ -107,8 +118,19 @@ export function SiteHeader() {
                 ))}
                 <li className="mt-2 flex flex-wrap items-center gap-3 border-t border-line px-3 pt-4">
                   <SeniorToggle variant="full" />
-                  <LanguageSwitch variant="full" />
+                  <LanguageSwitch variant="full" onChosen={() => setOpen(false)} />
                 </li>
+                {auth.status === "signed_in" && (
+                  <li className="mt-2 border-t border-line pt-2">
+                    <Link
+                      href="/settings"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-ink-900 hover:bg-paper-sunken"
+                    >
+                      {t.header.settings}
+                    </Link>
+                  </li>
+                )}
                 {account && (
                   <li className="mt-2 border-t border-line pt-2">
                     <Link

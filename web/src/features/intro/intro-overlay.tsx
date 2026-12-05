@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDict } from "@/components/i18n/use-dict";
 import { INTRO_SEEN_KEY } from "./prepaint";
 
 const STALL_TIMEOUT_MS = 2500; // no first frame by then → static fallback
@@ -21,6 +22,7 @@ function rememberSeen() {
  * Server-rendered but hidden by CSS unless the pre-paint script set html[data-intro="play"].
  */
 export function IntroOverlay() {
+  const t = useDict().intro;
   const videoRef = useRef<HTMLVideoElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const finishing = useRef(false);
@@ -108,7 +110,7 @@ export function IntroOverlay() {
       className="intro-overlay fixed inset-0 z-50 items-center justify-center bg-[var(--intro-bg)]"
       role="dialog"
       aria-modal="true"
-      aria-label="ChakraView introduction"
+      aria-label={t.label}
       data-testid="intro-overlay"
     >
       {fallback ? (
@@ -144,7 +146,7 @@ export function IntroOverlay() {
         onClick={() => finish(true)}
         className="absolute right-4 bottom-4 rounded-[var(--radius-control)] border border-white/30 bg-black/40 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/60 sm:right-8 sm:bottom-8"
       >
-        Skip intro
+        {t.skip}
       </button>
     </div>
   );
