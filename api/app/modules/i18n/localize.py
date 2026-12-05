@@ -14,11 +14,11 @@ from typing import Literal
 
 from starlette.requests import Request
 
-from app.modules.i18n import bn, hi, mr, ta, te
+from app.modules.i18n import bn, gu, hi, mr, ta, te
 from app.modules.risk.schemas import Assessment, Indicator
 
-Lang = Literal["en", "hi", "mr", "bn", "ta", "te"]
-SUPPORTED: tuple[Lang, ...] = ("en", "hi", "mr", "bn", "ta", "te")
+Lang = Literal["en", "hi", "mr", "bn", "ta", "te", "gu"]
+SUPPORTED: tuple[Lang, ...] = ("en", "hi", "mr", "bn", "ta", "te", "gu")
 
 
 def request_lang(request: Request) -> Lang:
@@ -59,7 +59,7 @@ class _Translator:
         return text
 
 
-_CATALOGUES: dict[Lang, ModuleType] = {"hi": hi, "mr": mr, "bn": bn, "ta": ta, "te": te}
+_CATALOGUES: dict[Lang, ModuleType] = {"hi": hi, "mr": mr, "bn": bn, "ta": ta, "te": te, "gu": gu}
 _TRANSLATORS: dict[Lang, Callable[[str], str]] = {
     lang: _Translator(m.EXACT, m.PATTERNS, m.WORDS) for lang, m in _CATALOGUES.items()
 }

@@ -157,3 +157,15 @@ async def test_api_answers_in_telugu_when_asked() -> None:
             headers={"Accept-Language": "te-IN"},
         )
         assert bad.json()["error"]["message"] == "ఇది వెబ్ చిరునామా కాదు. ఇది మేం ఎప్పుడూ తెరవని రకం లింక్."
+
+
+async def test_api_answers_in_gujarati_when_asked() -> None:
+    from tests.conftest import make_client
+
+    async with make_client() as c:
+        bad = await c.post(
+            "/api/v1/urls/analyze",
+            json={"url": "javascript:alert(1)"},
+            headers={"Accept-Language": "gu-IN"},
+        )
+        assert bad.json()["error"]["message"] == "આ વેબ સરનામું નથી. આ એવી લિંક છે જે અમે ક્યારેય ખોલતા નથી."
