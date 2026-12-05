@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { ALargeSmall } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
@@ -35,6 +36,7 @@ export function useSeniorMode(): boolean {
 /** "Larger text & simpler view" switch (aria-pressed toggle button). */
 export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "full" }) {
   const on = useSeniorMode();
+  const t = useDict();
   return (
     <button
       type="button"
@@ -51,7 +53,7 @@ export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "f
       )}
     >
       <ALargeSmall aria-hidden="true" className="size-5" />
-      {variant === "compact" ? "Larger text" : on ? "Larger text is on" : "Turn on larger text"}
+      {variant === "compact" ? t.senior.compact : on ? t.senior.on : t.senior.turnOn}
     </button>
   );
 }

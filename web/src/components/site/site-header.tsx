@@ -9,35 +9,40 @@ import { Dialog } from "@/components/ui/dialog";
 import { SeniorToggle } from "@/features/a11y/senior-mode";
 import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
+import { useDict } from "@/components/i18n/use-dict";
+import { stripLang } from "@/i18n/config";
 
 export const NAV = [
-  { href: "/check", label: "Check something" },
-  { href: "/tools", label: "Tools" },
-  { href: "/learn", label: "Learn" },
-  { href: "/guides", label: "Guides" },
-  { href: "/alerts", label: "Scam alerts" },
-  { href: "/help", label: "Get help now" },
-  { href: "/about", label: "About" },
+  { href: "/check", key: "check" },
+  { href: "/tools", key: "tools" },
+  { href: "/learn", key: "learn" },
+  { href: "/guides", key: "guides" },
+  { href: "/alerts", key: "alerts" },
+  { href: "/help", key: "help" },
+  { href: "/about", key: "about" },
 ] as const;
 
 /** Public site header (DESIGN.md §6: 64 px desktop, menu sheet on mobile). */
 export function SiteHeader() {
-  const pathname = usePathname();
+  const t = useDict();
+  // usePathname may include the language prefix; compare and build links on the bare path.
+  const pathname = stripLang(usePathname());
   const [open, setOpen] = useState(false);
   const auth = useAuth();
   const account =
     auth.status === "signed_in"
-      ? { href: "/dashboard", label: "My dashboard" }
+      ? { href: "/dashboard", label: t.header.myDashboard }
       : auth.status === "signed_out"
-        ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: "Sign in" }
+        ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: t.header.signIn }
         : null;
   return (
     <header className="border-b border-line bg-paper">
       <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between gap-4 px-[var(--gutter)]">
-        <Link href="/" aria-label="ChakraView home" className="rounded-sm">
+        <Link href="/" aria-label={t.header.home} className="rounded-sm">
           <Logo height={32} />
         </Link>
-        <nav aria-label="Main" className="hidden xl:block">
+        <nav aria-label={t.header.mainNav} className="hidden xl:block">
           <ul className="flex items-center gap-1">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -51,7 +56,7 @@ export function SiteHeader() {
                       active ? "text-brand" : "text-ink-700 hover:bg-paper-sunken hover:text-ink-900",
                     )}
                   >
-                    {item.label}
+                    {t.nav[item.key]}
                   </Link>
                 </li>
               );
@@ -59,6 +64,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="hidden min-w-28 items-center justify-end gap-2 xl:flex">
+          <LanguageSwitch />
           <SeniorToggle />
           {account && (
             <Link
@@ -74,18 +80,18 @@ export function SiteHeader() {
             open={open}
             onOpenChange={setOpen}
             variant="sheet"
-            title="Menu"
+            title={t.header.menu}
             trigger={
               <button
                 type="button"
-                aria-label="Open menu"
+                aria-label={t.header.openMenu}
                 className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] text-ink-900 hover:bg-paper-sunken"
               >
                 <Menu aria-hidden="true" className="size-6" />
               </button>
             }
           >
-            <nav aria-label="Main">
+            <nav aria-label={t.header.mainNav}>
               <ul className="flex flex-col">
                 {NAV.map((item) => (
                   <li key={item.href}>
@@ -95,12 +101,13 @@ export function SiteHeader() {
                       aria-current={pathname === item.href ? "page" : undefined}
                       className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-ink-900 hover:bg-paper-sunken"
                     >
-                      {item.label}
+                      {t.nav[item.key]}
                     </Link>
                   </li>
                 ))}
-                <li className="mt-2 border-t border-line px-3 pt-4">
+                <li className="mt-2 flex flex-wrap items-center gap-3 border-t border-line px-3 pt-4">
                   <SeniorToggle variant="full" />
+                  <LanguageSwitch variant="full" />
                 </li>
                 {account && (
                   <li className="mt-2 border-t border-line pt-2">
