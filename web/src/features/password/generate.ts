@@ -23,8 +23,8 @@ export function randomInt(max: number): number {
 
 export function generatePassword(length: number, opts: CharsetOptions): string {
   const chosen = (Object.keys(SETS) as (keyof CharsetOptions)[]).filter((k) => opts[k]);
-  if (chosen.length === 0) throw new Error("Choose at least one type of character.");
-  if (length < chosen.length) throw new Error("Password is too short for the chosen character types.");
+  if (chosen.length === 0) throw new Error("NO_CHARSETS");
+  if (length < chosen.length) throw new Error("TOO_SHORT");
   const all = chosen.map((k) => SETS[k]).join("");
   // Guarantee one of each chosen type, then fill, then shuffle (Fisher–Yates).
   const chars = chosen.map((k) => SETS[k][randomInt(SETS[k].length)]!);

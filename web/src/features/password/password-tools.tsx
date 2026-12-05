@@ -5,19 +5,38 @@ import { useEffect, useId, useState } from "react";
 import type { ZxcvbnResult } from "@zxcvbn-ts/core";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { useLang } from "@/components/i18n/lang-context";
+import { useDict } from "@/components/i18n/use-dict";
+import type { Dict } from "@/i18n/dict";
 import { entropyBits, generatePassword, type CharsetOptions } from "./generate";
 import { INDIA_WORDS, loadChecker } from "./strength";
 
-const LEVELS = [
-  { label: "Very weak", color: "var(--risk-critical)" },
-  { label: "Weak", color: "var(--risk-high)" },
-  { label: "Fair", color: "var(--risk-medium)" },
-  { label: "Strong", color: "var(--risk-low)" },
-  { label: "Very strong", color: "var(--risk-none)" },
-] as const;
+const LEVEL_COLORS = ["var(--risk-critical)", "var(--risk-high)", "var(--risk-medium)", "var(--risk-low)", "var(--risk-none)"] as const;
+
+type Unit = "second" | "minute" | "hour" | "day" | "month" | "year";
+const UNITS: [Unit, number][] = [
+  ["year", 31_536_000],
+  ["month", 2_592_000],
+  ["day", 86_400],
+  ["hour", 3_600],
+  ["minute", 60],
+  ["second", 1],
+];
+
+/** Time to guess, in the page language (zxcvbn's own text is English only). */
+function crackTime(seconds: number, t: Dict["password"]): string {
+  if (seconds < 1) return t.instantly;
+  if (seconds >= 100 * 31_536_000) return t.centuries;
+  for (const [unit, size] of UNITS) {
+    if (seconds >= size) return t.duration(unit, Math.round(seconds / size));
+  }
+  return t.instantly;
+}
 
 export function StrengthChecker() {
   const id = useId();
+  const t = useDict().password;
+  const lang = useLang();
   const [value, setValue] = useState("");
   const [show, setShow] = useState(false);
   const [result, setResult] = useState<ZxcvbnResult | null>(null);
@@ -41,18 +60,18 @@ export function StrengthChecker() {
   }, [value]);
 
   const shown = value ? result : null;
-  const level = shown ? LEVELS[shown.score] : null;
+  const level = shown ? { label: t.levels[shown.score] ?? "", color: LEVEL_COLORS[shown.score] } : null;
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
       <h2 id={`${id}-h`} className="text-xl font-medium text-ink-900">
-        How strong is my password?
+        {t.checkerTitle}
       </h2>
       <p className="text-ink-700">
-        Checked only on this device. Your password is never sent to ChakraView or anyone else.
+        {t.checkerIntro}
       </p>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-pw`} className="text-sm font-medium text-ink-900">
-          Type a password to test
+          {t.inputLabel}
         </label>
         <div className="flex gap-2">
           <input
@@ -70,7 +89,7 @@ export function StrengthChecker() {
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            aria-label={show ? "Hide password" : "Show password"}
+            aria-label={show ? t.hide : t.show}
             aria-pressed={show}
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink-700 hover:bg-paper-sunken"
           >
@@ -80,14 +99,14 @@ export function StrengthChecker() {
       </div>
 
       <div id={`${id}-result`} aria-live="polite" className="flex flex-col gap-3">
-        {value && loading && !shown && <p className="text-sm text-ink-500">Loading the password dictionary…</p>}
+        {value && loading && !shown && <p className="text-sm text-ink-500">{t.loading}</p>}
         {shown && level && (
           <>
             <div className="flex items-center gap-3">
               <div className="flex flex-1 gap-1" aria-hidden="true">
-                {LEVELS.map((l, i) => (
+                {LEVEL_COLORS.map((c, i) => (
                   <span
-                    key={l.label}
+                    key={c}
                     className="h-2 flex-1 rounded-full bg-paper-sunken transition-colors"
                     style={i <= shown.score ? { background: level.color } : undefined}
                   />
@@ -98,11 +117,14 @@ export function StrengthChecker() {
               </span>
             </div>
             <p className="text-ink-700">
-              A fast attacker with a stolen password list could guess it in about{" "}
-              <strong className="text-ink-900">{shown.crackTimes.offlineSlowHashingXPerSecond.display}</strong>.
+              {t.guessIn}{" "}
+              <strong className="text-ink-900">{crackTime(shown.crackTimes.offlineSlowHashingXPerSecond.seconds, t)}</strong>
+              {t.guessInEnd}
             </p>
-            {shown.feedback.warning && <p className="font-medium text-ink-900">{shown.feedback.warning}</p>}
-            {shown.feedback.suggestions.length > 0 && (
+            {/* The library's advice is English-only; other languages get our own tip instead. */}
+            {lang === "en" && shown.feedback.warning && <p className="font-medium text-ink-900">{shown.feedback.warning}</p>}
+            {lang !== "en" && shown.score < 3 && <p className="font-medium text-ink-900">{t.weakTip}</p>}
+            {lang === "en" && shown.feedback.suggestions.length > 0 && (
               <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-700">
                 {shown.feedback.suggestions.map((s) => (
                   <li key={s}>{s}</li>
@@ -113,8 +135,7 @@ export function StrengthChecker() {
         )}
       </div>
       <p className="text-sm text-ink-500">
-        This estimate can&apos;t know if a password was already leaked or reused elsewhere. Use a different password for
-        every important account.
+        {t.checkerNote}
       </p>
     </section>
   );
@@ -122,6 +143,7 @@ export function StrengthChecker() {
 
 export function PasswordGenerator() {
   const id = useId();
+  const t = useDict().password;
   const [length, setLength] = useState(16);
   const [opts, setOpts] = useState<CharsetOptions>({ lower: true, upper: true, digits: true, symbols: true });
   const [password, setPassword] = useState("");
@@ -134,7 +156,7 @@ export function PasswordGenerator() {
       setError(null);
     } catch (e) {
       setPassword("");
-      setError(e instanceof Error ? e.message : "Couldn't create a password.");
+      setError(e instanceof Error && e.message === "NO_CHARSETS" ? t.errNoCharsets : e instanceof Error && e.message === "TOO_SHORT" ? t.errTooShort : t.errCreate);
     }
     setCopied(false);
   };
@@ -149,7 +171,7 @@ export function PasswordGenerator() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Couldn't copy automatically. Select the password and copy it yourself.");
+      setError(t.errCopy);
     }
   };
 
@@ -163,25 +185,25 @@ export function PasswordGenerator() {
   return (
     <section aria-labelledby={`${id}-h`} className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6">
       <h2 id={`${id}-h`} className="text-xl font-medium text-ink-900">
-        Make a strong password
+        {t.genTitle}
       </h2>
-      <p className="text-ink-700">Created on this device with secure randomness. We never see or store it.</p>
+      <p className="text-ink-700">{t.genIntro}</p>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <output
           aria-live="polite"
-          aria-label="Generated password"
+          aria-label={t.generated}
           className="min-h-12 flex-1 rounded-[var(--radius-control)] border border-line-strong bg-paper-sunken px-3 py-3 font-mono text-lg break-all text-ink-900"
         >
           {password || " "}
         </output>
         <div className="flex gap-2">
-          <Button onClick={copy} disabled={!password} aria-label="Copy password">
+          <Button onClick={copy} disabled={!password} aria-label={t.copyLabel}>
             {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? t.copied : t.copy}
           </Button>
-          <Button variant="secondary" onClick={() => regenerate()} aria-label="Make a new password">
-            <RefreshCw aria-hidden="true" className="size-4" /> New
+          <Button variant="secondary" onClick={() => regenerate()} aria-label={t.newLabel}>
+            <RefreshCw aria-hidden="true" className="size-4" /> {t.new}
           </Button>
         </div>
       </div>
@@ -193,8 +215,8 @@ export function PasswordGenerator() {
 
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-len`} className="flex items-center justify-between text-sm font-medium text-ink-900">
-          <span>Length</span>
-          <span className="tabular-nums">{length} characters</span>
+          <span>{t.length}</span>
+          <span className="tabular-nums">{t.chars(length)}</span>
         </label>
         <input
           id={`${id}-len`}
@@ -211,13 +233,13 @@ export function PasswordGenerator() {
         />
       </div>
       <fieldset className="flex flex-wrap gap-x-5 gap-y-2">
-        <legend className="mb-2 text-sm font-medium text-ink-900">Include</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-900">{t.include}</legend>
         {(
           [
-            ["upper", "Capital letters (A–Z)"],
-            ["lower", "Small letters (a–z)"],
-            ["digits", "Numbers (2–9)"],
-            ["symbols", "Symbols (!@#…)"],
+            ["upper", t.upper],
+            ["lower", t.lower],
+            ["digits", t.digits],
+            ["symbols", t.symbols],
           ] as const
         ).map(([k, label]) => (
           <label key={k} className="inline-flex min-h-10 items-center gap-2 text-ink-900">
@@ -228,9 +250,9 @@ export function PasswordGenerator() {
       </fieldset>
       <p className={cn("inline-flex items-center gap-2 text-sm", bits >= 70 ? "text-risk-none" : "text-ink-700")}>
         <ShieldCheck aria-hidden="true" className="size-4" />
-        About {bits} bits of randomness{bits >= 70 ? ": excellent." : bits >= 50 ? ": good. Longer is better." : ": make it longer."}
+        {t.bits(bits, bits >= 70 ? "excellent" : bits >= 50 ? "good" : "short")}
       </p>
-      <p className="text-sm text-ink-500">Tip: save it in your phone&apos;s password manager so you don&apos;t have to remember it.</p>
+      <p className="text-sm text-ink-500">{t.saveTip}</p>
     </section>
   );
 }
