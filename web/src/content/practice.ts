@@ -1,3 +1,6 @@
+import type { Lang } from "@/i18n/config";
+import { PRACTICE_HI } from "./hi/practice";
+
 /**
  * Scam simulator scenarios (PRD feature 25). ALL fictional: senders, numbers, links and
  * amounts are invented; links use the reserved .test domain. Clearly labelled as simulation.
@@ -77,3 +80,7 @@ export const PRACTICE: PracticeItem[] = [
     why: ["Threat of arrest over a call", "Told to stay on the call and keep it secret", "Money demanded to 'verify' you"],
   },
 ];
+
+export function practiceFor(lang: Lang): PracticeItem[] {
+  return lang === "hi" ? PRACTICE_HI : PRACTICE;
+}

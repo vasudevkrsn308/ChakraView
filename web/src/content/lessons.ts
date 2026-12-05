@@ -1,3 +1,6 @@
+import type { Lang } from "@/i18n/config";
+import { LESSONS_HI } from "./hi/lessons";
+
 /**
  * Learning Academy lessons (PRD feature 24; DESIGN.md §12 Learning Academy).
  * Each lesson: objective, explanation, a FICTIONAL example, practical takeaway, knowledge check.
@@ -313,6 +316,11 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
-export function getLesson(slug: string): Lesson | undefined {
-  return LESSONS.find((l) => l.slug === slug);
+/** Lessons in a language (same slugs, quiz ids and answers in every language). */
+export function lessonsFor(lang: Lang): Lesson[] {
+  return lang === "hi" ? LESSONS_HI : LESSONS;
+}
+
+export function getLesson(slug: string, lang: Lang = "en"): Lesson | undefined {
+  return lessonsFor(lang).find((l) => l.slug === slug);
 }
