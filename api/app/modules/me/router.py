@@ -6,13 +6,14 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import Date, cast, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.core.errors import AppError
 from app.core.ratelimit import enforce
 from app.core.responses import Envelope, ok
+from app.modules.audit.models import AuditEvent
 from app.modules.audit.service import record
 from app.modules.auth.deps import require_user
 from app.modules.auth.security import email_subject, verify_password_async
@@ -106,6 +107,144 @@ async def overview(user: Me, db: DB) -> Envelope[Overview]:
             saved_reports=saved,
             lessons_completed=completed,
             lessons_total=len(LESSON_IDS),
+        )
+    )
+
+
+# ---------- Command Center activity (UPGRADE_PLAN.md phase 6) ----------
+
+# Account events a person may want to see. Failed sign-ins are included (someone may be guessing).
+ACCOUNT_EVENTS = (
+    "auth.register",
+    "auth.login.success",
+    "auth.login.failure",
+    "auth.logout",
+    "auth.password.changed",
+    "auth.password.reset",
+    "auth.verify.confirmed",
+    "session.revoked",
+)
+RISK_GROUP = {
+    "critical": "danger",
+    "high": "danger",
+    "medium": "caution",
+    "low": "caution",
+    "no_known_threat": "clear",
+    "unable_to_verify": "unknown",
+}
+TZ = "Asia/Kolkata"
+
+
+class DayCount(BaseModel):
+    date: str
+    danger: int = 0
+    caution: int = 0
+    clear: int = 0
+    unknown: int = 0
+
+
+class AlertOut(BaseModel):
+    id: str
+    subject_label: str
+    classification: str
+    input_kind: str
+    context: str
+    created_at: datetime
+    report_id: str | None
+
+
+class AccountEventOut(BaseModel):
+    event: str
+    created_at: datetime
+    device: str | None
+
+
+class Activity(BaseModel):
+    days: list[DayCount]
+    by_kind: dict[str, int]
+    alerts: list[AlertOut]
+    account_events: list[AccountEventOut]
+
+
+@router.get("/activity", response_model=Envelope[Activity])
+async def activity(user: Me, db: DB) -> Envelope[Activity]:
+    """Everything here comes from the user's own records; nothing is estimated or invented."""
+    now = datetime.now(UTC)
+    since30 = now - timedelta(days=30)
+    day = cast(func.timezone(TZ, ScanRecord.created_at), Date)
+    rows = (
+        await db.execute(
+            select(day, ScanRecord.classification, func.count())
+            .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since30)
+            .group_by(day, ScanRecord.classification)
+        )
+    ).tuples()
+    by_day: dict[str, DayCount] = {}
+    today = (now + timedelta(hours=5, minutes=30)).date()  # IST, no DST
+    for i in range(29, -1, -1):
+        d = (today - timedelta(days=i)).isoformat()
+        by_day[d] = DayCount(date=d)
+    for d, cls, n in rows:
+        key = d.isoformat()
+        if key in by_day:
+            group = RISK_GROUP.get(cls, "unknown")
+            setattr(by_day[key], group, getattr(by_day[key], group) + n)
+
+    kinds = dict(
+        (
+            await db.execute(
+                select(ScanRecord.input_kind, func.count())
+                .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since30)
+                .group_by(ScanRecord.input_kind)
+            )
+        )
+        .tuples()
+        .all()
+    )
+
+    alert_rows = (
+        await db.execute(
+            select(ScanRecord, SavedReport.id)
+            .outerjoin(SavedReport, SavedReport.scan_record_id == ScanRecord.id)
+            .where(
+                ScanRecord.owner_id == user.id,
+                ScanRecord.created_at >= now - timedelta(days=90),
+                ScanRecord.classification.in_(("critical", "high")),
+            )
+            .order_by(ScanRecord.created_at.desc())
+            .limit(20)
+        )
+    ).tuples()
+    alerts = [
+        AlertOut(
+            id=str(s.id),
+            subject_label=s.subject_label,
+            classification=s.classification,
+            input_kind=s.input_kind,
+            context=s.context,
+            created_at=s.created_at,
+            report_id=str(rid) if rid else None,
+        )
+        for s, rid in alert_rows
+    ]
+
+    events = (
+        await db.execute(
+            select(AuditEvent)
+            .where(AuditEvent.actor_id == user.id, AuditEvent.event.in_(ACCOUNT_EVENTS))
+            .order_by(AuditEvent.created_at.desc())
+            .limit(12)
+        )
+    ).scalars()
+    return ok(
+        Activity(
+            days=list(by_day.values()),
+            by_kind={k: kinds.get(k, 0) for k in ("url", "message", "qr", "call")},
+            alerts=alerts,
+            account_events=[
+                AccountEventOut(event=e.event, created_at=e.created_at, device=e.ua_label)
+                for e in events
+            ],
         )
     )
 

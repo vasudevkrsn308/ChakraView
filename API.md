@@ -193,3 +193,6 @@ No webhooks in MVP.
 - Analysis endpoints never log bodies; error messages never echo submitted content.
 - Each analysis response includes which external providers received the data (`providers[]` + AI entry).
 - `consent=true` required for screenshot upload; message analysis shows disclosure in UI (no separate consent field: legitimate-interest basis to be reviewed with counsel **[A]**).
+
+### GET /me/activity
+Signed-in only (401 otherwise); bucket `default`. Returns the caller's own data: `days` (30 IST days, counts per danger/caution/clear/unknown), `by_kind` (url/message/qr/call, last 30 days), `alerts` (≤20 critical/high results from the last 90 days, `report_id` if saved), `account_events` (last 12 audit events). Stores nothing new.

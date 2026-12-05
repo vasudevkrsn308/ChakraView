@@ -12,6 +12,7 @@ import { ApiError, apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/features/auth/session";
 import { VerifyBanner } from "@/features/auth/verify-email";
+import { CommandCenter } from "./command-center";
 
 type Overview = {
   email: string;
@@ -126,6 +127,8 @@ export function Dashboard() {
         <Stat icon={FileText} label={t.savedReports} value={overview.saved_reports} />
         <Stat icon={BookOpenCheck} label={t.lessonsDone} value={t.ofTotal(overview.lessons_completed, overview.lessons_total)} />
       </div>
+
+      <CommandCenter />
 
       <Link
         href="/complaint"
