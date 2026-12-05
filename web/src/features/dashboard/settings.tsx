@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { ApiError, apiGet, apiPost, apiRequest } from "@/lib/api/client";
+import { ThemeChoiceGroup } from "@/features/theme/theme-switch";
 import { markSignedOut, signOut, useAuth } from "@/features/auth/session";
 
 type SessionRow = { id: string; ua_label: string | null; created_at: string; last_seen_at: string; current: boolean };
@@ -46,7 +47,8 @@ function PasswordInput({ label, value, onChange, autoComplete }: { label: string
 
 export function Settings() {
   const auth = useAuth();
-  const t = useDict().settings;
+  const dict = useDict();
+  const t = dict.settings;
   const formatTime = useFormatTime();
   const router = useRouter();
   const lp = useLocalePath();
@@ -134,6 +136,10 @@ export function Settings() {
         {notice && <p className="rounded-[var(--radius-card)] border border-risk-none bg-surface p-4 text-ink-900">{notice}</p>}
       </div>
       {error && <ErrorState body={error.message} requestId={error.requestId} />}
+
+      <Section title={dict.theme.label} id="theme-h">
+        <ThemeChoiceGroup className="self-start" />
+      </Section>
 
       <Section title={t.devices} id="devices-h">
         {!sessions ? (
