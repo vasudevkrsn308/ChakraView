@@ -35,5 +35,10 @@ def url_providers() -> list[UrlReputationProvider]:
     safe_browsing: UrlReputationProvider = (
         SafeBrowsingProvider(sb_key) if sb_key else _PendingIntegration("Google Safe Browsing")
     )
-    # URLhaus: live adapter pending its key (TASKS.md 7.3).
-    return [safe_browsing, _PendingIntegration("URLhaus")]
+    from app.providers.intel.urlhaus import UrlhausProvider
+
+    uh_key = s.urlhaus_auth_key.get_secret_value()
+    urlhaus: UrlReputationProvider = (
+        UrlhausProvider(uh_key) if uh_key else _PendingIntegration("URLhaus")
+    )
+    return [safe_browsing, urlhaus]
