@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
+import { dictOf } from "@/i18n/server";
 import { Suspense } from "react";
 import { PageShell } from "@/components/site/page-shell";
 import { Skeleton } from "@/components/ui/states";
 import { ForgotForm } from "@/features/auth/forgot-form";
 
-export const metadata: Metadata = { title: "Forgot your password?", robots: { index: false }, referrer: "no-referrer" };
+export async function generateMetadata({ params }: PageProps<"/[lang]/forgot-password">): Promise<Metadata> {
+  const t = (await dictOf(params)).auth.forgot;
+  return { title: t.title, robots: { index: false }, referrer: "no-referrer" };
+}
 
-export default function Page() {
+export default async function Page({ params }: PageProps<"/[lang]/forgot-password">) {
+  const a = (await dictOf(params)).auth;
+  const t = a.forgot;
   return (
     <PageShell>
       <div className="mx-auto flex max-w-md flex-col gap-8 px-[var(--gutter)] py-12 sm:py-16">
         <div className="flex flex-col gap-2">
           <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
-            Forgot your password?
+            {t.title}
           </h1>
-          <p className="text-ink-700">Enter your email and we&apos;ll send you a link to choose a new one.</p>
+          <p className="text-ink-700">{t.intro}</p>
         </div>
         <Suspense fallback={<Skeleton className="h-56 w-full" />}>
           <ForgotForm />

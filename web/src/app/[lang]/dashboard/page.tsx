@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { dictOf } from "@/i18n/server";
 import { PageShell } from "@/components/site/page-shell";
 import { RequireAuth } from "@/features/auth/require-auth";
 import { Dashboard } from "@/features/dashboard/dashboard";
 
-export const metadata: Metadata = { title: "My dashboard", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard">): Promise<Metadata> {
+  return { title: (await dictOf(params)).dashboard.metaTitle, robots: { index: false } };
+}
 
 export default function DashboardPage() {
   return (

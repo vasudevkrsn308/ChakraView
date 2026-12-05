@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { CircleCheck } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { useEffect, useId, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -16,6 +17,7 @@ function readToken(): string {
 const noSubscribe = () => () => {};
 
 export function ResetForm() {
+  const a = useDict().auth;
   const id = useId();
   // null while prerendering (no URL on the server); the real value on the client.
   const urlToken = useSyncExternalStore(noSubscribe, readToken, () => null);
@@ -42,9 +44,9 @@ export function ResetForm() {
   if (!token) {
     return (
       <ErrorState
-        title="This reset link is incomplete"
-        body="Open the link from your email again, or request a new one."
-        action={<Link href="/forgot-password" className="font-medium text-brand underline underline-offset-2">Request a new link</Link>}
+        title={a.linkIncomplete}
+        body={a.linkIncompleteBody}
+        action={<Link href="/forgot-password" className="font-medium text-brand underline underline-offset-2">{a.requestNew}</Link>}
       />
     );
   }
@@ -53,13 +55,13 @@ export function ResetForm() {
     return (
       <div role="status" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
         <CircleCheck aria-hidden="true" className="size-7 text-risk-none" />
-        <h2 className="text-xl font-medium text-ink-900">Password changed</h2>
-        <p className="text-ink-700">For your safety, we&apos;ve signed you out on every device. Sign in with your new password.</p>
+        <h2 className="text-xl font-medium text-ink-900">{a.changed}</h2>
+        <p className="text-ink-700">{a.changedBody}</p>
         <Link
           href="/login?next=/dashboard"
           className="inline-flex h-12 w-fit items-center rounded-[var(--radius-control)] bg-brand px-6 font-medium text-[var(--surface)] hover:bg-brand-strong"
         >
-          Sign in
+          {a.signIn}
         </Link>
       </div>
     );
@@ -68,8 +70,8 @@ export function ResetForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < 10) return setFieldError("Use at least 10 characters.");
-    if (password !== confirm) return setFieldError("The two passwords don't match.");
+    if (password.length < 10) return setFieldError(a.errShort);
+    if (password !== confirm) return setFieldError(a.errMismatch);
     setFieldError(null);
     setBusy(true);
     try {
@@ -77,7 +79,7 @@ export function ResetForm() {
       markSignedOut();
       setDone(true);
     } catch (err) {
-      const apiErr = err instanceof ApiError ? err : new ApiError("INTERNAL", "Something went wrong. Please try again.", 0);
+      const apiErr = err instanceof ApiError ? err : new ApiError("INTERNAL", a.errGeneric, 0);
       if (apiErr.fields?.[0]?.field === "new_password") setFieldError(apiErr.message);
       else setError(apiErr);
     } finally {
@@ -89,12 +91,12 @@ export function ResetForm() {
     <form onSubmit={submit} noValidate className="flex flex-col gap-5" aria-busy={busy}>
       {error && (
         <ErrorState
-          title="We couldn't reset your password"
+          title={a.resetFailed}
           body={error.message}
           action={
             error.fields?.[0]?.field === "token" ? (
               <Link href="/forgot-password" className="font-medium text-brand underline underline-offset-2">
-                Request a new link
+                {a.requestNew}
               </Link>
             ) : undefined
           }
@@ -102,8 +104,8 @@ export function ResetForm() {
       )}
       {(
         [
-          ["New password", password, setPassword, `${id}-new`],
-          ["Type it again", confirm, setConfirm, `${id}-confirm`],
+          [a.newPassword, password, setPassword, `${id}-new`],
+          [a.typeAgain, confirm, setConfirm, `${id}-confirm`],
         ] as const
       ).map(([label, value, set, inputId]) => (
         <div key={inputId} className="flex flex-col gap-1.5">
@@ -123,10 +125,10 @@ export function ResetForm() {
         </div>
       ))}
       <p id={`${id}-help`} className={fieldError ? "text-sm text-risk-critical" : "text-sm text-ink-500"} aria-live="polite">
-        {fieldError ?? "At least 10 characters. A few random words work well."}
+        {fieldError ?? a.pwHint}
       </p>
       <Button type="submit" size="lg" loading={busy} className="w-full">
-        Save new password
+        {a.saveNew}
       </Button>
     </form>
   );

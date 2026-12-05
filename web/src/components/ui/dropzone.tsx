@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { ImageUp } from "lucide-react";
 import { useId, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
@@ -23,19 +24,20 @@ function formatBytes(n: number): string {
 /** Drop area backed by a native file input. Validates type and size client-side (server re-validates). */
 export function Dropzone({ label, accept, maxBytes, disclosure, onFile, disabled }: DropzoneProps) {
   const hintId = useId();
+  const t = useDict().dropzone;
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const accepts = accept.map((t) => t.split("/")[1]?.toUpperCase()).join(", ");
+  const accepts = accept.map((type) => type.split("/")[1]?.toUpperCase()).join(", ");
 
   const take = (file: File | undefined) => {
     if (!file) return;
     if (!accept.includes(file.type)) {
-      setError(`That file type isn't supported. Use ${accepts}.`);
+      setError(t.badType(accepts));
       return;
     }
     if (file.size > maxBytes) {
-      setError(`That file is larger than ${formatBytes(maxBytes)}.`);
+      setError(t.tooBig(formatBytes(maxBytes)));
       return;
     }
     setError(null);
@@ -70,10 +72,10 @@ export function Dropzone({ label, accept, maxBytes, disclosure, onFile, disabled
         <ImageUp aria-hidden="true" className="size-7 text-brand" strokeWidth={1.75} />
         <span className="font-medium text-ink-900">
           <span className="sr-only">{label}: </span>
-          Drop an image here, or <span className="text-brand underline underline-offset-2">choose a file</span>
+          {t.drop} <span className="text-brand underline underline-offset-2">{t.choose}</span>
         </span>
         <span id={hintId} className="text-sm text-ink-500">
-          {accepts} · up to {formatBytes(maxBytes)}
+          {accepts} · {t.upTo(formatBytes(maxBytes))}
         </span>
         <input
           type="file"

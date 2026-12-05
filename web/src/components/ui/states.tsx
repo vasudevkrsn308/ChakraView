@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { Copy, TriangleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Mark } from "@/components/brand/logo";
@@ -29,7 +30,7 @@ export function EmptyState({
 
 /** Error state: what happened, what to try, and a copyable request id. */
 export function ErrorState({
-  title = "Something went wrong",
+  title,
   body,
   requestId,
   action,
@@ -40,6 +41,7 @@ export function ErrorState({
   action?: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
+  const t = useDict().api;
   return (
     <div
       role="alert"
@@ -48,7 +50,7 @@ export function ErrorState({
       <div className="flex items-start gap-3">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-risk-high" />
         <div className="flex flex-col gap-1">
-          <h3 className="font-medium text-ink-900">{title}</h3>
+          <h3 className="font-medium text-ink-900">{title ?? t.genericTitle}</h3>
           <p className="text-ink-700">{body}</p>
         </div>
       </div>
@@ -66,7 +68,7 @@ export function ErrorState({
             className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2 py-1 font-mono text-xs text-ink-500 hover:bg-paper-sunken"
           >
             <Copy aria-hidden="true" className="size-3.5" />
-            {copied ? "Copied" : `Reference ${requestId}`}
+            {copied ? t.copied : t.reference(requestId)}
           </button>
         )}
       </div>

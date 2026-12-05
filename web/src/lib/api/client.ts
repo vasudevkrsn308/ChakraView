@@ -1,3 +1,5 @@
+import { isLang, type Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/dict";
 /** Minimal typed client for the same-origin API (/api/v1, proxied to FastAPI). */
 
 export type ApiFieldIssue = { field: string; issue: string };
@@ -41,13 +43,22 @@ async function csrfToken(): Promise<string> {
   return csrfPromise;
 }
 
+/** The page language, from <html lang> (e.g. "hi-IN" -> "hi"). */
+function pageLang(): Lang {
+  const code = typeof document !== "undefined" ? document.documentElement.lang.split("-")[0] : "en";
+  return isLang(code) ? code : "en";
+}
+
 export async function apiRequest<T>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const headers: Record<string, string> = {};
+  const lang = pageLang();
+  const t = getDict(lang).api;
+  // The API writes findings and error messages in this language (falls back to English).
+  const headers: Record<string, string> = { "Accept-Language": lang };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {
@@ -61,7 +72,7 @@ export async function apiRequest<T>(
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiError("NETWORK", "We couldn't reach ChakraView. Check your internet connection and try again.", 0);
+    throw new ApiError("NETWORK", t.network, 0);
   }
 
   if (res.status === 204) return undefined as T;
@@ -79,13 +90,13 @@ export async function apiRequest<T>(
     if (!err) {
       throw new ApiError(
         res.status >= 500 ? "UNAVAILABLE" : "INTERNAL",
-        "Our service isn't responding right now. Please try again in a minute.",
+        t.unavailable,
         res.status,
       );
     }
     throw new ApiError(
       err.code ?? "INTERNAL",
-      err.message ?? "Something went wrong. Please try again.",
+      err.message ?? t.generic,
       res.status,
       err.request_id,
       err.fields,

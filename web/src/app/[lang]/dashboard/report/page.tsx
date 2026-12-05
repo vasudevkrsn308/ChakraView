@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { dictOf } from "@/i18n/server";
 import { Suspense } from "react";
 import { PageShell } from "@/components/site/page-shell";
 import { Skeleton } from "@/components/ui/states";
 import { RequireAuth } from "@/features/auth/require-auth";
 import { ReportView } from "@/features/dashboard/report-view";
 
-export const metadata: Metadata = { title: "Saved report", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard/report">): Promise<Metadata> {
+  return { title: (await dictOf(params)).savedReport.metaTitle, robots: { index: false } };
+}
 
 export default function SavedReportPage() {
   return (

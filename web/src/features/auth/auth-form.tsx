@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { useLocalePath } from "@/components/i18n/lang-context";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "@/components/i18n/link";
@@ -12,10 +13,11 @@ import { loadChecker } from "@/features/password/strength";
 import { ApiError } from "@/lib/api/client";
 import { register, safeNext, signIn, useAuth } from "./session";
 
-const STRENGTH = ["Very weak", "Weak", "Fair", "Strong", "Very strong"] as const;
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const id = useId();
+  const a = useDict().auth;
+  const STRENGTH = useDict().password.levels;
   const router = useRouter();
   const params = useSearchParams();
   const lp = useLocalePath();
@@ -49,9 +51,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: typeof fieldError = {};
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) errs.email = "Enter your email address, like name@example.com.";
-    if (!password) errs.password = "Enter your password.";
-    else if (mode === "register" && password.length < 10) errs.password = "Use at least 10 characters.";
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) errs.email = a.errEmail;
+    if (!password) errs.password = a.errPassword;
+    else if (mode === "register" && password.length < 10) errs.password = a.errShort;
     setFieldError(errs);
     setError(null);
     if (errs.email || errs.password) return;
@@ -61,10 +63,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       else await register(email.trim(), password);
       router.replace(next);
     } catch (err) {
-      const apiErr = err instanceof ApiError ? err : new ApiError("INTERNAL", "Something went wrong. Please try again.", 0);
+      const apiErr = err instanceof ApiError ? err : new ApiError("INTERNAL", a.errGeneric, 0);
       const field = apiErr.fields?.[0]?.field;
       if (apiErr.code === "VALIDATION_ERROR" && field === "password") setFieldError({ password: apiErr.message });
-      else if (apiErr.code === "VALIDATION_ERROR" && field === "email") setFieldError({ email: "That email address doesn't look right." });
+      else if (apiErr.code === "VALIDATION_ERROR" && field === "email") setFieldError({ email: a.errEmailBad });
       else setError(apiErr);
     } finally {
       setBusy(false);
@@ -76,13 +78,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-5" aria-busy={busy}>
       {error && (
         <ErrorState
-          title={error.code === "CONFLICT" ? "You already have an account" : error.code === "RATE_LIMITED" ? "Please wait a moment" : mode === "login" ? "Couldn't sign you in" : "Couldn't create your account"}
+          title={error.code === "CONFLICT" ? a.exists : error.code === "RATE_LIMITED" ? a.wait : mode === "login" ? a.loginFailed : a.registerFailed}
           body={error.message}
           requestId={error.code === "UNAUTHENTICATED" || error.code === "CONFLICT" ? undefined : error.requestId}
           action={
             error.code === "CONFLICT" ? (
               <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-brand underline underline-offset-2">
-                Sign in instead
+                {a.signInInstead}
               </Link>
             ) : undefined
           }
@@ -90,7 +92,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-email`} className="text-sm font-medium text-ink-900">
-          Email address
+          {a.email}
         </label>
         <input
           id={`${id}-email`}
@@ -112,7 +114,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-pw`} className="text-sm font-medium text-ink-900">
-          {mode === "register" ? "Create a password" : "Password"}
+          {mode === "register" ? a.createPassword : a.password}
         </label>
         <div className="flex gap-2">
           <input
@@ -129,7 +131,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            aria-label={show ? "Hide password" : "Show password"}
+            aria-label={show ? a.hide : a.show}
             aria-pressed={show}
             className="inline-flex size-12 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink-700 hover:bg-paper-sunken"
           >
@@ -138,7 +140,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
         {mode === "login" && (
           <Link href="/forgot-password" className="w-fit text-sm font-medium text-brand underline underline-offset-2">
-            Forgot password?
+            {a.forgotLink}
           </Link>
         )}
         <div id={`${id}-pw-help`} className="text-sm" aria-live="polite">
@@ -146,30 +148,30 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <p className="text-risk-critical">{fieldError.password}</p>
           ) : mode === "register" ? (
             <p className="text-ink-500">
-              At least 10 characters. A few random words work well.
+              {a.pwHint}
               {shownStrength && (
-                <span className="ml-1 font-medium text-ink-900">Strength: {STRENGTH[shownStrength.score]}.</span>
+                <span className="ml-1 font-medium text-ink-900">{a.strength(STRENGTH[shownStrength.score] ?? "")}</span>
               )}
             </p>
           ) : null}
         </div>
       </div>
       <Button type="submit" size="lg" loading={busy} className="w-full">
-        {mode === "login" ? "Sign in" : "Create my account"}
+        {mode === "login" ? a.signIn : a.createAccount}
       </Button>
       <p className="text-center text-sm text-ink-700">
         {mode === "login" ? (
           <>
-            New to ChakraView?{" "}
+            {a.newHere}{" "}
             <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-medium text-brand underline underline-offset-2">
-              Create a free account
+              {a.createFree}
             </Link>
           </>
         ) : (
           <>
-            Already have an account?{" "}
+            {a.haveAccount}{" "}
             <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-brand underline underline-offset-2">
-              Sign in
+              {a.signIn}
             </Link>
           </>
         )}

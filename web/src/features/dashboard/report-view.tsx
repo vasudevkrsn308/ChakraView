@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n/use-dict";
 import { useLocalePath } from "@/components/i18n/lang-context";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "@/components/i18n/link";
@@ -15,6 +16,7 @@ import { ApiError, apiGet, apiRequest } from "@/lib/api/client";
 type ReportOut = { id: string; title: string; created_at: string; assessment: Assessment };
 
 export function ReportView() {
+  const t = useDict().savedReport;
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const lp = useLocalePath();
@@ -26,16 +28,16 @@ export function ReportView() {
   useEffect(() => {
     const ac = new AbortController();
     if (!/^[0-9a-f-]{36}$/i.test(id)) {
-      queueMicrotask(() => setError(new ApiError("NOT_FOUND", "We couldn't find that report.", 404)));
+      queueMicrotask(() => setError(new ApiError("NOT_FOUND", t.notFoundBody, 404)));
       return;
     }
     apiGet<ReportOut>(`/reports/${id}`, ac.signal)
       .then(setReport)
       .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't load this report.", 0));
+        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.loadFailedBody, 0));
       });
     return () => ac.abort();
-  }, [id]);
+  }, [id, t.loadFailedBody, t.notFoundBody]);
 
   const remove = async () => {
     setDeleting(true);
@@ -43,7 +45,7 @@ export function ReportView() {
       await apiRequest<void>("DELETE", `/reports/${id}`);
       router.replace(lp("/dashboard"));
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't delete this report.", 0));
+      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.deleteFailed, 0));
       setDeleting(false);
       setConfirm(false);
     }
@@ -52,12 +54,12 @@ export function ReportView() {
   return (
     <div className="flex flex-col gap-6">
       <Link href="/dashboard" className="inline-flex w-fit items-center gap-1 text-sm font-medium text-ink-700 hover:text-ink-900">
-        <ArrowLeft aria-hidden="true" className="size-4" /> My dashboard
+        <ArrowLeft aria-hidden="true" className="size-4" /> {t.back}
       </Link>
       {error ? (
         <ErrorState
-          title={error.status === 404 ? "Report not found" : "We couldn't load this report"}
-          body={error.status === 404 ? "It may have been deleted, or it belongs to a different account." : error.message}
+          title={error.status === 404 ? t.notFound : t.loadFailed}
+          body={error.status === 404 ? t.notFoundBody : error.message}
           requestId={error.status === 404 ? undefined : error.requestId}
         />
       ) : !report ? (
@@ -71,20 +73,20 @@ export function ReportView() {
             <Dialog
               open={confirm}
               onOpenChange={setConfirm}
-              title="Delete this report?"
-              description="This removes the saved result and its evidence. It can't be undone."
+              title={t.deleteTitle}
+              description={t.deleteBody}
               trigger={
                 <Button variant="secondary">
-                  <Trash2 aria-hidden="true" className="size-4" /> Delete
+                  <Trash2 aria-hidden="true" className="size-4" /> {t.delete}
                 </Button>
               }
             >
               <div className="flex flex-wrap gap-2">
                 <Button variant="danger" loading={deleting} onClick={remove}>
-                  Delete report
+                  {t.deleteConfirm}
                 </Button>
                 <Button variant="ghost" onClick={() => setConfirm(false)}>
-                  Keep it
+                  {t.keep}
                 </Button>
               </div>
             </Dialog>

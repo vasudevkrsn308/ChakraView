@@ -4,7 +4,8 @@ import { useLocalePath } from "@/components/i18n/lang-context";
 import { Download, LogOut, Monitor, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
-import { formatTime } from "@/components/report/risk-meta";
+import { useDict } from "@/components/i18n/use-dict";
+import { useFormatTime } from "@/components/i18n/use-format-time";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState, Skeleton } from "@/components/ui/states";
@@ -45,6 +46,8 @@ function PasswordInput({ label, value, onChange, autoComplete }: { label: string
 
 export function Settings() {
   const auth = useAuth();
+  const t = useDict().settings;
+  const formatTime = useFormatTime();
   const router = useRouter();
   const lp = useLocalePath();
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
@@ -65,9 +68,9 @@ export function Settings() {
     try {
       setSessions(await apiGet<SessionRow[]>("/auth/sessions"));
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't load your devices.", 0));
+      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.loadFailed, 0));
     }
-  }, []);
+  }, [t.loadFailed]);
 
   useEffect(() => {
     // Initial data load from the API (external system), not derived state.
@@ -78,10 +81,10 @@ export function Settings() {
   const revoke = async (id?: string) => {
     try {
       await apiRequest<void>("DELETE", id ? `/auth/sessions/${id}` : "/auth/sessions");
-      setNotice(id ? "That device has been signed out." : "All other devices have been signed out.");
+      setNotice(id ? t.deviceOut : t.allOut);
       await load();
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't sign that device out.", 0));
+      setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.signOutFailed, 0));
     }
   };
 
@@ -89,7 +92,7 @@ export function Settings() {
     e.preventDefault();
     setPwError(null);
     if (!current || next.length < 10) {
-      setPwError(!current ? "Enter your current password." : "Your new password needs at least 10 characters.");
+      setPwError(!current ? t.errCurrent : t.errNew);
       return;
     }
     setPwBusy(true);
@@ -97,10 +100,10 @@ export function Settings() {
       await apiPost<void>("/auth/password/change", { current_password: current, new_password: next });
       setCurrent("");
       setNext("");
-      setNotice("Password changed. Other devices have been signed out.");
+      setNotice(t.pwChanged);
       await load();
     } catch (err) {
-      setPwError(err instanceof ApiError ? err.message : "Couldn't change your password.");
+      setPwError(err instanceof ApiError ? err.message : t.pwFailed);
     } finally {
       setPwBusy(false);
     }
@@ -114,7 +117,7 @@ export function Settings() {
       markSignedOut();
       router.replace(lp("/?nointro"));
     } catch (err) {
-      setDelError(err instanceof ApiError ? err.message : "Couldn't delete your account.");
+      setDelError(err instanceof ApiError ? err.message : t.delFailed);
       setDelBusy(false);
     }
   };
@@ -123,7 +126,7 @@ export function Settings() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
-          Account &amp; security
+          {t.metaTitle}
         </h1>
         <p className="text-ink-700">{auth.user?.email}</p>
       </div>
@@ -132,7 +135,7 @@ export function Settings() {
       </div>
       {error && <ErrorState body={error.message} requestId={error.requestId} />}
 
-      <Section title="Devices signed in" id="devices-h">
+      <Section title={t.devices} id="devices-h">
         {!sessions ? (
           <Skeleton className="h-24 w-full" />
         ) : (
@@ -146,15 +149,15 @@ export function Settings() {
                       <Icon aria-hidden="true" className="size-5 text-ink-500" />
                       <span className="flex flex-col">
                         <span className="font-medium text-ink-900">
-                          {s.ua_label ?? "Unknown device"}
-                          {s.current && <span className="ml-2 text-sm font-normal text-risk-none">This device</span>}
+                          {s.ua_label ?? t.unknownDevice}
+                          {s.current && <span className="ml-2 text-sm font-normal text-risk-none">{t.thisDevice}</span>}
                         </span>
-                        <span className="text-sm text-ink-500">Last active {formatTime(s.last_seen_at)}</span>
+                        <span className="text-sm text-ink-500">{t.lastActive(formatTime(s.last_seen_at))}</span>
                       </span>
                     </span>
                     {!s.current && (
                       <Button variant="ghost" onClick={() => revoke(s.id)}>
-                        Sign out
+                        {t.signOut}
                       </Button>
                     )}
                   </li>
@@ -163,41 +166,41 @@ export function Settings() {
             </ul>
             {sessions.length > 1 && (
               <Button variant="secondary" className="w-fit" onClick={() => revoke()}>
-                Sign out all other devices
+                {t.signOutOthers}
               </Button>
             )}
-            <p className="text-sm text-ink-500">Don&apos;t recognise a device? Sign it out and change your password.</p>
+            <p className="text-sm text-ink-500">{t.unrecognised}</p>
           </>
         )}
       </Section>
 
-      <Section title="Change password" id="pw-h">
+      <Section title={t.changePw} id="pw-h">
         <form onSubmit={changePassword} className="flex max-w-md flex-col gap-4" noValidate>
-          <PasswordInput label="Current password" value={current} onChange={setCurrent} autoComplete="current-password" />
-          <PasswordInput label="New password (at least 10 characters)" value={next} onChange={setNext} autoComplete="new-password" />
+          <PasswordInput label={t.currentPw} value={current} onChange={setCurrent} autoComplete="current-password" />
+          <PasswordInput label={t.newPw} value={next} onChange={setNext} autoComplete="new-password" />
           {pwError && (
             <p role="alert" className="text-sm text-risk-critical">
               {pwError}
             </p>
           )}
           <Button type="submit" loading={pwBusy} className="w-fit">
-            Change password
+            {t.changePw}
           </Button>
         </form>
       </Section>
 
-      <Section title="Your data" id="data-h">
-        <p className="text-ink-700">Download everything ChakraView keeps about you: account details, devices, check history, saved reports and learning progress.</p>
+      <Section title={t.data} id="data-h">
+        <p className="text-ink-700">{t.dataBody}</p>
         <a
           href="/api/v1/me/export"
           download
           className="inline-flex h-10 w-fit items-center gap-2 rounded-[var(--radius-control)] border border-ink-700 px-4 font-medium text-ink-900 hover:bg-paper-sunken"
         >
-          <Download aria-hidden="true" className="size-4" /> Download my data
+          <Download aria-hidden="true" className="size-4" /> {t.download}
         </a>
       </Section>
 
-      <Section title="Sign out or delete account" id="danger-h">
+      <Section title={t.danger} id="danger-h">
         <div className="flex flex-wrap gap-3">
           <Button
             variant="secondary"
@@ -206,7 +209,7 @@ export function Settings() {
               router.replace(lp("/?nointro"));
             }}
           >
-            <LogOut aria-hidden="true" className="size-4" /> Sign out
+            <LogOut aria-hidden="true" className="size-4" /> {t.signOut}
           </Button>
           <Dialog
             open={delOpen}
@@ -215,11 +218,11 @@ export function Settings() {
               setDelError(null);
               setDelPw("");
             }}
-            title="Delete your account?"
-            description="This permanently deletes your account, check history, saved reports and learning progress. It can't be undone."
-            trigger={<Button variant="danger">Delete my account</Button>}
+            title={t.delTitle}
+            description={t.delBody}
+            trigger={<Button variant="danger">{t.delButton}</Button>}
           >
-            <PasswordInput label="Enter your password to confirm" value={delPw} onChange={setDelPw} autoComplete="current-password" />
+            <PasswordInput label={t.delConfirmPw} value={delPw} onChange={setDelPw} autoComplete="current-password" />
             {delError && (
               <p role="alert" className="text-sm text-risk-critical">
                 {delError}
@@ -227,10 +230,10 @@ export function Settings() {
             )}
             <div className="flex flex-wrap gap-2">
               <Button variant="danger" loading={delBusy} disabled={!delPw} onClick={deleteAccount}>
-                Delete permanently
+                {t.delPermanently}
               </Button>
               <Button variant="ghost" onClick={() => setDelOpen(false)}>
-                Cancel
+                {t.cancel}
               </Button>
             </div>
           </Dialog>

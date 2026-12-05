@@ -4,7 +4,8 @@ import { ArrowRight, BookOpenCheck, CircleCheck, Circle, FileText, Search } from
 import Link from "@/components/i18n/link";
 import { useEffect, useState } from "react";
 import { RiskBadge } from "@/components/report/risk-badge";
-import { formatTime } from "@/components/report/risk-meta";
+import { useDict } from "@/components/i18n/use-dict";
+import { useFormatTime } from "@/components/i18n/use-format-time";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import type { Classification } from "@/lib/api/assessment";
 import { ApiError, apiGet } from "@/lib/api/client";
@@ -22,10 +23,12 @@ type Overview = {
 };
 type ReportSummary = { id: string; scan_id: string; title: string; classification: Classification; input_kind: string; created_at: string };
 
-const KIND: Record<string, string> = { url: "Link", qr: "QR code", message: "Message", call: "Phone call" };
 
 export function Dashboard() {
   const auth = useAuth();
+  const t = useDict().dashboard;
+  const formatTime = useFormatTime();
+  const kind = (k: string) => (t.kinds as Record<string, string>)[k] ?? t.check;
   const [overview, setOverview] = useState<Overview | null>(null);
   const [reports, setReports] = useState<ReportSummary[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -38,20 +41,20 @@ export function Dashboard() {
         setReports(r);
       })
       .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", "Couldn't load your dashboard.", 0));
+        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.loadFailedBody, 0));
       });
     return () => ac.abort();
-  }, []);
+  }, [t.loadFailedBody]);
 
   const heading = (
     <div className="flex flex-col gap-1">
       <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
-        Your safety dashboard
+        {t.title}
       </h1>
       <p className="text-ink-700">
-        Signed in as {auth.user?.email ?? overview?.email} ·{" "}
+        {t.signedInAs(auth.user?.email ?? overview?.email ?? "")} ·{" "}
         <Link href="/settings" className="font-medium text-brand underline underline-offset-2">
-          Account &amp; security
+          {t.accountLink}
         </Link>
       </p>
     </div>
@@ -61,7 +64,7 @@ export function Dashboard() {
     return (
       <div className="flex flex-col gap-8">
         {heading}
-        <ErrorState title="We couldn't load your dashboard" body={error.message} requestId={error.requestId} />
+        <ErrorState title={t.loadFailed} body={error.message} requestId={error.requestId} />
       </div>
     );
   }
@@ -69,7 +72,7 @@ export function Dashboard() {
     return (
       <div className="flex flex-col gap-8">
         {heading}
-        <div className="grid gap-4 sm:grid-cols-3" role="status" aria-label="Loading your dashboard">
+        <div className="grid gap-4 sm:grid-cols-3" role="status" aria-label={t.loading}>
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
           <Skeleton className="h-32" />
@@ -80,9 +83,9 @@ export function Dashboard() {
 
   const checked = overview.recent_scans.length > 0;
   const steps = [
-    { done: checked, label: "Check a suspicious link, message or call", href: "/check" },
-    { done: overview.saved_reports > 0, label: "Save a result to your reports", href: "/check" },
-    { done: overview.lessons_completed > 0, label: "Finish a 5-minute lesson", href: "/learn" },
+    { done: checked, label: t.stepCheck, href: "/check" },
+    { done: overview.saved_reports > 0, label: t.stepSave, href: "/check" },
+    { done: overview.lessons_completed > 0, label: t.stepLesson, href: "/learn" },
   ];
   const allDone = steps.every((s) => s.done);
   const total30 = Object.values(overview.scans_30d).reduce((a, b) => a + (b ?? 0), 0);
@@ -95,7 +98,7 @@ export function Dashboard() {
       {!allDone && (
         <section aria-labelledby="start-h" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
           <h2 id="start-h" className="text-lg font-medium text-ink-900">
-            Get started
+            {t.getStarted}
           </h2>
           <ul className="flex flex-col gap-2">
             {steps.map((s) => (
@@ -107,7 +110,7 @@ export function Dashboard() {
                     <Circle aria-hidden="true" className="size-5 shrink-0 text-ink-500" />
                   )}
                   <span className={cn(s.done && "text-ink-500 line-through")}>{s.label}</span>
-                  <span className="sr-only">{s.done ? "(done)" : "(to do)"}</span>
+                  <span className="sr-only">{s.done ? t.done : t.todo}</span>
                 </Link>
               </li>
             ))}
@@ -116,9 +119,9 @@ export function Dashboard() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={Search} label="Checks in the last 30 days" value={total30} note={risky30 ? `${risky30} high or critical risk` : undefined} />
-        <Stat icon={FileText} label="Saved reports" value={overview.saved_reports} />
-        <Stat icon={BookOpenCheck} label="Lessons completed" value={`${overview.lessons_completed} of ${overview.lessons_total}`} />
+        <Stat icon={Search} label={t.checks30} value={total30} note={risky30 ? t.risky(risky30) : undefined} />
+        <Stat icon={FileText} label={t.savedReports} value={overview.saved_reports} />
+        <Stat icon={BookOpenCheck} label={t.lessonsDone} value={t.ofTotal(overview.lessons_completed, overview.lessons_total)} />
       </div>
 
       <Link
@@ -126,8 +129,8 @@ export function Dashboard() {
         className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 hover:border-ink-700"
       >
         <span className="flex flex-col">
-          <span className="font-medium text-ink-900">Something went wrong?</span>
-          <span className="text-ink-700">Prepare a cybercrime complaint for 1930 and cybercrime.gov.in.</span>
+          <span className="font-medium text-ink-900">{t.wrong}</span>
+          <span className="text-ink-700">{t.wrongBody}</span>
         </span>
         <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-ink-500" />
       </Link>
@@ -135,17 +138,17 @@ export function Dashboard() {
       <section aria-labelledby="recent-h" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="recent-h" className="text-xl font-medium text-ink-900">
-            Recent checks
+            {t.recent}
           </h2>
           <Link href="/check" className="inline-flex items-center gap-1 text-sm font-medium text-brand">
-            New check <ArrowRight aria-hidden="true" className="size-3.5" />
+            {t.newCheck} <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </div>
         {overview.recent_scans.length === 0 ? (
           <EmptyState
-            title="No checks yet"
-            body="Checks you run while signed in appear here. We keep the result and a short label, never the message itself."
-            action={<Link href="/check" className="font-medium text-brand underline underline-offset-2">Check something now</Link>}
+            title={t.noChecks}
+            body={t.noChecksBody}
+            action={<Link href="/check" className="font-medium text-brand underline underline-offset-2">{t.checkNow}</Link>}
           />
         ) : (
           <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
@@ -153,7 +156,7 @@ export function Dashboard() {
               <li key={s.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex flex-col">
                   <span className="font-medium text-ink-900">
-                    {KIND[s.input_kind] ?? "Check"} · {s.subject_label}
+                    {kind(s.input_kind)} · {s.subject_label}
                   </span>
                   <time dateTime={s.created_at} className="text-sm text-ink-500">
                     {formatTime(s.created_at)}
@@ -168,10 +171,10 @@ export function Dashboard() {
 
       <section aria-labelledby="saved-h" className="flex flex-col gap-3">
         <h2 id="saved-h" className="text-xl font-medium text-ink-900">
-          Saved reports
+          {t.savedReports}
         </h2>
         {reports.length === 0 ? (
-          <EmptyState title="No saved reports yet" body="After a check, choose “Save to my reports” to keep the full result and evidence here." />
+          <EmptyState title={t.noReports} body={t.noReportsBody} />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {reports.map((r) => (
@@ -183,7 +186,7 @@ export function Dashboard() {
                   <RiskBadge classification={r.classification} />
                   <span className="font-medium break-words text-ink-900">{r.title}</span>
                   <span className="text-sm text-ink-500">
-                    {KIND[r.input_kind] ?? "Check"} · saved {formatTime(r.created_at)}
+                    {kind(r.input_kind)} · {t.saved(formatTime(r.created_at))}
                   </span>
                 </Link>
               </li>
