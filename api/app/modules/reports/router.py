@@ -49,8 +49,8 @@ class ReportOut(ReportSummary):
 
 
 class SaveReportIn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    scan_id: uuid.UUID
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+    scan_id: uuid.UUID = Field(strict=False)  # JSON has no UUID type; the string is still validated
     title: str | None = Field(default=None, max_length=120)
 
 

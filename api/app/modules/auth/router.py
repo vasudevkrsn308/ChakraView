@@ -55,7 +55,7 @@ class UserOut(BaseModel):
 
 
 class Credentials(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=False)
     email: EmailStr = Field(max_length=254)
     password: str = Field(min_length=1, max_length=256)
 
@@ -73,7 +73,7 @@ class SessionOut(BaseModel):
 
 
 class PasswordChange(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     current_password: str = Field(min_length=1, max_length=256)
     new_password: str = Field(min_length=1, max_length=256)
 
@@ -303,12 +303,12 @@ RESET_MINUTES = 30
 
 
 class ForgotIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     email: EmailStr = Field(max_length=254)
 
 
 class ResetIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     token: str = Field(min_length=20, max_length=200)
     new_password: str = Field(min_length=1, max_length=256)
 

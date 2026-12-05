@@ -25,7 +25,7 @@ router = APIRouter(prefix="/messages", tags=["messages"])
 
 
 class AnalyzeMessageIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     context: MessageContext
     text: str = Field(default="", max_length=20_000)  # analysed up to 5,000 chars
     call: CallDescription | None = None

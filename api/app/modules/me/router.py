@@ -46,7 +46,7 @@ class Overview(BaseModel):
 
 
 class DeleteMeIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     password: str = Field(min_length=1, max_length=256)
 
 

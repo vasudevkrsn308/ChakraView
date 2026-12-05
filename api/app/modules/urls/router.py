@@ -22,7 +22,7 @@ router = APIRouter(prefix="/urls", tags=["urls"])
 
 
 class AnalyzeUrlIn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
     url: str = Field(min_length=1, max_length=2048)
     context: UrlContext = "link"
 

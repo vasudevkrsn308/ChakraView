@@ -6,7 +6,7 @@ import unicodedata
 from datetime import UTC, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.ids import uuid7
 from app.modules.messages.rules import RULES_VERSION, run_rules
@@ -54,6 +54,7 @@ CallPressure = Literal[
 
 
 class CallDescription(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
     claimed_caller: CallerKind
     requests: list[CallRequest] = Field(default_factory=lambda: list[CallRequest](), max_length=9)
     pressure: list[CallPressure] = Field(default_factory=lambda: list[CallPressure](), max_length=6)

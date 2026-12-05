@@ -40,7 +40,7 @@ class ProgressOut(BaseModel):
 
 
 class ProgressIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid")
     status: Literal["started", "completed"]
     quiz_score: int | None = Field(default=None, ge=0, le=100)
 
