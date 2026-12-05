@@ -65,13 +65,23 @@ test.describe("logo intro (DESIGN.md §3)", () => {
   });
 
   test("falls back to the static mark when the video fails to load", async ({ page }) => {
-    await page.route("**/brand/intro.mp4", (route) => route.abort());
+    await page.route(/\/brand\/intro[^/]*\.(mp4|webm)$/, (route) => route.abort());
     await page.goto("/");
     // The static mark replaces the video (it shows briefly, then the page takes over).
     await expect(page.getByTestId("intro-fallback")).toBeAttached();
     await expect(page.getByTestId("intro-video")).toHaveCount(0);
     await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 5_000 });
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+
+  test("small screens get the light 720p video, wide screens the original", async ({ page }) => {
+    await page.goto("/");
+    const src = await page.getByTestId("intro-video").evaluate(async (v: HTMLVideoElement) => {
+      for (let i = 0; i < 50 && !v.currentSrc; i++) await new Promise((r) => setTimeout(r, 100));
+      return v.currentSrc;
+    });
+    const wide = (page.viewportSize()?.width ?? 0) >= 1280;
+    expect(src).toMatch(wide ? /\/brand\/intro\.mp4$/ : /\/brand\/intro-720\.(webm|mp4)$/);
   });
 
   test("page content is server-rendered behind the intro", async ({ request }) => {

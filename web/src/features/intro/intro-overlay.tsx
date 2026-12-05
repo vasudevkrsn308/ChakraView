@@ -120,10 +120,11 @@ export function IntroOverlay() {
           data-testid="intro-fallback"
         />
       ) : (
+        // Wide screens get the original 1080p (2 MB); everything else the 720p encodes
+        // (WebM ~270 KB, MP4 ~330 KB). Browsers pick the first <source> they can play.
         <video
           ref={videoRef}
           className="h-full w-full object-contain"
-          src="/brand/intro.mp4"
           muted
           playsInline
           preload="auto"
@@ -131,7 +132,11 @@ export function IntroOverlay() {
           aria-hidden="true"
           tabIndex={-1}
           data-testid="intro-video"
-        />
+        >
+          <source src="/brand/intro.mp4" type="video/mp4" media="(min-width: 1280px)" />
+          <source src="/brand/intro-720.webm" type="video/webm" />
+          <source src="/brand/intro-720.mp4" type="video/mp4" />
+        </video>
       )}
       <button
         ref={skipRef}

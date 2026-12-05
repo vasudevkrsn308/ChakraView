@@ -20,7 +20,7 @@ The supplied logo is the brief: a hand-printed **oxblood serpent-spiral on warm 
 
 | Asset | Source | Use |
 |---|---|---|
-| `chakraview-intro.mp4` (1920×1080, 10 s, H.264, no audio) | Owner-supplied | Intro sequence only |
+| `chakraview-intro.mp4` (1920×1080, 10 s, H.264, no audio) | Owner-supplied | Intro sequence only. Served as `brand/intro.mp4` (2 MB) to screens ≥1280 px; smaller screens get `intro-720.webm` (VP9 CRF 38, ~270 KB) or `intro-720.mp4` (H.264 CRF 26, faststart, ~330 KB). SSIM vs original 0.987 (2026-12-05). |
 | `chakraview-logo-paper.jpg` (736×859) | Owner-supplied | Source for derived marks below |
 | `mark.svg` (derived, traced) | **Requires owner approval of trace** | Nav, favicon, footer, loaders |
 | `mark-on-dark.svg` | Same shape, paper colour fill | Dark surfaces |
