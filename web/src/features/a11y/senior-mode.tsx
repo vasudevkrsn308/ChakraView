@@ -41,6 +41,7 @@ export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "f
     <button
       type="button"
       aria-pressed={on}
+      title={variant === "compact" ? t.senior.compact : undefined}
       onClick={() => setSeniorMode(!on)}
       className={cn(
         "inline-flex items-center gap-2 rounded-[var(--radius-control)] font-medium whitespace-nowrap transition-colors",
@@ -53,7 +54,14 @@ export function SeniorToggle({ variant = "compact" }: { variant?: "compact" | "f
       )}
     >
       <ALargeSmall aria-hidden="true" className="size-5" />
-      {variant === "compact" ? t.senior.compact : on ? t.senior.on : t.senior.turnOn}
+      {variant === "compact" ? (
+        // Icon only on laptop widths so the signed-in header row fits; the name stays for screen readers.
+        <span className="sr-only 2xl:not-sr-only">{t.senior.compact}</span>
+      ) : on ? (
+        t.senior.on
+      ) : (
+        t.senior.turnOn
+      )}
     </button>
   );
 }

@@ -33,14 +33,16 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await expect(page.getByRole("heading", { name: "Your safety dashboard" })).toBeVisible();
   await expect(page.getByText("Get started")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("No checks yet")).toBeVisible({ timeout: 20_000 });
-  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+  await axe(page);
+  // The public site header offers the way back to the workspace (the workspace has its own sidebar).
+  await page.goto("/?nointro");
+  if ((page.viewportSize()?.width ?? 0) >= 1280) {
     await expect(page.getByRole("link", { name: "My dashboard" })).toBeVisible();
   } else {
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByRole("link", { name: "My dashboard" })).toBeVisible();
     await page.keyboard.press("Escape");
   }
-  await axe(page);
 
   // Run a check and save it.
   await page.goto("/check?mode=link");

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { dictOf } from "@/i18n/server";
-import { PageShell } from "@/components/site/page-shell";
-import { RequireAuth } from "@/features/auth/require-auth";
+import { AppShell } from "@/components/app/app-shell";
 import { Dashboard } from "@/features/dashboard/dashboard";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard">): Promise<Metadata> {
@@ -10,12 +9,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard"
 
 export default function DashboardPage() {
   return (
-    <PageShell>
-      <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-10 sm:py-14">
-        <RequireAuth>
-          <Dashboard />
-        </RequireAuth>
-      </div>
-    </PageShell>
+    <AppShell>
+        <Dashboard />
+    </AppShell>
   );
 }

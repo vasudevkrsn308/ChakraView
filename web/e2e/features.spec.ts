@@ -94,7 +94,7 @@ test("search engines: robots, sitemap and share picture", async ({ request }) =>
   expect(og.headers()["content-type"]).toContain("image/png");
 });
 
-test("signed-in visitors get a Settings link in the top menu", async ({ page }) => {
+test("signed-in visitors get a Settings link in the public site menu", async ({ page }) => {
   const email = `settings-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
   await page.goto("/register");
   await page.getByLabel("Email address").fill(email);
@@ -102,6 +102,8 @@ test("signed-in visitors get a Settings link in the top menu", async ({ page }) 
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 
+  // On the public site (the workspace itself has a sidebar).
+  await page.goto("/?nointro");
   const menu = page.getByRole("button", { name: "Open menu" });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Settings" }).filter({ visible: true }).first().click();
