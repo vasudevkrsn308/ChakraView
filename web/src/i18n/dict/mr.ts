@@ -32,6 +32,14 @@ export const mr: Dict = {
     settings: "सेटिंग्ज",
     language: "भाषा",
   },
+  theme: {
+    label: "थीम",
+    light: "लाइट",
+    dark: "डार्क",
+    system: "सिस्टम",
+    toLight: "लाइट थीमवर जा",
+    toDark: "डार्क थीमवर जा",
+  },
   senior: {
     compact: "मोठी अक्षरे",
     on: "मोठी अक्षरे सुरू आहेत",

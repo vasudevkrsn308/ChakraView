@@ -32,6 +32,14 @@ export const te: Dict = {
     settings: "సెట్టింగ్‌లు",
     language: "భాష",
   },
+  theme: {
+    label: "థీమ్",
+    light: "లైట్",
+    dark: "డార్క్",
+    system: "సిస్టమ్",
+    toLight: "లైట్ థీమ్‌కి మారండి",
+    toDark: "డార్క్ థీమ్‌కి మారండి",
+  },
   senior: {
     compact: "పెద్ద అక్షరాలు",
     on: "పెద్ద అక్షరాలు ఆన్‌లో ఉన్నాయి",

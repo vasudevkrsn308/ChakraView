@@ -6,20 +6,23 @@
 :root {
   color-scheme: light;
 
-  /* Paper & ink (light) */
-  --paper-50: #f6f3ee;
-  --paper-100: #eee9e1;
-  --surface: #fffdf9;
-  --line: #dcd5ca;
-  --line-strong: #bfb6a8;
-  --ink-900: #1c1917;
-  --ink-700: #44403c;
-  --ink-500: #6b645c;
+  /* Surfaces & text (light). V1 palette, owner-approved 2026-12-06 (UPGRADE_PLAN.md). The token
+     names stay as before (paper/ink/brand) so components did not need to change. */
+  --paper-50: #f5f7fa; /* page background */
+  --paper-100: #edf1f5; /* secondary surface */
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --ink-900: #17212d; /* primary text */
+  --ink-700: #334155;
+  --ink-500: #5b6b80; /* secondary text: 4.9:1 on the page background */
 
-  /* Brand */
-  --brand-600: #7a1e1e;
-  --brand-700: #5e1616;
-  --brand-100: #f3e3e0;
+  /* Accents: blue primary (white text 5.3:1), teal secondary */
+  --brand-600: #1f6fa6;
+  --brand-700: #185a87;
+  --brand-100: #e3eff8;
+  --accent-teal: #1b7a70;
   --indigo-800: #1f2a44;
   --on-indigo: #f6f3ee; /* text on indigo, same in both themes */
   --turmeric-500: #c98a1b; /* decorative only: never text */
@@ -62,22 +65,24 @@
   }
 }
 
-/* Night: "ink on slate" (system preference unless the user forced light) */
+/* Dark: graphite and navy (follows the device unless the user picked Light or Dark) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper-50: #121418;
-    --paper-100: #16191e;
-    --surface: #1a1d23;
-    --line: #2c313a;
-    --line-strong: #3d434e;
-    --ink-900: #ece7df;
-    --ink-700: #c2bbb0;
-    --ink-500: #948c80;
-    --brand-600: #da6e66;
-    --brand-700: #e58a83;
-    --brand-100: #3a1c1c;
-    --logo-fill: #f6f3ee;
+    --paper-50: #0c1016;
+    --paper-100: #192431;
+    --surface: #141b24;
+    --surface-raised: #202b38;
+    --line: #293746;
+    --line-strong: #3a4b5e;
+    --ink-900: #f1f5f9;
+    --ink-700: #cbd5e1;
+    --ink-500: #aab7c5;
+    --brand-600: #4b9bd0;
+    --brand-700: #74b4de;
+    --brand-100: #15293b;
+    --accent-teal: #36a99b;
+    --logo-fill: #f1f5f9;
     --risk-critical: #f97066;
     --risk-high: #fb8a5c;
     --risk-medium: #f5b547;
@@ -90,18 +95,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper-50: #121418;
-  --paper-100: #16191e;
-  --surface: #1a1d23;
-  --line: #2c313a;
-  --line-strong: #3d434e;
-  --ink-900: #ece7df;
-  --ink-700: #c2bbb0;
-  --ink-500: #948c80;
-  --brand-600: #da6e66;
-  --brand-700: #e58a83;
-  --brand-100: #3a1c1c;
-  --logo-fill: #f6f3ee;
+  --paper-50: #0c1016;
+  --paper-100: #192431;
+  --surface: #141b24;
+  --surface-raised: #202b38;
+  --line: #293746;
+  --line-strong: #3a4b5e;
+  --ink-900: #f1f5f9;
+  --ink-700: #cbd5e1;
+  --ink-500: #aab7c5;
+  --brand-600: #4b9bd0;
+  --brand-700: #74b4de;
+  --brand-100: #15293b;
+  --accent-teal: #36a99b;
+  --logo-fill: #f1f5f9;
   --risk-critical: #f97066;
   --risk-high: #fb8a5c;
   --risk-medium: #f5b547;

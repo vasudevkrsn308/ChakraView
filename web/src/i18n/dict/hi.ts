@@ -34,6 +34,14 @@ export const hi: Dict = {
     settings: "सेटिंग्स",
     language: "भाषा",
   },
+  theme: {
+    label: "थीम",
+    light: "लाइट",
+    dark: "डार्क",
+    system: "सिस्टम",
+    toLight: "लाइट थीम पर जाएँ",
+    toDark: "डार्क थीम पर जाएँ",
+  },
   senior: {
     compact: "बड़े अक्षर",
     on: "बड़े अक्षर चालू हैं",

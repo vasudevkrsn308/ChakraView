@@ -27,6 +27,14 @@ export const en = {
     settings: "Settings",
     language: "Language",
   },
+  theme: {
+    label: "Theme",
+    light: "Light",
+    dark: "Dark",
+    system: "System",
+    toLight: "Switch to light theme",
+    toDark: "Switch to dark theme",
+  },
   senior: {
     compact: "Larger text",
     on: "Larger text is on",

@@ -32,6 +32,14 @@ export const bn: Dict = {
     settings: "সেটিংস",
     language: "ভাষা",
   },
+  theme: {
+    label: "থিম",
+    light: "লাইট",
+    dark: "ডার্ক",
+    system: "সিস্টেম",
+    toLight: "লাইট থিমে যান",
+    toDark: "ডার্ক থিমে যান",
+  },
   senior: {
     compact: "বড় অক্ষর",
     on: "বড় অক্ষর চালু আছে",

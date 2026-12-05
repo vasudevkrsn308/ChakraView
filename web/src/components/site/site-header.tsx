@@ -13,6 +13,7 @@ import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useDict } from "@/components/i18n/use-dict";
 import { useLang } from "@/components/i18n/lang-context";
 import { stripLang } from "@/i18n/config";
+import { ThemeChoiceGroup, ThemeToggle } from "@/features/theme/theme-switch";
 
 export const NAV = [
   { href: "/check", key: "check" },
@@ -69,6 +70,7 @@ export function SiteHeader() {
         </nav>
         <div className={cn("hidden min-w-28 shrink-0 items-center justify-end gap-2", longNav ? "min-[1700px]:flex" : "xl:flex")}>
           <LanguageSwitch />
+          <ThemeToggle />
           <SeniorToggle />
           {auth.status === "signed_in" && (
             <Link
@@ -90,7 +92,8 @@ export function SiteHeader() {
             </Link>
           )}
         </div>
-        <div className={longNav ? "min-[1700px]:hidden" : "xl:hidden"}>
+        <div className={cn("flex items-center gap-1", longNav ? "min-[1700px]:hidden" : "xl:hidden")}>
+          <ThemeToggle />
           <Dialog
             open={open}
             onOpenChange={setOpen}
@@ -123,6 +126,9 @@ export function SiteHeader() {
                 <li className="mt-2 flex flex-wrap items-center gap-3 border-t border-line px-3 pt-4">
                   <SeniorToggle variant="full" />
                   <LanguageSwitch variant="full" onChosen={() => setOpen(false)} />
+                </li>
+                <li className="mt-2 px-3">
+                  <ThemeChoiceGroup />
                 </li>
                 {auth.status === "signed_in" && (
                   <li className="mt-2 border-t border-line pt-2">

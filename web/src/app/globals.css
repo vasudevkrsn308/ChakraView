@@ -6,6 +6,8 @@
   --color-paper: var(--paper-50);
   --color-paper-sunken: var(--paper-100);
   --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-teal: var(--accent-teal);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink-900: var(--ink-900);
@@ -299,4 +301,32 @@ h2,
    fits in two or three lines instead of five. */
 :lang(ta) :is(h1, h2) {
   zoom: 0.72;
+}
+
+/* Theme switch: the new theme spreads like ink from the control that was used (owner's reference
+   video). theme.ts sets --ink-x/--ink-y/--ink-size and the .ink-reveal class for one transition. */
+@property --ink-s {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.ink-reveal::view-transition-old(root),
+.ink-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.ink-reveal::view-transition-new(root) {
+  mask-image: url("/brand/ink-mask.svg");
+  mask-repeat: no-repeat;
+  mask-size: var(--ink-s) var(--ink-s);
+  mask-position: calc(var(--ink-x) - var(--ink-s) / 2) calc(var(--ink-y) - var(--ink-s) / 2);
+  animation: ink-spread 900ms cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+@keyframes ink-spread {
+  from {
+    --ink-s: 0px;
+  }
+  to {
+    --ink-s: var(--ink-size);
+  }
 }

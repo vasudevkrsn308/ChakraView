@@ -32,6 +32,14 @@ export const gu: Dict = {
     settings: "સેટિંગ્સ",
     language: "ભાષા",
   },
+  theme: {
+    label: "થીમ",
+    light: "લાઇટ",
+    dark: "ડાર્ક",
+    system: "સિસ્ટમ",
+    toLight: "લાઇટ થીમ પર જાઓ",
+    toDark: "ડાર્ક થીમ પર જાઓ",
+  },
   senior: {
     compact: "મોટા અક્ષરો",
     on: "મોટા અક્ષરો ચાલુ છે",

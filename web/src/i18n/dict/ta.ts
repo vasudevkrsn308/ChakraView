@@ -32,6 +32,14 @@ export const ta: Dict = {
     settings: "அமைப்புகள்",
     language: "மொழி",
   },
+  theme: {
+    label: "தீம்",
+    light: "ஒளி",
+    dark: "இருள்",
+    system: "சாதனப்படி",
+    toLight: "ஒளி தீமுக்கு மாறு",
+    toDark: "இருள் தீமுக்கு மாறு",
+  },
   senior: {
     compact: "பெரிய எழுத்து",
     on: "பெரிய எழுத்து இயக்கத்தில் உள்ளது",
