@@ -1,6 +1,7 @@
 import type { Lang } from "@/i18n/config";
 import { GUIDES_HI } from "./hi/guides";
 import { GUIDES_MR } from "./mr/guides";
+import { GUIDES_BN } from "./bn/guides";
 
 /**
  * Safety guides (PRD features 6, 9, 11, 13, 16, 27). Reviewed, static content.
@@ -228,7 +229,7 @@ export const GUIDES: Guide[] = [
 
 /** Guides in a language (same slugs and order in every language). */
 export function guidesFor(lang: Lang): Guide[] {
-  const by: Record<Lang, Guide[]> = { en: GUIDES, hi: GUIDES_HI, mr: GUIDES_MR };
+  const by: Record<Lang, Guide[]> = { en: GUIDES, hi: GUIDES_HI, mr: GUIDES_MR, bn: GUIDES_BN };
   return by[lang];
 }
 

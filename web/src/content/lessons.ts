@@ -1,6 +1,7 @@
 import type { Lang } from "@/i18n/config";
 import { LESSONS_HI } from "./hi/lessons";
 import { LESSONS_MR } from "./mr/lessons";
+import { LESSONS_BN } from "./bn/lessons";
 
 /**
  * Learning Academy lessons (PRD feature 24; DESIGN.md §12 Learning Academy).
@@ -319,7 +320,7 @@ export const LESSONS: Lesson[] = [
 
 /** Lessons in a language (same slugs, quiz ids and answers in every language). */
 export function lessonsFor(lang: Lang): Lesson[] {
-  const by: Record<Lang, Lesson[]> = { en: LESSONS, hi: LESSONS_HI, mr: LESSONS_MR };
+  const by: Record<Lang, Lesson[]> = { en: LESSONS, hi: LESSONS_HI, mr: LESSONS_MR, bn: LESSONS_BN };
   return by[lang];
 }
 
