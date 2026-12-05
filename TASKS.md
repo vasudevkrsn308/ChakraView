@@ -97,3 +97,4 @@ Full E2E (§22.4 journeys), security audit (Prompt 16), Lighthouse/k6, deploymen
 ## Recommended first task after approval
 **3.1 → 3.2 → 3.5**: repo + compose, web scaffold, then the intro sequence on a minimal home. This gets the brand experience visible early, and the docs then drive everything else.
 - ✔ 2026-12-05: AI assistant removed from scope (owner). No Anthropic sign-up needed.
+- ✔ 2026-12-05: `/alerts` official scam alerts page (links to official sources; in header + footer; E2E + axe).

@@ -36,6 +36,7 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">
           <h2 className="font-medium text-ink-900">ChakraView</h2>
           <Link href="/guides" className="w-fit text-ink-700 underline-offset-2 hover:underline">Safety guides</Link>
+          <Link href="/alerts" className="w-fit text-ink-700 underline-offset-2 hover:underline">Official scam alerts</Link>
           <Link href="/about" className="w-fit text-ink-700 underline-offset-2 hover:underline">About</Link>
           <Link href="/privacy" className="w-fit text-ink-700 underline-offset-2 hover:underline">Privacy</Link>
           <Link href="/terms" className="w-fit text-ink-700 underline-offset-2 hover:underline">Terms</Link>

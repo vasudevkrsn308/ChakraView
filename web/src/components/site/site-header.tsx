@@ -15,6 +15,7 @@ export const NAV = [
   { href: "/tools", label: "Tools" },
   { href: "/learn", label: "Learn" },
   { href: "/guides", label: "Guides" },
+  { href: "/alerts", label: "Scam alerts" },
   { href: "/help", label: "Get help now" },
   { href: "/about", label: "About" },
 ] as const;
@@ -36,7 +37,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="ChakraView home" className="rounded-sm">
           <Logo height={32} />
         </Link>
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-1">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -57,7 +58,7 @@ export function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className="hidden min-w-28 items-center justify-end gap-2 lg:flex">
+        <div className="hidden min-w-28 items-center justify-end gap-2 xl:flex">
           <SeniorToggle />
           {account && (
             <Link
@@ -68,7 +69,7 @@ export function SiteHeader() {
             </Link>
           )}
         </div>
-        <div className="lg:hidden">
+        <div className="xl:hidden">
           <Dialog
             open={open}
             onOpenChange={setOpen}
