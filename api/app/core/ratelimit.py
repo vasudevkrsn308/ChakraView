@@ -47,7 +47,6 @@ BUCKETS: dict[str, Bucket] = {
     "messages.analyze": Bucket(Limit(15, HOUR), Limit(60, HOUR)),
     "screenshots.analyze": Bucket(Limit(5, HOUR), Limit(20, HOUR)),
     "screenshots.analyze.daily": Bucket(Limit(15, DAY), Limit(60, DAY)),
-    "assistant.chat": Bucket(Limit(20, DAY), Limit(100, DAY)),
     "breaches.check": Bucket(None, Limit(5, DAY)),
     "writes": Bucket(None, Limit(120, HOUR)),
     "admin": Bucket(None, Limit(300, HOUR)),

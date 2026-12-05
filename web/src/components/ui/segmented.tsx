@@ -17,7 +17,7 @@ type SegmentedProps<T extends string> = {
 };
 
 /**
- * Single-choice switcher (e.g. Link · Message · Screenshot · QR · Call).
+ * Single-choice switcher (e.g. Link · Message · QR · Call).
  * Arrow keys move between options; scrolls horizontally on narrow screens (DESIGN.md §10).
  */
 export function Segmented<T extends string>({

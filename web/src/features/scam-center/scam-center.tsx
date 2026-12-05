@@ -1,6 +1,6 @@
 "use client";
 
-import { FileImage, Link2, MessageSquareText, Phone, QrCode, RotateCcw } from "lucide-react";
+import { Link2, MessageSquareText, Phone, QrCode, RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Report } from "@/components/report/report";
@@ -17,8 +17,8 @@ import { classifyQr, decodeQrFile, type QrContent } from "./qr";
 import { SaveReport } from "./save-report";
 import { PENDING_STAGES, stagesFrom } from "./stages";
 
-type Mode = "link" | "message" | "qr" | "call" | "screenshot";
-const MODES: Mode[] = ["link", "message", "qr", "call", "screenshot"];
+type Mode = "link" | "message" | "qr" | "call";
+const MODES: Mode[] = ["link", "message", "qr", "call"];
 
 const MESSAGE_CONTEXTS = [
   ["sms", "SMS"],
@@ -210,7 +210,6 @@ export function ScamCenter() {
             { value: "message", label: "Message", icon: MessageSquareText },
             { value: "qr", label: "QR code", icon: QrCode },
             { value: "call", label: "Call", icon: Phone },
-            { value: "screenshot", label: "Screenshot", icon: FileImage },
           ]}
         />
 
@@ -301,20 +300,7 @@ export function ScamCenter() {
           </div>
         )}
 
-        {mode === "screenshot" && (
-          <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-5">
-            <h2 className="font-medium text-ink-900">Screenshot checks are coming soon</h2>
-            <p className="text-ink-700">
-              Reading text from screenshots needs our AI service, which isn&apos;t switched on yet. For now, copy the text
-              from the chat or SMS and check it as a message.
-            </p>
-            <Button variant="secondary" className="w-fit" onClick={() => switchMode("message")}>
-              Check a message instead
-            </Button>
-          </div>
-        )}
-
-        {mode !== "screenshot" && !(mode === "qr" && qr?.kind !== "url") && (
+        {!(mode === "qr" && qr?.kind !== "url") && (
           <Button type="submit" size="lg" loading={busy} className="w-full sm:w-fit">
             {mode === "link" ? "Check this link" : mode === "qr" ? "Check this web address" : mode === "call" ? "Check this call" : "Check this message"}
           </Button>
@@ -393,9 +379,8 @@ function HowItWorks() {
       <h2 className="text-lg font-medium text-ink-900">How a check works</h2>
       <ol className="flex flex-col gap-3 text-ink-700">
         <li><strong className="text-ink-900">1. Structure.</strong> We read the address or message for tricks like look-alike bank names.</li>
-        <li><strong className="text-ink-900">2. Reputation.</strong> Links are checked against threat lists (being connected).</li>
+        <li><strong className="text-ink-900">2. Reputation.</strong> Links are checked against public lists of known harmful websites.</li>
         <li><strong className="text-ink-900">3. Scam patterns.</strong> We look for patterns from real Indian scams: OTP requests, KYC threats, fake jobs, &quot;digital arrest&quot; and more.</li>
-        <li><strong className="text-ink-900">4. AI interpretation.</strong> A second opinion in plain language (coming soon).</li>
       </ol>
       <p className="text-sm text-ink-500">
         Every result shows its evidence and what we couldn&apos;t check. We never say something is &quot;100% safe&quot;.

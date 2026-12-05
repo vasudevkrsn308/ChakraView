@@ -13,7 +13,7 @@ const STATUS_TEXT: Record<StageStatus, string> = {
 
 /**
  * The brand spiral doing real work: one concentric ring per analysis layer, outermost first
- * (format → reputation → patterns → AI). DESIGN.md §1, §8. Screen readers get the same text
+ * (format → reputation → patterns). DESIGN.md §1, §8. Screen readers get the same text
  * through a polite live region.
  */
 export function SpiralProgress({ stages, compact = false }: { stages: Stage[]; compact?: boolean }) {

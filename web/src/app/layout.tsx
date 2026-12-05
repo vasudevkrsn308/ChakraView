@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s · ChakraView",
   },
   description:
-    "Check suspicious links, messages and screenshots, understand the evidence, and know exactly what to do next.",
+    "Check suspicious links, messages, calls and QR codes, understand the evidence, and know exactly what to do next.",
   applicationName: "ChakraView",
 };
 

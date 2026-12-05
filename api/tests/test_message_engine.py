@@ -101,7 +101,7 @@ async def test_genuine_messages_are_not_alarming(context: str, text: str) -> Non
     assert a.classification in ("no_known_threat", "low"), [i.code for i in a.indicators]
     # Built-in rules only: confidence must not be "high" when nothing was found.
     assert a.confidence.level != "high"
-    assert any("AI interpretation step is not available" in lim for lim in a.limitations)
+    assert any("built-in scam-pattern rules" in lim for lim in a.limitations)
 
 
 async def test_call_impersonation_pattern() -> None:

@@ -1,5 +1,5 @@
 import {
-  ArrowRight, FileImage, Gamepad2, GraduationCap, KeyRound, Link2, MessageSquareText, Phone, QrCode, Sparkles,
+  ArrowRight, Gamepad2, GraduationCap, KeyRound, Link2, MessageSquareText, Phone, QrCode,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -16,8 +16,6 @@ const CHECKS: CheckChoice[] = [
   { icon: MessageSquareText, title: "A message", body: "SMS, WhatsApp, email, job, loan or payment messages.", href: "/check?mode=message" },
   { icon: Phone, title: "A phone call", body: "A 'bank', 'police' or 'courier' called? Check what they asked.", href: "/check?mode=call" },
   { icon: QrCode, title: "A QR code", body: "See where it really goes, or who it pays, before you scan.", href: "/check?mode=qr" },
-  { icon: FileImage, title: "A screenshot", body: "Upload a picture of a chat or offer and we'll read it." },
-  { icon: Sparkles, title: "Ask ChakraView AI", body: "Plain-language answers to everyday safety questions." },
 ];
 
 const reveal = (i: number) => ({ ["--reveal-i" as string]: i });

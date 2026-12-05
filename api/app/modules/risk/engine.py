@@ -75,14 +75,15 @@ def assess(
     providers: list[ProviderResult],
     *,
     requires_reputation: bool,
-    ai_available: bool | None = None,
+    rules_only: bool = False,
     truncated: bool = False,
 ) -> RiskResult:
     """Combine evidence into a classification + confidence.
 
     requires_reputation: for URLs, "nothing found" only means something if at least one
     reputation source actually answered; otherwise the honest answer is "unable to verify".
-    ai_available: None when the engine doesn't use AI for this input kind.
+    rules_only: only built-in pattern rules judged this input (messages): "nothing found" is
+    then less certain, because rules can miss new or unusual scams.
     """
     limitations: list[str] = []
     reasons: list[str] = []
@@ -128,9 +129,10 @@ def assess(
     if indicators and not non_ai:
         level -= 1
         reasons.append("Only the AI interpretation found concerns.")
-    if ai_available is False:
+    if rules_only:
         limitations.append(
-            "The AI interpretation step is not available, so only built-in rules were used."
+            "Only ChakraView's built-in scam-pattern rules checked this, "
+            "and they can miss new tricks."
         )
         if cls in ("no_known_threat", "low"):
             level -= 1

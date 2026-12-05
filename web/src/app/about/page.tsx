@@ -16,8 +16,8 @@ export default function AboutPage() {
             <h2 className="text-xl font-medium text-ink-900">How it works</h2>
             <p>
               Every check looks at the structure of what you send (for example, a website pretending to be your bank),
-              compares it with patterns from real Indian scams, and, once connected, with threat-intelligence lists and
-              an AI second opinion. Every result shows its evidence, how confident we are, and what we couldn&apos;t check.
+              compares it with patterns from real Indian scams, and checks links against public lists of known harmful
+              websites. Every result shows its evidence, how confident we are, and what we couldn&apos;t check.
             </p>
           </section>
           <section className="flex flex-col gap-2">
@@ -32,8 +32,8 @@ export default function AboutPage() {
           <section className="flex flex-col gap-2">
             <h2 className="text-xl font-medium text-ink-900">Early preview</h2>
             <p>
-              ChakraView is in early development. Today, checks use built-in rules only; threat-intelligence lists and
-              AI are being connected. Results always say which checks ran.
+              ChakraView is in early development. Checks use built-in rules and the URLhaus list of harmful links; more
+              lists may be added. ChakraView doesn&apos;t use AI. Results always say which checks ran.
             </p>
           </section>
         </div>

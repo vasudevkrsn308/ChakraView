@@ -19,8 +19,8 @@ export default function PrivacyPage() {
               <li>QR codes are read on your device. The image is never uploaded; only a web address inside it is sent for checking.</li>
               <li>Passwords you test or generate never leave your device.</li>
               <li>
-                When threat-intelligence or AI services are connected, the link or message text will be sent to them for
-                analysis. This page and the check screen will name each service before that happens.
+                Links you check are also looked up on URLhaus (abuse.ch), a public list of harmful websites. Only the web
+                address is sent, never message text. ChakraView does not use AI services.
               </li>
             </ul>
           </section>

@@ -80,6 +80,8 @@ Incident Response → choose scenario (money lost via UPI, account hacked, lost 
 Academy → category → lesson (objective, explanation, example, takeaway, knowledge check) → progress saved for signed-in users. Scam simulator: fictional, clearly labelled scenarios.
 
 ### J11 — Ask ChakraView AI
+
+> **Removed from scope 2026-12-05 (owner decision).** ChakraView ships without AI: no assistant, no AI interpretation stage, no AI screenshot reading. Kept below for history only.
 Chat page with suggested questions → structured answer (short answer, explanation, actions, limitations, official resources) → links into relevant tools.
 
 ### J12 — Account settings
@@ -119,7 +121,7 @@ Feature numbers follow the master spec. **P0 = MVP (hackathon demo), P1 = next, 
 | 16 | WhatsApp Safety Center | E2 + content | P1 |
 | 17 | QR Code Safety Checker | client decode + E1 | P0 |
 | 18 | App Safety Checker (guided, permissions explainer) | content | P2 |
-| 19 | ChakraView AI Assistant | E6 | P0 |
+| 19 | ~~ChakraView AI Assistant~~ (removed 2026-12-05, owner) | E6 | — |
 | 20 | Screenshot Scam Analyzer | E3 + E2 | P0 |
 | 21 | Cyber Complaint Guide | E5 | P0 |
 | 22 | Scam Awareness Intelligence (verified alerts) | admin-curated | P1 (empty state at P0) |

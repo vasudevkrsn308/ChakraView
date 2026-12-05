@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ClipboardList, FileImage, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
+  ArrowRight, ClipboardList, Gamepad2, GraduationCap, HeartHandshake, IndianRupee, KeyRound, Landmark, LifeBuoy,
   Link2, MessageCircle, MessageSquareText, Phone, QrCode, ShoppingCart,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
@@ -28,7 +28,6 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
     tools: [
       { title: "Message checker", body: "SMS, WhatsApp, email, job, loan, prize and payment messages.", href: "/check?mode=message", icon: MessageSquareText },
       { title: "Call checker", body: "Got a call from a 'bank' or 'police'? Check what they asked.", href: "/check?mode=call", icon: Phone },
-      { title: "Screenshot checker", body: "Upload a screenshot of a chat or offer.", icon: FileImage },
     ],
   },
   {

@@ -355,12 +355,11 @@ async def analyze_message(
             )
         )
 
-    providers["ChakraView AI"] = ProviderResult(name="ChakraView AI", status="not_configured")
     result = assess(
         indicators,
         list(providers.values()),
         requires_reputation=False,
-        ai_available=False,
+        rules_only=True,
         truncated=truncated,
     )
     codes = {i.code for i in indicators}
