@@ -23,12 +23,13 @@
   --color-risk-none: var(--risk-none);
   --color-risk-unknown: var(--risk-unknown);
 
-  --font-sans: var(--font-plex-sans), var(--font-plex-devanagari), var(--font-noto-bengali), var(--font-noto-tamil),
-    var(--font-noto-telugu), var(--font-noto-gujarati), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-anek-devanagari), var(--font-anek-bangla), var(--font-anek-tamil),
+    var(--font-anek-telugu), var(--font-anek-gujarati), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  /* Instrument Serif has Latin only; Indic headlines fall through to the matching script font. */
-  --font-display: var(--font-instrument-serif), var(--font-plex-devanagari), var(--font-noto-bengali),
-    var(--font-noto-tamil), var(--font-noto-telugu), var(--font-noto-gujarati), Georgia, serif;
+  /* Script faces first: each covers only its own script (unicode-range), so Latin headlines still
+     get Instrument Serif. Listed after it, Instrument Serif's local fallback face swallowed Indic text. */
+  --font-display: var(--font-tiro-hi), var(--font-tiro-bn), var(--font-tiro-ta), var(--font-tiro-te), var(--font-rasa),
+    var(--font-instrument-serif), Georgia, serif;
 
   --radius-control: 6px;
   --radius-card: 10px;
@@ -261,4 +262,9 @@ html[data-senior="on"] *::after {
 :lang(ta), :lang(te) {
   line-height: 1.75;
   overflow-wrap: anywhere;
+}
+
+/* Marathi headlines use the Marathi cut of Tiro (its own letterforms for ल, श, etc.). */
+:lang(mr) {
+  --font-display: var(--font-tiro-mr), var(--font-instrument-serif), Georgia, serif;
 }

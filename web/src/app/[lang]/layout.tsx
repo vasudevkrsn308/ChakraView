@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import {
-  IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari, Instrument_Serif,
-  Noto_Sans_Bengali, Noto_Sans_Gujarati, Noto_Sans_Tamil, Noto_Sans_Telugu,
+  Anek_Bangla, Anek_Devanagari, Anek_Gujarati, Anek_Tamil, Anek_Telugu, IBM_Plex_Mono, IBM_Plex_Sans,
+  Instrument_Serif, Rasa, Tiro_Bangla, Tiro_Devanagari_Hindi, Tiro_Devanagari_Marathi, Tiro_Tamil, Tiro_Telugu,
 } from "next/font/google"; // prettier-ignore
 import { LangProvider } from "@/components/i18n/lang-context";
 import { HTML_LANG, isLang, LANGS, OG_LOCALE } from "@/i18n/config";
@@ -17,20 +17,24 @@ const plexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600"],
 });
 
-// Same family as the Latin face, so Hindi and English read as one design (DESIGN.md §5).
-const plexDevanagari = IBM_Plex_Sans_Devanagari({
-  variable: "--font-plex-devanagari",
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600"],
-});
+// Indian scripts (owner feedback 2026-12-05: the Noto/Plex faces read as too plain).
+// Body: Anek, one family with a matching design for every script. Script subsets only, so Latin
+// text keeps IBM Plex. Browsers download a face only when its script is on screen (unicode-range).
+const anekDevanagari = Anek_Devanagari({ weight: ["400", "500", "600"], display: "swap", adjustFontFallback: false, variable: "--font-anek-devanagari", subsets: ["devanagari"] });
+const anekBangla = Anek_Bangla({ weight: ["400", "500", "600"], display: "swap", adjustFontFallback: false, variable: "--font-anek-bangla", subsets: ["bengali"] });
+const anekTamil = Anek_Tamil({ weight: ["400", "500", "600"], display: "swap", adjustFontFallback: false, variable: "--font-anek-tamil", subsets: ["tamil"] });
+const anekTelugu = Anek_Telugu({ weight: ["400", "500", "600"], display: "swap", adjustFontFallback: false, variable: "--font-anek-telugu", subsets: ["telugu"] });
+const anekGujarati = Anek_Gujarati({ weight: ["400", "500", "600"], display: "swap", adjustFontFallback: false, variable: "--font-anek-gujarati", subsets: ["gujarati"] });
 
-// Scripts IBM Plex doesn't cover. Noto shapes Indic conjuncts reliably and its weights match Plex.
-// Browsers download a face only when its script is on screen (unicode-range), so English pages
-// load none of these.
-const notoBengali = Noto_Sans_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], weight: ["400", "500", "600"] });
-const notoTamil = Noto_Sans_Tamil({ variable: "--font-noto-tamil", subsets: ["tamil"], weight: ["400", "500", "600"] });
-const notoTelugu = Noto_Sans_Telugu({ variable: "--font-noto-telugu", subsets: ["telugu"], weight: ["400", "500", "600"] });
-const notoGujarati = Noto_Sans_Gujarati({ variable: "--font-noto-gujarati", subsets: ["gujarati"], weight: ["400", "500", "600"] });
+// adjustFontFallback off: these faces are listed before the Latin ones, and a generated fallback
+// face (local Arial/Times, no unicode-range) would otherwise capture Latin text.
+// Headlines: Tiro, crafted serifs that pair with Instrument Serif. Tiro has no Gujarati, so Rasa.
+const tiroHindi = Tiro_Devanagari_Hindi({ weight: "400", display: "swap", adjustFontFallback: false, variable: "--font-tiro-hi", subsets: ["devanagari"] });
+const tiroMarathi = Tiro_Devanagari_Marathi({ weight: "400", display: "swap", adjustFontFallback: false, variable: "--font-tiro-mr", subsets: ["devanagari"] });
+const tiroBangla = Tiro_Bangla({ weight: "400", display: "swap", adjustFontFallback: false, variable: "--font-tiro-bn", subsets: ["bengali"] });
+const tiroTamil = Tiro_Tamil({ weight: "400", display: "swap", adjustFontFallback: false, variable: "--font-tiro-ta", subsets: ["tamil"] });
+const tiroTelugu = Tiro_Telugu({ weight: "400", display: "swap", adjustFontFallback: false, variable: "--font-tiro-te", subsets: ["telugu"] });
+const rasa = Rasa({ weight: ["500"], display: "swap", adjustFontFallback: false, variable: "--font-rasa", subsets: ["gujarati"] });
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
@@ -87,7 +91,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       lang={HTML_LANG[lang]}
       // The pre-paint script sets data-intro before hydration.
       suppressHydrationWarning
-      className={`${plexSans.variable} ${plexDevanagari.variable} ${notoBengali.variable} ${notoTamil.variable} ${notoTelugu.variable} ${notoGujarati.variable} ${plexMono.variable} ${instrumentSerif.variable} antialiased`}
+      className={`${plexSans.variable} ${anekDevanagari.variable} ${anekBangla.variable} ${anekTamil.variable} ${anekTelugu.variable} ${anekGujarati.variable} ${tiroHindi.variable} ${tiroMarathi.variable} ${tiroBangla.variable} ${tiroTamil.variable} ${tiroTelugu.variable} ${rasa.variable} ${plexMono.variable} ${instrumentSerif.variable} antialiased`}
     >
       <head>
         {/* Static, first-party code (no user input): decides whether the intro plays before first paint. */}
