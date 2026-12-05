@@ -54,6 +54,7 @@ ignore = ["S101"]
 "app/modules/i18n/hi.py" = ["E501"]
 "app/modules/i18n/mr.py" = ["E501"]
 "app/modules/i18n/bn.py" = ["E501"]
+"app/modules/i18n/ta.py" = ["E501"]
 
 # Type checking: pyright (strict), run with `npx pyright@1.1.414` from api/.
 # mypy 2.x ships compiled DLLs (librt) that Windows Smart App Control blocks on the dev machine.
