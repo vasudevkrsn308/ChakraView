@@ -29,6 +29,14 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
   - Logo: traced SVG mark approved for nav/favicon; raster cut-out until it exists.
   - Intro: full 10 s, once per browser, skippable.
 
+## Owner decisions ✔ (2026-12-06, Master Development Prompt V1.0)
+- Checks stay free without an account; sign-in adds the Command Center, history, notifications, profile, settings.
+- AI Assistant and screenshot scanning stay removed.
+- New blue/teal palette with Light/Dark/System; keep owner-chosen per-language fonts.
+- No Vulnerability Center / Network Security (no real scanner; no fake modules).
+- Theme switch: ink-spill reveal (owner reference video).
+- Full plan: UPGRADE_PLAN.md.
+
 ## Open questions for the owner
 1. **Hosting target** for the demo (e.g. Vercel + Render/Railway/Fly, or a single VPS). Not needed until Phase 16.
 
