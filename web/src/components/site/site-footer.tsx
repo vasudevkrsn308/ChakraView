@@ -13,8 +13,8 @@ export function SiteFooter() {
             <span className="font-medium text-ink-900">ChakraView</span>
           </div>
           <p className="max-w-sm text-sm text-ink-700">
-            Cybersecurity for everyone. An early preview: checks use built-in rules today, and results always show what
-            we could and couldn&apos;t verify.
+            Cybersecurity for everyone. Checks use built-in scam rules and a public list of harmful links, and
+            results always show what we could and couldn&apos;t verify.
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm">

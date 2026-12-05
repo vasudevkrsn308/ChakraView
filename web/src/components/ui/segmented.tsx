@@ -37,10 +37,12 @@ export function Segmented<T extends string>({
       onValueChange={(v) => v && onValueChange(v as T)}
       className={cn(
         grid
-          ? "grid grid-cols-3 gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1 sm:grid-cols-5"
+          ? "grid gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1"
           : "flex max-w-full flex-wrap gap-1 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-1",
         className,
       )}
+      // One equal column per option, so the row is always full (no empty slots when options change).
+      style={grid ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined}
     >
       {options.map(({ value: v, label: text, icon: Icon }) => (
         <ToggleGroup.Item
