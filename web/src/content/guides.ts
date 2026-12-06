@@ -56,7 +56,7 @@ export const GUIDES: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=qr", label: "Check a QR code before you pay" },
+      { href: "/check/qr", label: "Check a QR code before you pay" },
       { href: "/learn/upi-receiving-vs-paying", label: "5-minute UPI lesson with quiz" },
     ],
     reviewedOn: "4 Dec 2026",
@@ -97,8 +97,8 @@ export const GUIDES: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=message", label: "Check a suspicious bank message" },
-      { href: "/check?mode=call", label: "Got a call from your 'bank'? Check it" },
+      { href: "/check/message", label: "Check a suspicious bank message" },
+      { href: "/check/call", label: "Got a call from your 'bank'? Check it" },
       { href: "/learn/otp-pin-password", label: "Lesson: OTPs, PINs and passwords" },
     ],
     reviewedOn: "4 Dec 2026",
@@ -150,7 +150,7 @@ export const GUIDES: Guide[] = [
       "Report impersonation or money requests at cybercrime.gov.in.",
     ],
     related: [
-      { href: "/check?mode=message", label: "Check a WhatsApp message" },
+      { href: "/check/message", label: "Check a WhatsApp message" },
       { href: "/learn/practice", label: "Practise: scam or genuine?" },
     ],
     reviewedOn: "4 Dec 2026 · menu names may differ slightly on your phone",
@@ -190,7 +190,7 @@ export const GUIDES: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=link", label: "Check a shopping website link" },
+      { href: "/check/link", label: "Check a shopping website link" },
       { href: "/guides/upi", label: "UPI safety rules" },
     ],
     reviewedOn: "4 Dec 2026",

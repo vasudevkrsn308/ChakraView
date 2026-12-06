@@ -34,7 +34,7 @@ export const GUIDES_BN: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=qr", label: "পেমেন্টের আগে QR কোড যাচাই করুন" },
+      { href: "/check/qr", label: "পেমেন্টের আগে QR কোড যাচাই করুন" },
       { href: "/learn/upi-receiving-vs-paying", label: "পরীক্ষাসহ 5 মিনিটের UPI পাঠ" },
     ],
     reviewedOn: "4 ডিসেম্বর 2026",
@@ -75,8 +75,8 @@ export const GUIDES_BN: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=message", label: "ব্যাংকের সন্দেহজনক মেসেজ যাচাই করুন" },
-      { href: "/check?mode=call", label: "'ব্যাংক' থেকে কল এসেছে? যাচাই করুন" },
+      { href: "/check/message", label: "ব্যাংকের সন্দেহজনক মেসেজ যাচাই করুন" },
+      { href: "/check/call", label: "'ব্যাংক' থেকে কল এসেছে? যাচাই করুন" },
       { href: "/learn/otp-pin-password", label: "পাঠ: OTP, PIN আর পাসওয়ার্ড" },
     ],
     reviewedOn: "4 ডিসেম্বর 2026",
@@ -128,7 +128,7 @@ export const GUIDES_BN: Guide[] = [
       "কেউ আপনার নামে কথা বললে বা টাকা চাইলে cybercrime.gov.in-এ অভিযোগ করুন।",
     ],
     related: [
-      { href: "/check?mode=message", label: "WhatsApp মেসেজ যাচাই করুন" },
+      { href: "/check/message", label: "WhatsApp মেসেজ যাচাই করুন" },
       { href: "/learn/practice", label: "অনুশীলন: স্ক্যাম না আসল?" },
     ],
     reviewedOn: "4 ডিসেম্বর 2026 · আপনার ফোনে মেনুর নাম একটু আলাদা হতে পারে",
@@ -168,7 +168,7 @@ export const GUIDES_BN: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=link", label: "শপিং ওয়েবসাইটের লিংক যাচাই করুন" },
+      { href: "/check/link", label: "শপিং ওয়েবসাইটের লিংক যাচাই করুন" },
       { href: "/guides/upi", label: "UPI নিরাপত্তার নিয়ম" },
     ],
     reviewedOn: "4 ডিসেম্বর 2026",

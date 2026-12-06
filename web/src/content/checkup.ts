@@ -24,7 +24,7 @@ const BASE: { id: QuestionId; group: GroupId; weight: 1 | 2 | 3; href?: string }
   { id: "upi_receive", group: "money", weight: 3, href: "/learn/upi-receiving-vs-paying" },
   { id: "otp_never", group: "money", weight: 3, href: "/learn/otp-pin-password" },
   { id: "digital_arrest", group: "calls", weight: 3, href: "/learn/fake-calls-digital-arrest" },
-  { id: "check_links", group: "calls", weight: 2, href: "/check?mode=link" },
+  { id: "check_links", group: "calls", weight: 2, href: "/check/link" },
   { id: "know_1930", group: "happened", weight: 2, href: "/help" },
 ];
 

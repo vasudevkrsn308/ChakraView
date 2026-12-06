@@ -34,7 +34,7 @@ export const GUIDES_GU: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=qr", label: "ચૂકવતા પહેલાં QR કોડ તપાસો" },
+      { href: "/check/qr", label: "ચૂકવતા પહેલાં QR કોડ તપાસો" },
       { href: "/learn/upi-receiving-vs-paying", label: "કસોટી સાથે 5 મિનિટનો UPI પાઠ" },
     ],
     reviewedOn: "4 ડિસેમ્બર 2026",
@@ -75,8 +75,8 @@ export const GUIDES_GU: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=message", label: "બેંકનો શંકાસ્પદ મેસેજ તપાસો" },
-      { href: "/check?mode=call", label: "'બેંક'નો કૉલ આવ્યો? તપાસો" },
+      { href: "/check/message", label: "બેંકનો શંકાસ્પદ મેસેજ તપાસો" },
+      { href: "/check/call", label: "'બેંક'નો કૉલ આવ્યો? તપાસો" },
       { href: "/learn/otp-pin-password", label: "પાઠ: OTP, PIN અને પાસવર્ડ" },
     ],
     reviewedOn: "4 ડિસેમ્બર 2026",
@@ -128,7 +128,7 @@ export const GUIDES_GU: Guide[] = [
       "કોઈ તમારા નામે વાત કરતું હોય કે પૈસા માંગતું હોય તો cybercrime.gov.in પર ફરિયાદ કરો.",
     ],
     related: [
-      { href: "/check?mode=message", label: "WhatsApp મેસેજ તપાસો" },
+      { href: "/check/message", label: "WhatsApp મેસેજ તપાસો" },
       { href: "/learn/practice", label: "અભ્યાસ: કૌભાંડ કે સાચું?" },
     ],
     reviewedOn: "4 ડિસેમ્બર 2026 · તમારા ફોનમાં મેનુનાં નામ થોડાં અલગ હોઈ શકે",
@@ -168,7 +168,7 @@ export const GUIDES_GU: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=link", label: "શોપિંગ વેબસાઇટની લિંક તપાસો" },
+      { href: "/check/link", label: "શોપિંગ વેબસાઇટની લિંક તપાસો" },
       { href: "/guides/upi", label: "UPI સુરક્ષાના નિયમો" },
     ],
     reviewedOn: "4 ડિસેમ્બર 2026",

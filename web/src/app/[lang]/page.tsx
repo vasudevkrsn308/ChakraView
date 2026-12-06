@@ -17,10 +17,10 @@ import { langOf } from "@/i18n/server";
 type CheckKey = "link" | "message" | "call" | "qr";
 
 const CHECKS: { key: CheckKey; icon: LucideIcon; href: string }[] = [
-  { key: "link", icon: Link2, href: "/check?mode=link" },
-  { key: "message", icon: MessageSquareText, href: "/check?mode=message" },
-  { key: "call", icon: Phone, href: "/check?mode=call" },
-  { key: "qr", icon: QrCode, href: "/check?mode=qr" },
+  { key: "link", icon: Link2, href: "/check/link" },
+  { key: "message", icon: MessageSquareText, href: "/check/message" },
+  { key: "call", icon: Phone, href: "/check/call" },
+  { key: "qr", icon: QrCode, href: "/check/qr" },
 ];
 
 const reveal = (i: number) => ({ ["--reveal-i" as string]: i });

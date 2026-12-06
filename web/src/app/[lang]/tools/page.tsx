@@ -16,15 +16,15 @@ const GROUPS: { key: GroupKey; tools: { key: ToolKey; href: string; icon: Lucide
   {
     key: "links",
     tools: [
-      { key: "link", href: "/check?mode=link", icon: Link2 },
-      { key: "qr", href: "/check?mode=qr", icon: QrCode },
+      { key: "link", href: "/check/link", icon: Link2 },
+      { key: "qr", href: "/check/qr", icon: QrCode },
     ],
   },
   {
     key: "messages",
     tools: [
-      { key: "message", href: "/check?mode=message", icon: MessageSquareText },
-      { key: "call", href: "/check?mode=call", icon: Phone },
+      { key: "message", href: "/check/message", icon: MessageSquareText },
+      { key: "call", href: "/check/call", icon: Phone },
     ],
   },
   {

@@ -79,9 +79,10 @@ function modeFrom(value: string | null): Mode {
   return value && (MODES as string[]).includes(value) ? (value as Mode) : "link";
 }
 
-export function ScamCenter() {
+/** `fixedMode`: one dedicated check page (/check/link etc.) — no type switcher. */
+export function ScamCenter({ fixedMode }: { fixedMode?: Mode } = {}) {
   const params = useSearchParams();
-  const [mode, setMode] = useState<Mode>(() => modeFrom(params.get("mode")));
+  const [mode, setMode] = useState<Mode>(() => fixedMode ?? modeFrom(params.get("mode")));
   const [url, setUrl] = useState("");
   const t = useDict();
   const c = t.check;
@@ -170,6 +171,7 @@ export function ScamCenter() {
   return (
     <div className="grid gap-10 lg:grid-cols-12">
       <form onSubmit={submit} className="flex flex-col gap-6 lg:col-span-5" noValidate aria-busy={busy}>
+        {!fixedMode && (
         <Segmented<Mode>
           layout="grid"
           label={c.whatChecking}
@@ -182,6 +184,7 @@ export function ScamCenter() {
             { value: "call", label: c.modes.call, icon: Phone },
           ]}
         />
+        )}
 
         {mode === "link" && (
           <TextInput

@@ -34,7 +34,7 @@ export const GUIDES_TA: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=qr", label: "செலுத்துவதற்கு முன் QR கோடைச் சரிபாருங்கள்" },
+      { href: "/check/qr", label: "செலுத்துவதற்கு முன் QR கோடைச் சரிபாருங்கள்" },
       { href: "/learn/upi-receiving-vs-paying", label: "தேர்வுடன் 5 நிமிட UPI பாடம்" },
     ],
     reviewedOn: "4 டிசம்பர் 2026",
@@ -75,8 +75,8 @@ export const GUIDES_TA: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=message", label: "சந்தேகமான வங்கி மெசேஜைச் சரிபாருங்கள்" },
-      { href: "/check?mode=call", label: "'வங்கி' அழைத்ததா? சரிபாருங்கள்" },
+      { href: "/check/message", label: "சந்தேகமான வங்கி மெசேஜைச் சரிபாருங்கள்" },
+      { href: "/check/call", label: "'வங்கி' அழைத்ததா? சரிபாருங்கள்" },
       { href: "/learn/otp-pin-password", label: "பாடம்: OTP, PIN மற்றும் கடவுச்சொற்கள்" },
     ],
     reviewedOn: "4 டிசம்பர் 2026",
@@ -128,7 +128,7 @@ export const GUIDES_TA: Guide[] = [
       "யாராவது உங்களைப் போல நடித்தால் அல்லது பணம் கேட்டால் cybercrime.gov.in-ல் புகார் செய்யுங்கள்.",
     ],
     related: [
-      { href: "/check?mode=message", label: "WhatsApp மெசேஜைச் சரிபாருங்கள்" },
+      { href: "/check/message", label: "WhatsApp மெசேஜைச் சரிபாருங்கள்" },
       { href: "/learn/practice", label: "பயிற்சி: மோசடியா உண்மையா?" },
     ],
     reviewedOn: "4 டிசம்பர் 2026 · உங்கள் தொலைபேசியில் மெனு பெயர்கள் சற்று வேறுபடலாம்",
@@ -168,7 +168,7 @@ export const GUIDES_TA: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=link", label: "ஷாப்பிங் இணையதள லிங்கைச் சரிபாருங்கள்" },
+      { href: "/check/link", label: "ஷாப்பிங் இணையதள லிங்கைச் சரிபாருங்கள்" },
       { href: "/guides/upi", label: "UPI பாதுகாப்பு விதிகள்" },
     ],
     reviewedOn: "4 டிசம்பர் 2026",

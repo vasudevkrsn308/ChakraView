@@ -34,7 +34,7 @@ export const GUIDES_TE: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=qr", label: "చెల్లించే ముందు QR కోడ్ తనిఖీ చేయండి" },
+      { href: "/check/qr", label: "చెల్లించే ముందు QR కోడ్ తనిఖీ చేయండి" },
       { href: "/learn/upi-receiving-vs-paying", label: "పరీక్షతో 5 నిమిషాల UPI పాఠం" },
     ],
     reviewedOn: "4 డిసెంబర్ 2026",
@@ -75,8 +75,8 @@ export const GUIDES_TE: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=message", label: "అనుమానాస్పద బ్యాంక్ మెసేజ్ తనిఖీ చేయండి" },
-      { href: "/check?mode=call", label: "'బ్యాంక్' కాల్ వచ్చిందా? తనిఖీ చేయండి" },
+      { href: "/check/message", label: "అనుమానాస్పద బ్యాంక్ మెసేజ్ తనిఖీ చేయండి" },
+      { href: "/check/call", label: "'బ్యాంక్' కాల్ వచ్చిందా? తనిఖీ చేయండి" },
       { href: "/learn/otp-pin-password", label: "పాఠం: OTP, PIN మరియు పాస్‌వర్డ్‌లు" },
     ],
     reviewedOn: "4 డిసెంబర్ 2026",
@@ -128,7 +128,7 @@ export const GUIDES_TE: Guide[] = [
       "ఎవరైనా మీలా నటిస్తుంటే లేదా డబ్బు అడుగుతుంటే cybercrime.gov.inలో ఫిర్యాదు చేయండి.",
     ],
     related: [
-      { href: "/check?mode=message", label: "WhatsApp మెసేజ్ తనిఖీ చేయండి" },
+      { href: "/check/message", label: "WhatsApp మెసేజ్ తనిఖీ చేయండి" },
       { href: "/learn/practice", label: "సాధన: మోసమా నిజమా?" },
     ],
     reviewedOn: "4 డిసెంబర్ 2026 · మీ ఫోన్‌లో మెనూ పేర్లు కొంచెం వేరుగా ఉండవచ్చు",
@@ -168,7 +168,7 @@ export const GUIDES_TE: Guide[] = [
     ],
     ifScammed: IF_MONEY_GONE,
     related: [
-      { href: "/check?mode=link", label: "షాపింగ్ వెబ్‌సైట్ లింక్ తనిఖీ చేయండి" },
+      { href: "/check/link", label: "షాపింగ్ వెబ్‌సైట్ లింక్ తనిఖీ చేయండి" },
       { href: "/guides/upi", label: "UPI భద్రతా నియమాలు" },
     ],
     reviewedOn: "4 డిసెంబర్ 2026",
