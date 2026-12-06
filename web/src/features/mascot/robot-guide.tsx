@@ -40,7 +40,8 @@ export function RobotGuide() {
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (!localStorage.getItem(KEY)) setStep(0);
+      // Not under automated browsers (tests drive the pages themselves).
+      if (!localStorage.getItem(KEY) && !navigator.webdriver) setStep(0);
     } catch {
       /* storage blocked */
     }
