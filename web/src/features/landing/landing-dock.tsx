@@ -15,7 +15,7 @@ const MAX = 68;
 const RANGE = 140;
 
 /** One icon: grows with pointer distance (macOS-style), label appears on hover/focus. */
-function DockItem({ mouseX, label, icon: Icon, href, onClick }: { mouseX: MotionValue<number>; label: string; icon: LucideIcon; href?: string; onClick?: (e: React.MouseEvent) => void }) {
+export function DockItem({ mouseX, label, icon: Icon, href, onClick, active }: { mouseX: MotionValue<number>; label: string; icon: LucideIcon; href?: string; onClick?: (e: React.MouseEvent) => void; active?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [hover, setHover] = useState(false);
@@ -53,7 +53,7 @@ function DockItem({ mouseX, label, icon: Icon, href, onClick }: { mouseX: Motion
         )}
       </AnimatePresence>
       {href ? (
-        <Link href={href} aria-label={label} className={cls}>
+        <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={cls}>
           {inner}
         </Link>
       ) : (
@@ -61,8 +61,29 @@ function DockItem({ mouseX, label, icon: Icon, href, onClick }: { mouseX: Motion
           {inner}
         </button>
       )}
+      {active && <span aria-hidden="true" className="absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-ink-900" />}
     </motion.div>
   );
+}
+
+/** The dock bar: tracks the pointer for magnification; children are DockItems and DockDividers. */
+export function DockBar({ label, from = "md", children }: { label: string; from?: "md" | "lg"; children: (mouseX: MotionValue<number>) => React.ReactNode }) {
+  const mouseX = useMotionValue(Infinity);
+  return (
+    <nav aria-label={label} className={`landing-dock pointer-events-none fixed inset-x-0 bottom-4 z-30 hidden justify-center ${from === "lg" ? "lg:flex" : "md:flex"}`}>
+      <div
+        onMouseMove={(e) => mouseX.set(e.clientX)}
+        onMouseLeave={() => mouseX.set(Infinity)}
+        className="pointer-events-auto flex h-[72px] max-w-[calc(100vw-2rem)] items-end gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] px-4 pb-3 shadow-[var(--shadow-float)] backdrop-blur-md"
+      >
+        {children(mouseX)}
+      </div>
+    </nav>
+  );
+}
+
+export function DockDivider() {
+  return <span aria-hidden="true" className="mb-2 h-8 w-px shrink-0 self-end bg-line" />;
 }
 
 /** Floating dock at the bottom of the landing page (owner, 2026-12-06): real destinations only. */
@@ -70,7 +91,6 @@ export function LandingDock() {
   const t = useDict();
   const lang = useLang();
   const auth = useAuth();
-  const mouseX = useMotionValue(Infinity);
   // Everything the sidebar offers elsewhere is here too (owner, 2026-12-06).
   const account: { label: string; icon: LucideIcon; href: string }[] = [
     { label: t.app.history, icon: History, href: "/dashboard/history" },
@@ -87,12 +107,9 @@ export function LandingDock() {
     { label: t.nav.help, icon: LifeBuoy, href: "/help" },
   ];
   return (
-    <nav aria-label={t.header.mainNav} className="landing-dock pointer-events-none fixed inset-x-0 bottom-4 z-30 hidden justify-center md:flex">
-      <div
-        onMouseMove={(e) => mouseX.set(e.clientX)}
-        onMouseLeave={() => mouseX.set(Infinity)}
-        className="pointer-events-auto flex h-[72px] items-end gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] px-4 pb-3 shadow-[var(--shadow-float)] backdrop-blur-md"
-      >
+    <DockBar label={t.header.mainNav}>
+      {(mouseX) => (
+      <>
         <DockItem mouseX={mouseX} label={t.header.home} icon={House} href="/" />
         {auth.status === "signed_in" && <DockItem mouseX={mouseX} label={sidebarFor(lang).dashboard} icon={LayoutDashboard} href="/dashboard" />}
         {items.map((i) => (
@@ -100,20 +117,21 @@ export function LandingDock() {
         ))}
         {auth.status === "signed_in" && (
           <>
-            <span aria-hidden="true" className="mb-2 h-8 w-px self-end bg-line" />
+            <DockDivider />
             {account.map((i) => (
               <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
             ))}
           </>
         )}
-        <span aria-hidden="true" className="mb-2 h-8 w-px self-end bg-line" />
+        <DockDivider />
         <DockItem
           mouseX={mouseX}
           label={t.theme.label}
           icon={SunMoon}
           onClick={(e) => setTheme(resolvedTheme() === "dark" ? "light" : "dark", { x: e.clientX, y: e.clientY })}
         />
-      </div>
-    </nav>
+      </>
+      )}
+    </DockBar>
   );
 }

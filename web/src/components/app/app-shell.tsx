@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  Bell, ChartColumn, ChevronsLeft, ChevronsRight, FileText, FolderKanban, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy,
+  Bell, ChartColumn, FileText, FolderKanban, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy,
   Link2, LogOut, Menu, MessageSquareText, Phone, QrCode, Settings, UserRound,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import { DropdownMenu as DM } from "radix-ui";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { Logo, Mark } from "@/components/brand/logo";
+import { Fragment, useState, type ReactNode } from "react";
+import { Logo } from "@/components/brand/logo";
 import Link from "@/components/i18n/link";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useLang, useLocalePath } from "@/components/i18n/lang-context";
@@ -21,7 +21,7 @@ import { signOut, useAuth } from "@/features/auth/session";
 import { ThemeToggle } from "@/features/theme/theme-switch";
 import { NotificationsBell } from "./notifications-bell";
 import { GlobalSearch } from "./global-search";
-import { useCollapsed, writeCollapsed } from "./sidebar-state";
+import { DockBar, DockDivider, DockItem } from "@/features/landing/landing-dock";
 import { Avatar, useProfile } from "@/features/profile/avatars";
 import type { Dict } from "@/i18n/dict";
 import { stripLang } from "@/i18n/config";
@@ -67,6 +67,25 @@ const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] =
   },
 ];
 const ALL = GROUPS.flatMap((g) => g.items);
+
+/** The workspace dock (owner, 2026-12-06: dock everywhere, no sidebar). Groups split by dividers. */
+function WorkspaceDock({ t, path }: { t: Dict["app"]; path: string }) {
+  const c = checkPagesFor(useLang());
+  return (
+    <DockBar label={t.navLabel} from="lg">
+      {(mouseX) =>
+        GROUPS.map((g, gi) => (
+          <Fragment key={g.label}>
+            {gi > 0 && <DockDivider />}
+            {g.items.map((item) => (
+              <DockItem key={item.id} mouseX={mouseX} label={item.label(t, c)} icon={item.icon} href={item.href} active={isActive(item, path)} />
+            ))}
+          </Fragment>
+        ))
+      }
+    </DockBar>
+  );
+}
 
 function isActive(item: NavItem, path: string): boolean {
   return item.match ? item.match(path) : path === item.href || path.startsWith(`${item.href}/`);
@@ -174,7 +193,6 @@ function AccountMenu({ t }: { t: Dict["app"] }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useDict().app;
   const path = stripLang(usePathname());
-  const collapsed = useCollapsed();
   const [drawer, setDrawer] = useState(false);
 
   return (
@@ -182,36 +200,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         {useDict().skipLink}
       </a>
-      <aside
-        className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-paper-sunken transition-[width] duration-200 ease-[var(--ease-standard)] lg:flex",
-          collapsed ? "w-[72px]" : "w-64",
-        )}
-      >
-        <div className={cn("flex h-16 items-center border-b border-line", collapsed ? "justify-center" : "px-5")}>
-          <Link href="/" aria-label="ChakraView" className="rounded-sm">
-            {collapsed ? <Mark height={28} /> : <Logo height={28} />}
-          </Link>
-        </div>
-        <div className={cn("flex-1 overflow-y-auto py-5", collapsed ? "px-2" : "px-3")}>
-          <NavList t={t} path={path} collapsed={collapsed} />
-        </div>
-        <div className={cn("border-t border-line p-3", collapsed && "flex justify-center")}>
-          <button
-            type="button"
-            onClick={() => writeCollapsed(!collapsed)}
-            aria-label={collapsed ? t.expand : t.collapse}
-            title={collapsed ? t.expand : t.collapse}
-            className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-sm text-ink-500 transition-colors hover:bg-paper hover:text-ink-900"
-          >
-            {collapsed ? <ChevronsRight aria-hidden="true" className="size-4" /> : <ChevronsLeft aria-hidden="true" className="size-4" />}
-            {!collapsed && t.collapse}
-          </button>
-        </div>
-      </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-[color-mix(in_srgb,var(--paper-50)_88%,transparent)] px-[var(--gutter)] backdrop-blur-sm">
+          <Link href="/" aria-label="ChakraView" className="hidden shrink-0 rounded-sm lg:block">
+            <Logo height={28} />
+          </Link>
           <div className="lg:hidden">
             <Dialog
               open={drawer}
@@ -243,10 +237,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <AccountMenu t={t} />
           </div>
         </header>
-        <main id="main" className="flex-1 px-[var(--gutter)] py-8 sm:py-10">
+        <main id="main" className="flex-1 px-[var(--gutter)] py-8 sm:py-10 lg:pb-32">
           <div className="mx-auto w-full max-w-[1400px]">
             <RequireAuth>{children}</RequireAuth>
           </div>
+          <WorkspaceDock t={t} path={path} />
         </main>
       </div>
     </div>
