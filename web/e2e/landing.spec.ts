@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test("FAQ answers open and close with the keyboard", async ({ page }) => {
   await page.goto("/?nointro");
+  await page.waitForLoadState("networkidle");
   const q = page.getByText("Do I need an account?");
   const answer = page.getByText("No. An account adds your security overview");
   await expect(answer).toBeHidden();
