@@ -199,3 +199,15 @@ Signed-in only (401 otherwise); bucket `default`. Returns the caller's own data:
 
 ### GET /me/profile · PATCH /me/profile
 Signed-in only (401). PATCH bucket `writes`. Body (strict, both optional, only the fields sent change): `display_name: string ≤ 60, no < > or control characters | null` (empty clears it) and `avatar: "bot-1"…"bot-12" | null` (built-in avatars only; anything else is 422). Shown only to the owner.
+
+### GET /me/activity?days=N
+`days` 7–90 (default 30; 422 outside) sets the window for `days` and `by_kind` (Analytics date range).
+
+### GET /me/preferences · PATCH /me/preferences
+Signed-in only (401). PATCH bucket `writes`. Strict body, all optional, only sent fields change:
+`notify_in_app: bool`, `notify_email_security: bool`, `language: "en"|"hi"|"mr"|"bn"|"ta"|"te"|"gu"`.
+Unknown fields or wrong types → 422. Returns the full current preferences.
+
+### DELETE /scans
+Signed-in only, CSRF, bucket `writes`. Erases the caller's check history except checks kept as saved
+reports. Returns `{deleted: n}`. Never touches other users' rows.

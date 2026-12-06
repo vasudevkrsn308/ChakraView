@@ -84,6 +84,21 @@ async def list_scans(
     )
 
 
+class ClearedOut(BaseModel):
+    deleted: int
+
+
+@router.delete("/scans", response_model=Envelope[ClearedOut], dependencies=Writes)
+async def clear_history(user: Me, db: DB) -> Envelope[ClearedOut]:
+    """Privacy control: erase the caller's check history. Checks kept as saved reports stay."""
+    saved = select(SavedReport.scan_record_id).where(SavedReport.owner_id == user.id)
+    result = await db.execute(
+        delete(ScanRecord).where(ScanRecord.owner_id == user.id, ScanRecord.id.not_in(saved))
+    )
+    await db.commit()
+    return ok(ClearedOut(deleted=rowcount(result)))
+
+
 @router.delete("/scans/{scan_id}", status_code=204, dependencies=Writes)
 async def delete_scan(scan_id: uuid.UUID, user: Me, db: DB) -> Response:
     result = await db.execute(

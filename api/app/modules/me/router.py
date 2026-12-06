@@ -1,9 +1,9 @@
 """/api/v1/me: dashboard overview, data export, account deletion (API.md §3)."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Date, cast, delete, func, select
@@ -167,21 +167,26 @@ class Activity(BaseModel):
 
 
 @router.get("/activity", response_model=Envelope[Activity])
-async def activity(user: Me, db: DB) -> Envelope[Activity]:
-    """Everything here comes from the user's own records; nothing is estimated or invented."""
+async def activity(
+    user: Me, db: DB, days: Annotated[int, Query(ge=7, le=90)] = 30
+) -> Envelope[Activity]:
+    """Everything here comes from the user's own records; nothing is estimated or invented.
+
+    `days` (7-90, default 30) sets the window for `days` and `by_kind` (Analytics date range).
+    """
     now = datetime.now(UTC)
-    since30 = now - timedelta(days=30)
+    since = now - timedelta(days=days)
     day = cast(func.timezone(TZ, ScanRecord.created_at), Date)
     rows = (
         await db.execute(
             select(day, ScanRecord.classification, func.count())
-            .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since30)
+            .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since)
             .group_by(day, ScanRecord.classification)
         )
     ).tuples()
     by_day: dict[str, DayCount] = {}
     today = (now + timedelta(hours=5, minutes=30)).date()  # IST, no DST
-    for i in range(29, -1, -1):
+    for i in range(days - 1, -1, -1):
         d = (today - timedelta(days=i)).isoformat()
         by_day[d] = DayCount(date=d)
     for d, cls, n in rows:
@@ -194,7 +199,7 @@ async def activity(user: Me, db: DB) -> Envelope[Activity]:
         (
             await db.execute(
                 select(ScanRecord.input_kind, func.count())
-                .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since30)
+                .where(ScanRecord.owner_id == user.id, ScanRecord.created_at >= since)
                 .group_by(ScanRecord.input_kind)
             )
         )
@@ -335,7 +340,14 @@ class ProfileIn(BaseModel):
 async def _prefs(db: AsyncSession, user_id: Any) -> UserPreferences:
     prefs = await db.get(UserPreferences, user_id)
     if prefs is None:
-        prefs = UserPreferences(user_id=user_id)
+        prefs = UserPreferences(
+            user_id=user_id,
+            theme="system",
+            senior_mode=False,
+            language="en",
+            notify_in_app=True,
+            notify_email_security=True,
+        )
         db.add(prefs)
     return prefs
 
@@ -366,3 +378,50 @@ async def update_profile(body: ProfileIn, user: Me, db: DB) -> Envelope[ProfileO
         prefs.avatar = body.avatar
     await db.commit()
     return ok(ProfileOut(display_name=prefs.display_name, avatar=prefs.avatar))
+
+
+class PreferencesOut(BaseModel):
+    notify_in_app: bool
+    notify_email_security: bool
+    language: str
+
+
+class PreferencesIn(BaseModel):
+    """Only the fields sent change (Settings centre, owner brief 2026-12-06)."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+    notify_in_app: bool | None = None
+    notify_email_security: bool | None = None
+    language: Literal["en", "hi", "mr", "bn", "ta", "te", "gu"] | None = None
+
+
+def _prefs_out(p: UserPreferences) -> PreferencesOut:
+    return PreferencesOut(
+        notify_in_app=p.notify_in_app,
+        notify_email_security=p.notify_email_security,
+        language=p.language,
+    )
+
+
+@router.get("/preferences", response_model=Envelope[PreferencesOut])
+async def get_preferences(user: Me, db: DB) -> Envelope[PreferencesOut]:
+    prefs = await _prefs(db, user.id)
+    await db.commit()
+    return ok(_prefs_out(prefs))
+
+
+@router.patch(
+    "/preferences",
+    response_model=Envelope[PreferencesOut],
+    dependencies=[Depends(RateLimit("writes"))],
+)
+async def update_preferences(
+    body: PreferencesIn, user: Me, db: DB
+) -> Envelope[PreferencesOut]:
+    prefs = await _prefs(db, user.id)
+    for field in body.model_fields_set:
+        value = getattr(body, field)
+        if value is not None:
+            setattr(prefs, field, value)
+    await db.commit()
+    return ok(_prefs_out(prefs))
