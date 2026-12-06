@@ -3,6 +3,8 @@
 import { X } from "lucide-react";
 import { Dialog as D } from "radix-ui";
 import type { ReactNode } from "react";
+import { useLang } from "@/components/i18n/lang-context";
+import { toastTextFor } from "@/content/toast";
 import { cn } from "@/lib/cn";
 
 type DialogProps = {
@@ -26,6 +28,7 @@ export function Dialog({
   children,
   variant = "dialog",
 }: DialogProps) {
+  const lang = useLang();
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <D.Trigger asChild>{trigger}</D.Trigger>}
@@ -50,7 +53,7 @@ export function Dialog({
               )}
             </div>
             <D.Close
-              aria-label="Close"
+              aria-label={toastTextFor(lang).dismiss}
               className="-mt-1 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-ink-700 hover:bg-paper-sunken"
             >
               <X aria-hidden="true" className="size-5" />

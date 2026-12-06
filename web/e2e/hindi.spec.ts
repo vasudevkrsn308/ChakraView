@@ -15,10 +15,12 @@ test("language switch moves between English and Hindi on the same page", async (
     if (await menu.isVisible()) await menu.click();
   };
   await page.goto("/check?mode=link");
+  await page.waitForLoadState("networkidle");
   await openMenu("Open menu");
   await page.getByRole("combobox").filter({ visible: true }).first().selectOption("hi");
   await expect(page).toHaveURL(/\/hi\/check/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("कुछ संदिग्ध जाँचें");
+  await page.waitForLoadState("networkidle");
   await openMenu("मेन्यू खोलें");
   await page.getByRole("combobox").filter({ visible: true }).first().selectOption("en");
   await expect(page).toHaveURL(/\/check/);

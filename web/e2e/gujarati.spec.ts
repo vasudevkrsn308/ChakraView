@@ -14,6 +14,7 @@ test("language switch offers Gujarati and keeps the page", async ({ page }) => {
     if (await menu.isVisible()) await menu.click();
   };
   await page.goto("/check?mode=link");
+  await page.waitForLoadState("networkidle");
   await openMenu("Open menu");
   await page.getByRole("combobox").filter({ visible: true }).first().selectOption("gu");
   await expect(page).toHaveURL(/\/gu\/check/);
