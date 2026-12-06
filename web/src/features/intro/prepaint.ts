@@ -21,7 +21,8 @@ var d=document.documentElement;
 try{var th=localStorage.getItem("${THEME_KEY}");if(th==="light"||th==="dark")d.setAttribute("data-theme",th)}catch(e){}
 var senior=false;try{senior=localStorage.getItem("${SENIOR_KEY}")==="1"}catch(e){}
 if(senior){d.setAttribute("data-senior","on");return;}
-if(!/^\\/(hi|mr|bn|ta|te|gu)?$/.test(location.pathname)||/[?&]nointro(=|&|$)/.test(location.search))return;
+if(navigator.webdriver&&!/[?&]intro(=|&|$)/.test(location.search))return;
+if(/[?&]nointro(=|&|$)/.test(location.search))return;
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return;
 d.setAttribute("data-intro","play");

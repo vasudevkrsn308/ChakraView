@@ -28,6 +28,16 @@ const PAGE: [string, keyof ReturnType<typeof tourFor>["pages"]][] = [
   ["/dashboard/notifications", "notifications"], ["/dashboard", "overview"], ["/settings", "settings"], ["/profile", "profile"],
 ]; // prettier-ignore
 
+/** Put the guide beside the highlighted element: below it if there is room, else above; kept on screen. */
+function place(b: DOMRect): React.CSSProperties {
+  const W = 336;
+  const H = 240;
+  const left = Math.min(Math.max(12, b.left), window.innerWidth - W - 12);
+  const below = b.bottom + 16 + H < window.innerHeight;
+  const top = below ? b.bottom + 16 : Math.max(12, b.top - H - 16);
+  return { left, top };
+}
+
 /** Chakra, the robot guide: workspace tour (back/next/skip/restart) and help for the current page. */
 export function RobotGuide() {
   const t = tourFor(useLang());
@@ -39,8 +49,8 @@ export function RobotGuide() {
   // First visit to the workspace: start the tour once.
   useEffect(() => {
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       // Not under automated browsers (tests drive the pages themselves).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (!localStorage.getItem(KEY) && !navigator.webdriver) setStep(0);
     } catch {
       /* storage blocked */
@@ -84,7 +94,12 @@ export function RobotGuide() {
           style={{ left: box.left - 6, top: box.top - 6, width: box.width + 12, height: box.height + 12, boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.45)" }}
         />
       )}
-      <div className="fixed right-4 bottom-24 z-[56] flex flex-col items-end gap-3 lg:bottom-6">
+      <motion.div
+        className={box && s ? "fixed z-[56] flex flex-col items-start gap-3" : "fixed right-4 bottom-24 z-[56] flex flex-col items-end gap-3 lg:bottom-6"}
+        style={box && s ? place(box) : undefined}
+        layout
+        transition={{ type: "spring", stiffness: 260, damping: 26 }}
+      >
         <AnimatePresence>
           {(text || help) && (
             <motion.div
@@ -133,7 +148,7 @@ export function RobotGuide() {
         >
           <AvatarArt id="bot-6" />
         </motion.button>
-      </div>
+      </motion.div>
     </>
   );
 }

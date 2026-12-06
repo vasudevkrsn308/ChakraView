@@ -4,7 +4,7 @@ const SEEN_KEY = "cv.intro.seen";
 
 test.describe("logo intro (DESIGN.md §3)", () => {
   test("plays the real video, hands focus to the page, and again on every refresh", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?intro");
     const overlay = page.getByTestId("intro-overlay");
     await expect(overlay).toBeVisible();
     await expect(page.locator("#page")).toHaveAttribute("inert", "");
@@ -44,7 +44,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
   });
 
   test("there is no Skip control and keys don't end it early (owner decision 2026-12-06)", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?intro");
     const overlay = page.getByTestId("intro-overlay");
     await expect(overlay).toBeVisible();
     await expect(overlay.getByRole("button")).toHaveCount(0);
@@ -61,7 +61,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
 
   test("reduced motion skips the intro entirely", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/?intro");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByTestId("intro-overlay")).toBeHidden();
   });
@@ -74,7 +74,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
 
   test("falls back to the static mark when the video fails to load", async ({ page }) => {
     await page.route(/\/brand\/intro[^/]*\.(mp4|webm)$/, (route) => route.abort());
-    await page.goto("/");
+    await page.goto("/?intro");
     // The static mark replaces the video (it shows briefly, then the page takes over).
     await expect(page.getByTestId("intro-fallback")).toBeAttached();
     await expect(page.getByTestId("intro-video")).toHaveCount(0);
@@ -84,7 +84,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
   });
 
   test("small screens get the light 720p video, wide screens the original", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?intro");
     const src = await page.getByTestId("intro-video").evaluate(async (v: HTMLVideoElement) => {
       for (let i = 0; i < 50 && !v.currentSrc; i++) await new Promise((r) => setTimeout(r, 100));
       return v.currentSrc;

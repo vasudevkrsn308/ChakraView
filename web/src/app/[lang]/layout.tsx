@@ -7,6 +7,8 @@ import {
 import localFont from "next/font/local";
 import { LangProvider } from "@/components/i18n/lang-context";
 import { ToastProvider } from "@/components/ui/toast";
+import { IntroOverlay } from "@/features/intro/intro-overlay";
+import { GetStarted } from "@/features/get-started/get-started";
 import { HTML_LANG, isLang, LANGS, OG_LOCALE } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { INTRO_PREPAINT_SCRIPT } from "@/features/intro/prepaint";
@@ -122,6 +124,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <a href="#main" className="skip-link">
             {t.skipLink}
           </a>
+          {/* Intro + Get started on every full page load (owner, 2026-12-06). */}
+          <IntroOverlay />
+          <GetStarted />
           <ToastProvider>
             {children}
           </ToastProvider>

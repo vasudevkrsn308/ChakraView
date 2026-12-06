@@ -55,7 +55,7 @@ export function GetStarted() {
     setShow(false);
     const page = document.getElementById("page");
     page?.removeAttribute("inert");
-    page?.querySelector<HTMLElement>("h1")?.focus();
+    (page ?? document).querySelector<HTMLElement>("main h1, h1")?.focus();
   };
 
   const word = "CHAKRAVIEW";

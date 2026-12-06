@@ -7,8 +7,6 @@ import { TextReveal } from "@/components/ui/text-reveal";
 import { RobotMascot } from "@/features/mascot/robot-mascot";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { IntroOverlay } from "@/features/intro/intro-overlay";
-import { GetStarted } from "@/features/get-started/get-started";
 import { HeroBackdrop, HeroTitle } from "@/features/landing/hero-effects";
 import { landingFor } from "@/content/landing";
 import { AccountBand, Faq, PrivacyFacts, ResultPreview } from "@/features/landing/sections";
@@ -33,8 +31,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const landing = landingFor(lang);
   return (
     <>
-      <IntroOverlay />
-      <GetStarted />
       <div id="page" className="paper-grain flex min-h-dvh flex-col">
         <div className="reveal" style={reveal(0)}>
           <SiteHeader />
