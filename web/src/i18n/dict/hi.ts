@@ -38,6 +38,8 @@ export const hi: Dict = {
     workspace: "वर्कस्पेस",
     tools: "सुरक्षा टूल",
     account: "अकाउंट",
+    stats: "आँकड़े",
+    profile: "प्रोफ़ाइल",
     history: "जाँच इतिहास",
     overview: "सार",
     scam: "स्कैम की पहचान",

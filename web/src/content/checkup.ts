@@ -506,3 +506,30 @@ export function scoreOf(answers: Record<string, CheckupAnswer>): number {
 export function bandOf(score: number): "good" | "fair" | "weak" {
   return score >= 85 ? "good" : score >= 55 ? "fair" : "weak";
 }
+
+export const CHECKUP_GROUPS: GroupId[] = ["phone", "accounts", "money", "calls", "happened"];
+export type CheckupGroup = GroupId;
+
+/** Per-area habit scores 0–100, same weighting as scoreOf. */
+export function groupScoresOf(answers: Record<string, CheckupAnswer>): Record<GroupId, number> {
+  const out = {} as Record<GroupId, number>;
+  for (const g of CHECKUP_GROUPS) {
+    const qs = BASE.filter((q) => q.group === g);
+    const max = qs.reduce((n, q) => n + q.weight, 0);
+    const got = qs.reduce((n, q) => n + (answers[q.id] === "yes" ? q.weight : 0), 0);
+    out[g] = max ? Math.round((got / max) * 100) : 0;
+  }
+  return out;
+}
+
+/** Area names in each language, for charts. */
+export function groupNamesFor(lang: Lang): Record<GroupId, string> {
+  return TEXT[lang].groups;
+}
+
+/**
+ * The last checkup result, kept on this device only (owner rule: answers never leave the device).
+ * Only the scores are stored, never the individual answers.
+ */
+export const CHECKUP_RESULT_KEY = "cv.checkup.result";
+export type CheckupResult = { score: number; groups: Record<GroupId, number>; at: string };

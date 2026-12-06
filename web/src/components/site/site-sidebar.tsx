@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpen, ChevronDown, GraduationCap, History, House, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, Siren, Wrench, type LucideIcon,
+  BookOpen, ChartColumn, ChevronDown, GraduationCap, History, House, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, Siren, UserRound, Wrench, type LucideIcon,
 } from "lucide-react"; // prettier-ignore
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -107,6 +107,8 @@ export function SiteSidebar({ pathname }: { pathname: string }) {
                   {auth.status === "signed_in" && item("/dashboard", t.app.overview, LayoutDashboard, true)}
                   {NAV.map((n) => item(n.href, t.nav[n.key], ICONS[n.key], true))}
                   {auth.status === "signed_in" && item("/dashboard/history", t.app.history, History, true)}
+                  {auth.status === "signed_in" && item("/dashboard/stats", t.app.stats, ChartColumn, true)}
+                  {auth.status === "signed_in" && item("/profile", t.app.profile, UserRound, true)}
                   {auth.status === "signed_in" && item("/settings", t.header.settings, Settings, true)}
                   {auth.status === "signed_out" && <li className="px-5 py-2 text-xs text-ink-500">{s.signInHint}</li>}
                 </motion.ul>

@@ -317,13 +317,19 @@ async def delete_me(body: DeleteMeIn, user: Me, request: Request, db: DB) -> Res
     return out
 
 
+# Built-in illustrated avatars (web/src/features/profile/avatars.tsx). No photo uploads.
+AVATARS = tuple(f"bot-{i}" for i in range(1, 13))
+
+
 class ProfileOut(BaseModel):
     display_name: str | None
+    avatar: str | None = None
 
 
 class ProfileIn(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
     display_name: str | None = Field(default=None, max_length=60, pattern=r"^[^<>\x00-\x1f]*$")
+    avatar: str | None = Field(default=None, max_length=24)
 
 
 async def _prefs(db: AsyncSession, user_id: Any) -> UserPreferences:
@@ -337,14 +343,26 @@ async def _prefs(db: AsyncSession, user_id: Any) -> UserPreferences:
 @router.get("/profile", response_model=Envelope[ProfileOut])
 async def get_profile(user: Me, db: DB) -> Envelope[ProfileOut]:
     prefs = await db.get(UserPreferences, user.id)
-    return ok(ProfileOut(display_name=prefs.display_name if prefs else None))
+    return ok(
+        ProfileOut(
+            display_name=prefs.display_name if prefs else None,
+            avatar=prefs.avatar if prefs else None,
+        )
+    )
 
 
 @router.patch(
     "/profile", response_model=Envelope[ProfileOut], dependencies=[Depends(RateLimit("writes"))]
 )
 async def update_profile(body: ProfileIn, user: Me, db: DB) -> Envelope[ProfileOut]:
+    if body.avatar is not None and body.avatar not in AVATARS:
+        raise AppError(
+            "VALIDATION_ERROR", 422, fields=[{"field": "avatar", "issue": "unknown"}]
+        )
     prefs = await _prefs(db, user.id)
-    prefs.display_name = body.display_name or None
+    if "display_name" in body.model_fields_set:
+        prefs.display_name = body.display_name or None
+    if "avatar" in body.model_fields_set:
+        prefs.avatar = body.avatar
     await db.commit()
-    return ok(ProfileOut(display_name=prefs.display_name))
+    return ok(ProfileOut(display_name=prefs.display_name, avatar=prefs.avatar))

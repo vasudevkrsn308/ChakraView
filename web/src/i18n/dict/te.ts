@@ -36,6 +36,8 @@ export const te: Dict = {
     workspace: "వర్క్‌స్పేస్",
     tools: "భద్రతా టూల్స్",
     account: "ఖాతా",
+    stats: "గణాంకాలు",
+    profile: "ప్రొఫైల్",
     history: "తనిఖీల చరిత్ర",
     overview: "సారాంశం",
     scam: "మోసాల గుర్తింపు",

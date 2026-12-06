@@ -62,7 +62,7 @@ Index: `(user_id)`, `(absolute_expires_at)` for cleanup job.
 Index `(user_id, purpose)`.
 
 ### user_preferences
-`user_id uuid PK FK CASCADE · theme text CHECK in ('system','light','dark') · senior_mode bool · language text default 'en' · display_name varchar(60) null (migration 0004, shown only to the owner) · notify_in_app bool default true · notify_email_security bool default true · updated_at`
+`user_id uuid PK FK CASCADE · theme text CHECK in ('system','light','dark') · senior_mode bool · language text default 'en' · display_name varchar(60) null (migration 0004, shown only to the owner) · avatar varchar(24) null (migration 0005: id of a built-in avatar bot-1…bot-12, no uploads) · notify_in_app bool default true · notify_email_security bool default true · updated_at`
 
 ### scan_records  (metadata of every analysis by a signed-in user)
 | Column | Type | Notes |

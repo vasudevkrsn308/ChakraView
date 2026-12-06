@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/i18n/lang-context";
 import { useDict } from "@/components/i18n/use-dict";
-import { bandOf, checkupFor, scoreOf, type CheckupAnswer } from "@/content/checkup";
+import { bandOf, CHECKUP_RESULT_KEY, checkupFor, groupScoresOf, scoreOf, type CheckupAnswer, type CheckupResult } from "@/content/checkup";
 import { cn } from "@/lib/cn";
 
 const CHOICES: CheckupAnswer[] = ["yes", "no", "unsure"];
@@ -30,6 +30,13 @@ export function Checkup() {
 
   const finish = () => {
     setDone(true);
+    // Keep only the scores on this device for the Stats page; answers are not stored.
+    try {
+      const result: CheckupResult = { score: scoreOf(answers), groups: groupScoresOf(answers), at: new Date().toISOString() };
+      localStorage.setItem(CHECKUP_RESULT_KEY, JSON.stringify(result));
+    } catch {
+      /* storage blocked: nothing to keep */
+    }
     window.requestAnimationFrame(() => resultRef.current?.focus());
   };
   const restart = () => {

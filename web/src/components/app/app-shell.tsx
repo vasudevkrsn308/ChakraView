@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ChevronsLeft, ChevronsRight, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy, LogOut, Menu, Search,
+  ChartColumn, ChevronsLeft, ChevronsRight, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy, LogOut, Menu, Search,
   Settings, ShieldCheck, UserRound,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
@@ -19,6 +19,7 @@ import { RequireAuth } from "@/features/auth/require-auth";
 import { signOut, useAuth } from "@/features/auth/session";
 import { ThemeToggle } from "@/features/theme/theme-switch";
 import { NotificationsBell } from "./notifications-bell";
+import { Avatar, useProfile } from "@/features/profile/avatars";
 import type { Dict } from "@/i18n/dict";
 import { stripLang } from "@/i18n/config";
 import { cn } from "@/lib/cn";
@@ -28,7 +29,7 @@ import { cn } from "@/lib/cn";
  * language, theme and account menu; a drawer on small screens. Only real destinations are listed
  * (owner decision 2026-12-06: no modules without a working tool behind them).
  */
-type NavKey = "overview" | "history" | "scam" | "password" | "learning" | "help" | "settings";
+type NavKey = "overview" | "history" | "stats" | "profile" | "scam" | "password" | "learning" | "help" | "settings";
 type NavItem = { key: NavKey; href: string; icon: LucideIcon; match?: (p: string) => boolean };
 
 const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] = [
@@ -36,6 +37,7 @@ const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] =
     label: "workspace",
     items: [{ key: "overview", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/report") },
       { key: "history", href: "/dashboard/history", icon: History },
+      { key: "stats", href: "/dashboard/stats", icon: ChartColumn },
     ],
   },
   {
@@ -47,7 +49,7 @@ const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] =
       { key: "help", href: "/help", icon: LifeBuoy },
     ],
   },
-  { label: "account", items: [{ key: "settings", href: "/settings", icon: Settings }] },
+  { label: "account", items: [{ key: "profile", href: "/profile", icon: UserRound }, { key: "settings", href: "/settings", icon: Settings }] },
 ];
 const ALL = GROUPS.flatMap((g) => g.items);
 
@@ -207,15 +209,16 @@ function AccountMenu({ t }: { t: Dict["app"] }) {
   const router = useRouter();
   const lp = useLocalePath();
   const email = auth.user?.email ?? "";
+  const [profile] = useProfile(auth.status === "signed_in");
   return (
     <DM.Root>
       <DM.Trigger asChild>
         <button
           type="button"
           aria-label={t.accountMenu}
-          className="inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-ink-900 uppercase transition-colors hover:border-line-strong"
+          className="inline-flex size-10 items-center justify-center rounded-full transition-transform hover:scale-105"
         >
-          {email ? email[0] : <UserRound aria-hidden="true" className="size-5" />}
+          {email ? <Avatar avatar={profile?.avatar} name={profile?.display_name || email} className="size-10 text-sm" /> : <UserRound aria-hidden="true" className="size-5" />}
         </button>
       </DM.Trigger>
       <DM.Portal>
@@ -226,6 +229,12 @@ function AccountMenu({ t }: { t: Dict["app"] }) {
         >
           <div className="truncate px-3 py-2 font-mono text-sm text-ink-500">{email}</div>
           <DM.Separator className="my-1 h-px bg-line" />
+          <DM.Item asChild>
+            <Link href="/profile" className="flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-ink-900 outline-none data-[highlighted]:bg-paper-sunken">
+              <UserRound aria-hidden="true" className="size-4 text-ink-500" />
+              {t.profile}
+            </Link>
+          </DM.Item>
           <DM.Item asChild>
             <Link href="/settings" className="flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-ink-900 outline-none data-[highlighted]:bg-paper-sunken">
               <Settings aria-hidden="true" className="size-4 text-ink-500" />

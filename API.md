@@ -198,4 +198,4 @@ No webhooks in MVP.
 Signed-in only (401 otherwise); bucket `default`. Returns the caller's own data: `days` (30 IST days, counts per danger/caution/clear/unknown), `by_kind` (url/message/qr/call, last 30 days), `alerts` (≤20 critical/high results from the last 90 days, `report_id` if saved), `account_events` (last 12 audit events). Stores nothing new.
 
 ### GET /me/profile · PATCH /me/profile
-Signed-in only (401). PATCH bucket `writes`. Body `{display_name: string ≤ 60, no < > or control characters | null}` (strict; 422 otherwise). Empty string clears it. Shown only to the owner.
+Signed-in only (401). PATCH bucket `writes`. Body (strict, both optional, only the fields sent change): `display_name: string ≤ 60, no < > or control characters | null` (empty clears it) and `avatar: "bot-1"…"bot-12" | null` (built-in avatars only; anything else is 422). Shown only to the owner.
