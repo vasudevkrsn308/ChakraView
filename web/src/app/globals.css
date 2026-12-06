@@ -353,6 +353,13 @@ h2,
   body:has(.site-sidebar[data-collapsed="true"]) {
     padding-left: 72px;
   }
+  /* The landing dock centres over the content, not under the sidebar. */
+  body:has(.site-sidebar) .landing-dock {
+    padding-left: 15rem;
+  }
+  body:has(.site-sidebar[data-collapsed="true"]) .landing-dock {
+    padding-left: 72px;
+  }
 }
 
 /* Pop-up alerts (components/ui/toast.tsx). */
