@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpen, ChartColumn, ChevronDown, GraduationCap, History, House, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, Siren, UserRound, Wrench, type LucideIcon,
+  BookOpen, ChartColumn, ChevronDown, ChevronsLeft, ChevronsRight, GraduationCap, History, House, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, Siren, UserRound, Wrench, type LucideIcon,
 } from "lucide-react"; // prettier-ignore
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -11,7 +11,9 @@ import { useDict } from "@/components/i18n/use-dict";
 import { sidebarFor } from "@/content/sidebar";
 import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
-import { Logo } from "@/components/brand/logo";
+import { Logo, Mark } from "@/components/brand/logo";
+import { Tooltip } from "@/components/ui/tooltip";
+import { useCollapsed, writeCollapsed } from "@/components/app/sidebar-state";
 import { NAV } from "./site-header";
 
 const ICONS: Record<(typeof NAV)[number]["key"], LucideIcon> = {
@@ -33,6 +35,7 @@ export function SiteSidebar({ pathname }: { pathname: string }) {
   const s = sidebarFor(useLang());
   const auth = useAuth();
   const reduce = useReducedMotion();
+  const collapsed = useCollapsed();
   const onFeature = pathname !== "/";
   const [open, setOpen] = useState(onFeature);
 
@@ -51,35 +54,58 @@ export function SiteSidebar({ pathname }: { pathname: string }) {
   };
 
   const item = (href: string, label: string, Icon: LucideIcon, nested = false) => {
+    nested = nested && !collapsed;
     const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-    return (
-      <li key={href}>
+    const link = (
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
+          aria-label={collapsed ? label : undefined}
           className={cn(
             "relative flex min-h-10 items-center gap-3 rounded-[var(--radius-control)] px-3 py-2 text-[0.9375rem] leading-snug font-medium transition-colors",
+            collapsed && "justify-center px-0",
             nested && "pl-5 text-sm",
             active ? "bg-surface text-ink-900 shadow-[var(--shadow-card)]" : "text-ink-700 hover:bg-surface hover:text-ink-900",
           )}
         >
           <Icon aria-hidden="true" className="size-[18px] shrink-0 text-ink-500" />
-          <span className="min-w-0">{label}</span>
+          {!collapsed && <span className="min-w-0">{label}</span>}
         </Link>
-      </li>
     );
+    return <li key={href}>{collapsed ? <Tooltip side="right" content={label}>{link}</Tooltip> : link}</li>;
   };
+  const features = [
+    ...(auth.status === "signed_in" ? [item("/dashboard", t.app.overview, LayoutDashboard, true)] : []),
+    ...NAV.map((n) => item(n.href, t.nav[n.key], ICONS[n.key], true)),
+    ...(auth.status === "signed_in"
+      ? [
+          item("/dashboard/history", t.app.history, History, true),
+          item("/dashboard/stats", t.app.stats, ChartColumn, true),
+          item("/profile", t.app.profile, UserRound, true),
+          item("/settings", t.header.settings, Settings, true),
+        ]
+      : []),
+  ];
 
   return (
-    <aside className="site-sidebar fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-paper-sunken lg:flex">
-      <div className="flex h-16 shrink-0 items-center border-b border-line px-5">
+    <aside
+      data-collapsed={collapsed ? "true" : "false"}
+      className={cn(
+        "site-sidebar fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-line bg-paper-sunken transition-[width] duration-200 ease-[var(--ease-standard)] lg:flex",
+        collapsed ? "w-[72px]" : "w-60",
+      )}
+    >
+      <div className={cn("flex h-16 shrink-0 items-center border-b border-line", collapsed ? "justify-center" : "px-5")}>
         <Link href="/" aria-label={t.header.home} className="rounded-sm">
-          <Logo height={28} />
+          {collapsed ? <Mark height={28} /> : <Logo height={28} />}
         </Link>
       </div>
       <nav aria-label={t.header.mainNav} className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="flex flex-col gap-1">
           {item("/", s.home, House)}
+          {collapsed ? (
+            features
+          ) : (
           <li>
             <button
               type="button"
@@ -104,19 +130,27 @@ export function SiteSidebar({ pathname }: { pathname: string }) {
                   transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
                   className="mt-1 flex flex-col gap-1 overflow-hidden border-l border-line pl-1 ml-5"
                 >
-                  {auth.status === "signed_in" && item("/dashboard", t.app.overview, LayoutDashboard, true)}
-                  {NAV.map((n) => item(n.href, t.nav[n.key], ICONS[n.key], true))}
-                  {auth.status === "signed_in" && item("/dashboard/history", t.app.history, History, true)}
-                  {auth.status === "signed_in" && item("/dashboard/stats", t.app.stats, ChartColumn, true)}
-                  {auth.status === "signed_in" && item("/profile", t.app.profile, UserRound, true)}
-                  {auth.status === "signed_in" && item("/settings", t.header.settings, Settings, true)}
+                  {features}
                   {auth.status === "signed_out" && <li className="px-5 py-2 text-xs text-ink-500">{s.signInHint}</li>}
                 </motion.ul>
               )}
             </AnimatePresence>
           </li>
+          )}
         </ul>
       </nav>
+      <div className={cn("border-t border-line p-3", collapsed && "flex justify-center")}>
+        <button
+          type="button"
+          onClick={() => writeCollapsed(!collapsed)}
+          aria-label={collapsed ? t.app.expand : t.app.collapse}
+          title={collapsed ? t.app.expand : t.app.collapse}
+          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-sm text-ink-500 transition-colors hover:bg-surface hover:text-ink-900"
+        >
+          {collapsed ? <ChevronsRight aria-hidden="true" className="size-4" /> : <ChevronsLeft aria-hidden="true" className="size-4" />}
+          {!collapsed && t.app.collapse}
+        </button>
+      </div>
     </aside>
   );
 }

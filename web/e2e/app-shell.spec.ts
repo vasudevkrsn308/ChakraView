@@ -30,7 +30,7 @@ test("sidebar, search and account menu work on desktop", async ({ page, isMobile
 
   // Ctrl+K search jumps to a destination.
   await page.keyboard.press("Control+k");
-  await page.getByRole("textbox", { name: "Search pages and tools…" }).fill("sett");
+  await page.getByRole("combobox", { name: "Search pages and tools…" }).fill("sett");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings$/);
   await expect(nav.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");

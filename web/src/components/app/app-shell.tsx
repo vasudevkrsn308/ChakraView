@@ -1,17 +1,18 @@
 "use client";
 
 import {
-  ChartColumn, ChevronsLeft, ChevronsRight, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy, LogOut, Menu, Search,
-  Settings, ShieldCheck, UserRound,
+  Bell, ChartColumn, ChevronsLeft, ChevronsRight, FileText, FolderKanban, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy,
+  Link2, LogOut, Menu, MessageSquareText, Phone, QrCode, Settings, UserRound,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import { DropdownMenu as DM } from "radix-ui";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Logo, Mark } from "@/components/brand/logo";
 import Link from "@/components/i18n/link";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
-import { useLocalePath } from "@/components/i18n/lang-context";
+import { useLang, useLocalePath } from "@/components/i18n/lang-context";
+import { checkPagesFor, type CheckPagesText } from "@/content/check-pages";
 import { useDict } from "@/components/i18n/use-dict";
 import { Dialog } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -19,6 +20,8 @@ import { RequireAuth } from "@/features/auth/require-auth";
 import { signOut, useAuth } from "@/features/auth/session";
 import { ThemeToggle } from "@/features/theme/theme-switch";
 import { NotificationsBell } from "./notifications-bell";
+import { GlobalSearch } from "./global-search";
+import { useCollapsed, writeCollapsed } from "./sidebar-state";
 import { Avatar, useProfile } from "@/features/profile/avatars";
 import type { Dict } from "@/i18n/dict";
 import { stripLang } from "@/i18n/config";
@@ -29,64 +32,48 @@ import { cn } from "@/lib/cn";
  * language, theme and account menu; a drawer on small screens. Only real destinations are listed
  * (owner decision 2026-12-06: no modules without a working tool behind them).
  */
-type NavKey = "overview" | "history" | "stats" | "profile" | "scam" | "password" | "learning" | "help" | "settings";
-type NavItem = { key: NavKey; href: string; icon: LucideIcon; match?: (p: string) => boolean };
+type NavItem = { id: string; href: string; icon: LucideIcon; label: (t: Dict["app"], c: CheckPagesText) => string; match?: (p: string) => boolean };
 
 const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] = [
   {
     label: "workspace",
-    items: [{ key: "overview", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/report") },
-      { key: "history", href: "/dashboard/history", icon: History },
-      { key: "stats", href: "/dashboard/stats", icon: ChartColumn },
+    items: [
+      { id: "overview", href: "/dashboard", icon: LayoutDashboard, label: (t) => t.overview, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/report?") },
+      { id: "analytics", href: "/dashboard/stats", icon: ChartColumn, label: (t) => t.stats },
+      { id: "workspace", href: "/dashboard/workspace", icon: FolderKanban, label: (t) => t.myWorkspace },
+      { id: "reports", href: "/dashboard/reports", icon: FileText, label: (t) => t.reports, match: (p) => p.startsWith("/dashboard/reports") || p.startsWith("/dashboard/report") },
+      { id: "history", href: "/dashboard/history", icon: History, label: (t) => t.history },
+      { id: "notifications", href: "/dashboard/notifications", icon: Bell, label: (t) => t.notifications },
     ],
   },
   {
     label: "tools",
     items: [
-      { key: "scam", href: "/check", icon: ShieldCheck },
-      { key: "password", href: "/tools/password", icon: KeyRound },
-      { key: "learning", href: "/learn", icon: GraduationCap },
-      { key: "help", href: "/help", icon: LifeBuoy },
+      { id: "link", href: "/check/link", icon: Link2, label: (_, c) => c.pages.link.title },
+      { id: "message", href: "/check/message", icon: MessageSquareText, label: (_, c) => c.pages.message.title },
+      { id: "qr", href: "/check/qr", icon: QrCode, label: (_, c) => c.pages.qr.title },
+      { id: "call", href: "/check/call", icon: Phone, label: (_, c) => c.pages.call.title },
+      { id: "password", href: "/tools/password", icon: KeyRound, label: (t) => t.password },
+      { id: "learning", href: "/learn", icon: GraduationCap, label: (t) => t.learning },
+      { id: "help", href: "/help", icon: LifeBuoy, label: (t) => t.help },
     ],
   },
-  { label: "account", items: [{ key: "profile", href: "/profile", icon: UserRound }, { key: "settings", href: "/settings", icon: Settings }] },
+  {
+    label: "account",
+    items: [
+      { id: "profile", href: "/profile", icon: UserRound, label: (t) => t.profile },
+      { id: "settings", href: "/settings", icon: Settings, label: (t) => t.settings },
+    ],
+  },
 ];
 const ALL = GROUPS.flatMap((g) => g.items);
-
-const COLLAPSE_KEY = "cv.sidebar.collapsed";
-const listeners = new Set<() => void>();
-function readCollapsed(): boolean {
-  try {
-    return localStorage.getItem(COLLAPSE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeCollapsed(v: boolean) {
-  try {
-    if (v) localStorage.setItem(COLLAPSE_KEY, "1");
-    else localStorage.removeItem(COLLAPSE_KEY);
-  } catch {
-    /* storage blocked: still toggles for this page */
-  }
-  listeners.forEach((l) => l());
-}
-function useCollapsed(): boolean {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    readCollapsed,
-    () => false,
-  );
-}
 
 function isActive(item: NavItem, path: string): boolean {
   return item.match ? item.match(path) : path === item.href || path.startsWith(`${item.href}/`);
 }
 
 function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: string; collapsed: boolean; onNavigate?: () => void }) {
+  const c = checkPagesFor(useLang());
   return (
     <nav aria-label={t.navLabel} className="flex flex-col gap-6">
       {GROUPS.map((g) => (
@@ -96,12 +83,13 @@ function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: str
             {g.items.map((item) => {
               const active = isActive(item, path);
               const Icon = item.icon;
+              const label = item.label(t, c);
               const link = (
                 <Link
                   href={item.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  aria-label={collapsed ? t[item.key] : undefined}
+                  aria-label={collapsed ? label : undefined}
                   className={cn(
                     "relative flex h-9 items-center gap-3 rounded-[var(--radius-control)] px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors",
                     collapsed && "justify-center px-0",
@@ -112,10 +100,10 @@ function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: str
                 >
                   {active && <span aria-hidden="true" className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-brand" />}
                   <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", active ? "text-brand" : "text-ink-500")} strokeWidth={1.75} />
-                  {!collapsed && t[item.key]}
+                  {!collapsed && <span className="truncate">{label}</span>}
                 </Link>
               );
-              return <li key={item.key}>{collapsed ? <Tooltip content={t[item.key]}>{link}</Tooltip> : link}</li>;
+              return <li key={item.id}>{collapsed ? <Tooltip side="right" content={label}>{link}</Tooltip> : link}</li>;
             })}
           </ul>
         </div>
@@ -124,84 +112,10 @@ function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: str
   );
 }
 
-/** Ctrl/⌘+K palette: jump to any page or tool. */
 function CommandSearch({ t }: { t: Dict["app"] }) {
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const router = useRouter();
-  const lp = useLocalePath();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-  const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return ALL.filter((i) => !needle || t[i.key].toLowerCase().includes(needle));
-  }, [q, t]);
-  const go = (href: string) => {
-    setOpen(false);
-    setQ("");
-    router.push(lp(href));
-  };
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        setOpen(o);
-        if (!o) setQ("");
-      }}
-      title={t.search}
-      trigger={
-        <button
-          type="button"
-          className="inline-flex h-10 w-full max-w-xs items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-[0.9375rem] text-ink-500 transition-colors hover:border-line-strong hover:text-ink-700"
-        >
-          <Search aria-hidden="true" className="size-4" />
-          <span className="flex-1 text-left">{t.search}</span>
-          <kbd className="hidden rounded border border-line px-1.5 font-mono text-xs text-ink-500 sm:inline">{t.shortcut}</kbd>
-        </button>
-      }
-    >
-      <input
-        autoFocus
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && results[0]) go(results[0].href);
-        }}
-        aria-label={t.searchPlaceholder}
-        placeholder={t.searchPlaceholder}
-        className="h-11 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-ink-900"
-      />
-      {results.length === 0 ? (
-        <p className="text-ink-500">{t.noResults}</p>
-      ) : (
-        <ul className="flex flex-col gap-0.5">
-          {results.map((i) => {
-            const Icon = i.icon;
-            return (
-              <li key={i.key}>
-                <button
-                  type="button"
-                  onClick={() => go(i.href)}
-                  className="flex h-10 w-full items-center gap-3 rounded-[var(--radius-control)] px-3 text-left text-ink-900 hover:bg-paper-sunken focus-visible:bg-paper-sunken"
-                >
-                  <Icon aria-hidden="true" className="size-4 text-ink-500" />
-                  {t[i.key]}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Dialog>
-  );
+  const c = checkPagesFor(useLang());
+  const pages = ALL.map((i) => ({ label: i.label(t, c), href: i.href, icon: i.icon }));
+  return <GlobalSearch pages={pages} />;
 }
 
 function AccountMenu({ t }: { t: Dict["app"] }) {

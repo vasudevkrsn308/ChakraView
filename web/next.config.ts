@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Branded 404 for addresses that match no route (app/global-not-found.tsx).
   experimental: { globalNotFound: true },
+  // Dev-only badge: keep it off the sidebar's collapse button (bottom-left).
+  devIndicators: { position: "bottom-right" },
   partialPrefetching: true,
   poweredByHeader: false,
   turbopack: {
