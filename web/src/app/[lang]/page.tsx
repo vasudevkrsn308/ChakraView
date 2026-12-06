@@ -37,6 +37,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
 
         <main id="main" className="flex-1">
+          <div className="bg-[var(--hero-tint)]">
           <section className="mx-auto grid max-w-[var(--content-max)] items-center gap-12 px-[var(--gutter)] pt-14 pb-16 lg:grid-cols-12 lg:pt-20">
             <div className="lg:col-span-7">
               <p className="reveal text-sm font-medium text-brand" style={reveal(1)}>
@@ -73,6 +74,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               <Mark height={360} />
             </div>
           </section>
+          </div>
 
           <section
             aria-labelledby="checks-heading"

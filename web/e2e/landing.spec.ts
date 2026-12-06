@@ -9,6 +9,10 @@ test("FAQ answers open and close with the keyboard", async ({ page }) => {
   const q = page.getByText("Do I need an account?");
   const answer = page.getByText("No. An account adds your security overview");
   await expect(answer).toBeHidden();
+  // Topics are closed rows; open "Accounts and sign-in" first, then the question inside it.
+  await page.locator("#faq summary", { hasText: "Accounts and sign-in" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(q).toBeVisible();
   await q.focus();
   await page.keyboard.press("Enter");
   await expect(answer).toBeVisible();

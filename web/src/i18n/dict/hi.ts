@@ -19,7 +19,7 @@ export const hi: Dict = {
     check: "कुछ जाँचें",
     tools: "टूल्स",
     learn: "सीखें",
-    guides: "गाइड",
+    guides: "सुरक्षा गाइड",
     alerts: "स्कैम अलर्ट",
     help: "अभी मदद लें",
     about: "हमारे बारे में",

@@ -17,7 +17,7 @@ export const mr: Dict = {
     check: "काहीतरी तपासा",
     tools: "टूल्स",
     learn: "शिका",
-    guides: "मार्गदर्शक",
+    guides: "सुरक्षा मार्गदर्शक",
     alerts: "स्कॅम अलर्ट",
     help: "आत्ता मदत घ्या",
     about: "आमच्याबद्दल",

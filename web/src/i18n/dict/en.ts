@@ -12,7 +12,7 @@ export const en = {
     check: "Check something",
     tools: "Tools",
     learn: "Learn",
-    guides: "Guides",
+    guides: "Safety guides",
     alerts: "Scam alerts",
     help: "Get help now",
     about: "About",

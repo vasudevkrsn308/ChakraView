@@ -11,7 +11,6 @@ import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useDict } from "@/components/i18n/use-dict";
-import { useLang } from "@/components/i18n/lang-context";
 import { stripLang } from "@/i18n/config";
 import { ThemeChoiceGroup, ThemeToggle } from "@/features/theme/theme-switch";
 
@@ -22,7 +21,6 @@ export const NAV = [
   { href: "/guides", key: "guides" },
   { href: "/alerts", key: "alerts" },
   { href: "/help", key: "help" },
-  { href: "/about", key: "about" },
 ] as const;
 
 /** Public site header (DESIGN.md §6: 64 px desktop, menu sheet on mobile). */
@@ -31,9 +29,6 @@ export function SiteHeader() {
   // usePathname may include the language prefix; compare and build links on the bare path.
   const pathname = stripLang(usePathname());
   const [open, setOpen] = useState(false);
-  // Indian-language menu words are much longer than English ones; the full row only fits on very
-  // wide screens, so below that they stay in the menu sheet instead of wrapping inside their boxes.
-  const longNav = useLang() !== "en";
   const auth = useAuth();
   const account =
     auth.status === "signed_in"
@@ -42,12 +37,12 @@ export function SiteHeader() {
         ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: t.header.signIn }
         : null;
   return (
-    <header className="border-b border-line bg-paper">
+    <header className="relative z-10 border-b border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between gap-3 px-[var(--gutter)]">
         <Link href="/" aria-label={t.header.home} className="shrink-0 rounded-sm">
           <Logo height={32} />
         </Link>
-        <nav aria-label={t.header.mainNav} className={cn("hidden", longNav ? "min-[1700px]:block" : "xl:block")}>
+        <nav aria-label={t.header.mainNav} className={cn("hidden", "xl:block")}>
           <ul className="flex items-center">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -68,7 +63,7 @@ export function SiteHeader() {
             })}
           </ul>
         </nav>
-        <div className={cn("hidden min-w-28 shrink-0 items-center justify-end gap-2", longNav ? "min-[1700px]:flex" : "xl:flex")}>
+        <div className={cn("hidden min-w-28 shrink-0 items-center justify-end gap-2", "xl:flex")}>
           <LanguageSwitch />
           <ThemeToggle />
           <SeniorToggle />
@@ -92,7 +87,7 @@ export function SiteHeader() {
             </Link>
           )}
         </div>
-        <div className={cn("flex items-center gap-1", longNav ? "min-[1700px]:hidden" : "xl:hidden")}>
+        <div className={cn("flex items-center gap-1", "xl:hidden")}>
           <ThemeToggle />
           <Dialog
             open={open}

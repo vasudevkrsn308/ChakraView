@@ -17,7 +17,7 @@ export const bn: Dict = {
     check: "কিছু যাচাই করুন",
     tools: "টুলস",
     learn: "শিখুন",
-    guides: "গাইড",
+    guides: "নিরাপত্তা গাইড",
     alerts: "স্ক্যাম সতর্কতা",
     help: "এখনই সাহায্য নিন",
     about: "আমাদের সম্পর্কে",

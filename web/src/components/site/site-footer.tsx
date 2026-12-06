@@ -38,8 +38,6 @@ export function SiteFooter() {
         </div>
         <nav aria-label={t.navLabel} className="flex flex-col gap-2 text-sm">
           <h2 className="font-medium text-ink-900">ChakraView</h2>
-          <Link href="/guides" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.guides}</Link>
-          <Link href="/alerts" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.alerts}</Link>
           <Link href="/#faq" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.faq}</Link>
           <Link href="/about" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.about}</Link>
           <Link href="/privacy" className="w-fit text-ink-700 underline-offset-2 hover:underline">{t.privacy}</Link>

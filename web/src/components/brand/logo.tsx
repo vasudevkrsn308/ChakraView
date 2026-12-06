@@ -12,7 +12,7 @@ type MarkProps = {
 
 /**
  * The ChakraView mark: a vector trace of the owner-supplied artwork (approved 2026-12-04).
- * Colour comes from --logo-fill: oxblood on paper, paper on night surfaces. Never recolour otherwise.
+ * Colour comes from --logo-fill: the original oxblood in both themes (owner, 2026-12-06). Never recolour.
  */
 export function Mark({ height = 32, title, className }: MarkProps) {
   const h = Math.max(24, height);

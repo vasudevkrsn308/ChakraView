@@ -155,31 +155,34 @@ export function PrivacyFacts({ c }: { c: Landing["privacy"] }) {
 
 /** FAQ: native <details> (keyboard and screen-reader accessible without JS), grouped by topic. */
 export function Faq({ c }: { c: Landing["faq"] }) {
+  // Compact (owner, 2026-12-06): each topic is a closed row; questions open inside it.
   return (
     <section id="faq" aria-labelledby="faq-heading" className="border-t border-line bg-paper-sunken">
-      <div className="mx-auto grid max-w-[var(--content-max)] gap-10 px-[var(--gutter)] py-20 lg:grid-cols-12">
-        <h2 id="faq-heading" className="text-3xl text-ink-900 sm:text-[2.5rem] sm:leading-tight lg:col-span-4">
+      <div className="mx-auto grid max-w-[var(--content-max)] gap-6 px-[var(--gutter)] py-12 lg:grid-cols-12 lg:gap-10">
+        <h2 id="faq-heading" className="text-2xl text-ink-900 sm:text-3xl lg:col-span-4">
           {c.title}
         </h2>
-        <div className="flex flex-col gap-10 lg:col-span-8">
+        <div className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface lg:col-span-8">
           {c.categories.map((cat) => (
-            <div key={cat.name}>
-              <h3 className="text-sm font-medium tracking-wide text-ink-500">{cat.name}</h3>
-              <div className="mt-3 divide-y divide-line border-y border-line">
+            <details key={cat.name} className="faq-item group/cat">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-medium text-ink-900 hover:bg-paper-sunken [&::-webkit-details-marker]:hidden">
+                <span>
+                  {cat.name} <span className="text-sm font-normal text-ink-500">({cat.qa.length})</span>
+                </span>
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-500 transition-transform duration-200 group-open/cat:rotate-180" />
+              </summary>
+              <div className="divide-y divide-line border-t border-line px-4">
                 {cat.qa.map(([q, a]) => (
                   <details key={q} className="faq-item group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-medium text-ink-900 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-[0.9375rem] text-ink-900 [&::-webkit-details-marker]:hidden">
                       {q}
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="size-5 shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-180"
-                      />
+                      <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-500 transition-transform duration-200 group-open:rotate-180" />
                     </summary>
-                    <p className="pb-5 text-ink-700">{a}</p>
+                    <p className="pb-3 text-[0.9375rem] text-ink-700">{a}</p>
                   </details>
                 ))}
               </div>
-            </div>
+            </details>
           ))}
         </div>
       </div>

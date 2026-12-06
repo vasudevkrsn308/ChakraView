@@ -8,22 +8,22 @@
 
   /* Surfaces & text (light). V1 palette, owner-approved 2026-12-06 (UPGRADE_PLAN.md). The token
      names stay as before (paper/ink/brand) so components did not need to change. */
-  --paper-50: #f5f7fa; /* page background */
-  --paper-100: #edf1f5; /* secondary surface */
+  --paper-50: #f3f3f2; /* page background */
+  --paper-100: #e9e9e7; /* secondary surface */
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --ink-900: #17212d; /* primary text */
-  --ink-700: #334155;
-  --ink-500: #5b6b80; /* secondary text: 4.9:1 on the page background */
+  --line: #e0e0de;
+  --line-strong: #c9c9c6;
+  --ink-900: #1b1b1c; /* primary text */
+  --ink-700: #3d3d40;
+  --ink-500: #616165; /* secondary text: 4.9:1 on the page background */
 
-  /* Accents: blue primary (white text 5.3:1), teal secondary */
-  --brand-600: #1f6fa6;
-  --brand-700: #185a87;
-  --brand-100: #e3eff8;
+  /* Accents: no blue (owner, 2026-12-06). Near-black primary, teal secondary */
+  --brand-600: #1f1f21;
+  --brand-700: #000000;
+  --brand-100: #ececea;
   --accent-teal: #1b7a70;
-  --indigo-800: #1f2a44;
+  --indigo-800: #1f1f21;
   --on-indigo: #f6f3ee; /* text on indigo, same in both themes */
   --turmeric-500: #c98a1b; /* decorative only: never text */
   --logo-fill: #7a1e1e; /* DESIGN.md s.2: oxblood on paper */
@@ -38,7 +38,10 @@
   --risk-unknown: #57534e;
 
   /* Elevation */
-  --shadow-float: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px rgb(28 25 23 / 0.08);
+  --shadow-float: 0 1px 2px rgb(20 20 22 / 0.06), 0 8px 24px rgb(20 20 22 / 0.1);
+  /* Light theme depth: cards sit on the page with a soft, layered shadow (none in dark). */
+  --shadow-card: 0 1px 2px rgb(20 20 22 / 0.05), 0 4px 14px rgb(20 20 22 / 0.06);
+  --hero-tint: #ebebe9; /* calm grey band behind the hero, light theme only */
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -69,20 +72,21 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper-50: #0c1016;
-    --paper-100: #192431;
-    --surface: #141b24;
-    --surface-raised: #202b38;
-    --line: #293746;
-    --line-strong: #3a4b5e;
-    --ink-900: #f1f5f9;
-    --ink-700: #cbd5e1;
-    --ink-500: #aab7c5;
-    --brand-600: #4b9bd0;
-    --brand-700: #74b4de;
-    --brand-100: #15293b;
+    --paper-50: #0f0f10;
+    --paper-100: #1c1c1e;
+    --surface: #171718;
+    --surface-raised: #222224;
+    --line: #2e2e30;
+    --line-strong: #444447;
+    --ink-900: #f2f2f3;
+    --ink-700: #d2d2d4;
+    --ink-500: #a9a9ad;
+    --brand-600: #e8e8e9;
+    --brand-700: #ffffff;
+    --brand-100: #262628;
     --accent-teal: #36a99b;
-    --logo-fill: #f1f5f9;
+    --indigo-800: #202022;
+    --logo-fill: #7a1e1e;
     --risk-critical: #f97066;
     --risk-high: #fb8a5c;
     --risk-medium: #f5b547;
@@ -90,25 +94,28 @@
     --risk-none: #5cc8b0;
     --risk-unknown: #a8a29e;
     --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    --shadow-card: none;
+    --hero-tint: transparent;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper-50: #0c1016;
-  --paper-100: #192431;
-  --surface: #141b24;
-  --surface-raised: #202b38;
-  --line: #293746;
-  --line-strong: #3a4b5e;
-  --ink-900: #f1f5f9;
-  --ink-700: #cbd5e1;
-  --ink-500: #aab7c5;
-  --brand-600: #4b9bd0;
-  --brand-700: #74b4de;
-  --brand-100: #15293b;
+  --paper-50: #0f0f10;
+  --paper-100: #1c1c1e;
+  --surface: #171718;
+  --surface-raised: #222224;
+  --line: #2e2e30;
+  --line-strong: #444447;
+  --ink-900: #f2f2f3;
+  --ink-700: #d2d2d4;
+  --ink-500: #a9a9ad;
+  --brand-600: #e8e8e9;
+  --brand-700: #ffffff;
+  --brand-100: #262628;
   --accent-teal: #36a99b;
-  --logo-fill: #f1f5f9;
+  --indigo-800: #202022;
+  --logo-fill: #7a1e1e;
   --risk-critical: #f97066;
   --risk-high: #fb8a5c;
   --risk-medium: #f5b547;
@@ -116,4 +123,6 @@
   --risk-none: #5cc8b0;
   --risk-unknown: #a8a29e;
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-card: none;
+  --hero-tint: transparent;
 }

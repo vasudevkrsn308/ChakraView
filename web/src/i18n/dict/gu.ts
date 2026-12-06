@@ -17,7 +17,7 @@ export const gu: Dict = {
     check: "કંઈક તપાસો",
     tools: "ટૂલ્સ",
     learn: "શીખો",
-    guides: "માર્ગદર્શિકાઓ",
+    guides: "સુરક્ષા માર્ગદર્શિકા",
     alerts: "કૌભાંડ ચેતવણીઓ",
     help: "હમણાં મદદ મેળવો",
     about: "અમારા વિશે",

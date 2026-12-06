@@ -303,6 +303,12 @@ h2,
   zoom: 0.72;
 }
 
+/* Same reason for the top menu bar: keeps the Tamil bar on one line at laptop widths. */
+:lang(ta) header nav a {
+  font-size: 0.8125rem;
+  padding-inline: 0.375rem;
+}
+
 /* Theme switch: the new theme spreads like ink from the control that was used (owner's reference
    video). theme.ts sets --ink-x/--ink-y/--ink-size and the .ink-reveal class for one transition. */
 @property --ink-s {
@@ -329,4 +335,11 @@ h2,
   to {
     --ink-s: var(--ink-size);
   }
+}
+
+/* Light theme depth (owner, 2026-12-06): bordered cards get a soft shadow; --shadow-card is
+   "none" in dark, where surface steps carry the depth instead. */
+.bg-surface.border,
+.bg-surface.border-line {
+  box-shadow: var(--shadow-card);
 }
