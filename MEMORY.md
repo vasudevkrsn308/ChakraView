@@ -138,3 +138,10 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 loaded with dynamic `import()` on the client so it stays out of first-page JavaScript. Original robot
 built from primitive shapes (owner's toy photo was a style reference only). Oxblood body, no blue.
 Reduced motion: one still frame. No WebGL: falls back to the snake mark.
+
+## 2026-12-06 · React Bits components + gsap
+Vendored unchanged in `web/src/vendor/react-bits/` (GradientASCII, LetterGlitch, TechText, TextLoop; JS + CSS
+from reactbits.dev registry, MIT + Commons Clause: free to use in this site, not to resell as components).
+Typed through sibling `.d.ts` files; eslint ignores `src/vendor/**`. `gsap@3.15.1` (TextLoop dependency).
+Recoloured through props only (no blue). "Get started" screen (features/get-started) uses GradientASCII and
+shows only when the intro plays.

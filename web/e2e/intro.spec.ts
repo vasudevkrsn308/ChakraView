@@ -19,6 +19,12 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     expect(await page.getByTestId("intro-video").evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(2);
     // 10 s video at double speed (5 s) + hold + transition: gone within about 6 s.
     await expect(overlay).toBeHidden({ timeout: 7_000 });
+    // Then the "Get started" screen (owner, 2026-12-06) holds the page until it is pressed.
+    const start = page.getByRole("button", { name: "Get started" });
+    await expect(start).toBeFocused();
+    await expect(page.locator("#page")).toHaveAttribute("inert", "");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("get-started")).toBeHidden();
     await expect(page.locator("#page")).not.toHaveAttribute("inert", "");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
@@ -69,6 +75,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(page.getByTestId("intro-fallback")).toBeAttached();
     await expect(page.getByTestId("intro-video")).toHaveCount(0);
     await expect(page.getByTestId("intro-overlay")).toBeHidden({ timeout: 5_000 });
+    await page.getByRole("button", { name: "Get started" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   });
 

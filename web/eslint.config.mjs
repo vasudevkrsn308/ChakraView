@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party React Bits sources, kept as published (see MEMORY.md).
+    "src/vendor/**",
   ]),
 ]);
 
