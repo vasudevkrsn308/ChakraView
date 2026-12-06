@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const SEEN_KEY = "cv.intro.seen";
 
 test.describe("logo intro (DESIGN.md §3)", () => {
-  test("plays the real video, hands focus to the page, not again during the same visit", async ({ page }) => {
+  test("plays the real video, hands focus to the page, and again on every refresh", async ({ page }) => {
     await page.goto("/");
     const overlay = page.getByTestId("intro-overlay");
     await expect(overlay).toBeVisible();
@@ -29,14 +29,18 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await page.evaluate((k) => sessionStorage.getItem(k), SEEN_KEY)).toBe("1");
 
+    // Every refresh plays it again (owner, 2026-12-06)...
     await page.reload();
+    await expect(overlay).toBeVisible();
+    // ...but moving around inside the site never does.
+    await expect(overlay).toBeHidden({ timeout: 7_000 });
+    await page.getByRole("button", { name: "Get started" }).click();
+    await page.goto("/learn?x");
+    await page.locator("aside.site-sidebar, header").getByRole("link", { name: /Home|ChakraView home/ }).first().click();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(overlay).toBeHidden();
-
-    // A new visit (new tab) plays it again (owner decision 2026-12-05).
-    const next = await page.context().newPage();
-    await next.goto("/");
-    await expect(next.getByTestId("intro-overlay")).toBeVisible();
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro", "play");
   });
 
   test("there is no Skip control and keys don't end it early (owner decision 2026-12-06)", async ({ page }) => {

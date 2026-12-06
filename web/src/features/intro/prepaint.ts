@@ -1,7 +1,9 @@
 /**
  * Runs in <head> before first paint. Sets html[data-intro="play"] only when ALL hold:
  *  - the visitor landed on a home page ("/" or "/hi", "/mr", ...) without ?nointro
- *  - they have not seen the intro during this visit (sessionStorage: plays again on every new
+ *  - (owner, 2026-12-06) it plays on EVERY full load or refresh of a home page; moving around
+ *    inside the site never replays it, because this script only runs on a full page load.
+ *    Previously: once per visit (sessionStorage), plays again on every new
  *    visit / new tab, owner decision 2026-12-05; not on every return to the home page)
  *  - they do not prefer reduced motion
  *  - they are not on Save-Data or a 2G connection
@@ -22,7 +24,5 @@ if(senior){d.setAttribute("data-senior","on");return;}
 if(!/^\\/(hi|mr|bn|ta|te|gu)?$/.test(location.pathname)||/[?&]nointro(=|&|$)/.test(location.search))return;
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return;
-var k="${INTRO_SEEN_KEY}",seen=false;
-try{seen=sessionStorage.getItem(k)==="1"}catch(e){seen=true}
-if(!seen)d.setAttribute("data-intro","play");
+d.setAttribute("data-intro","play");
 }catch(e){}})();`;

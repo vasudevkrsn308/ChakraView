@@ -2,23 +2,15 @@
 
 import { Bell, CheckCheck, Clock, ShieldAlert, Siren, type LucideIcon } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
 import { useLang } from "@/components/i18n/lang-context";
 import { accountExtrasFor } from "@/content/account-extras";
 import { HTML_LANG } from "@/i18n/config";
-import { apiGet } from "@/lib/api/client";
+import { useNotifications } from "@/features/notifications/use-notifications";
 import { cn } from "@/lib/cn";
 
-type Activity = {
-  alerts: { id: string; subject_label: string; created_at: string; report_id: string | null }[];
-  account_events: { event: string; created_at: string }[];
-};
-type Item = { key: string; text: string; at: string; href: string; security: boolean };
-const SEEN_KEY = "cv.notif.seen";
-
 /** "12 min ago" in the page language. */
-function ago(iso: string, locale: string): string {
+function agoText(iso: string, locale: string): string {
   const s = Math.round((Date.parse(iso) - Date.now()) / 1000);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [["day", 86400], ["hour", 3600], ["minute", 60]];
@@ -26,42 +18,17 @@ function ago(iso: string, locale: string): string {
   return rtf.format(0, "minute");
 }
 
-/**
- * In-app notifications (UI_UPGRADE_PROMPT.md §5), built from the user's own /me/activity: risky
- * check results and important account events. Read state stays on this device.
- */
+/** Relative time label, shared with the Notifications page. */
+export function ago(iso: string, locale: string): string {
+  return agoText(iso, locale);
+}
+
+/** Bell + popover (UI_UPGRADE_PROMPT.md §5); data from useNotifications. */
 export function NotificationsBell() {
   const lang = useLang();
   const t = accountExtrasFor(lang).notif;
-  const [items, setItems] = useState<Item[]>([]);
-  const [seen, setSeen] = useState(() => (typeof window === "undefined" ? "" : localStorage.getItem(SEEN_KEY) ?? ""));
-
-  useEffect(() => {
-    const ac = new AbortController();
-    const events: Record<string, string> = {
-      "auth.login.failure": t.failedLogin,
-      "auth.password.changed": t.pwChanged,
-      "auth.password.reset": t.pwReset,
-      "session.revoked": t.deviceOut,
-    };
-    apiGet<Activity>("/me/activity", ac.signal)
-      .then((a) => {
-        const list: Item[] = [
-          ...a.alerts.map((x) => ({ key: `a${x.id}`, text: t.risky(x.subject_label), at: x.created_at, href: x.report_id ? `/dashboard/report?id=${x.report_id}` : "/dashboard/history", security: false })),
-          ...a.account_events.filter((e) => events[e.event]).map((e, i) => ({ key: `e${i}${e.created_at}`, text: events[e.event], at: e.created_at, href: "/settings", security: true })),
-        ];
-        setItems(list.sort((x, y) => y.at.localeCompare(x.at)).slice(0, 15));
-      })
-      .catch(() => undefined);
-    return () => ac.abort();
-  }, [t]);
-
-  const unread = items.filter((i) => i.at > seen).length;
-  const markAll = () => {
-    if (!items[0]) return;
-    localStorage.setItem(SEEN_KEY, items[0].at);
-    setSeen(items[0].at);
-  };
+  const { items: loaded, enabled, seen, unread, markAll } = useNotifications();
+  const items = enabled ? (loaded ?? []) : [];
 
   return (
     <Popover.Root onOpenChange={(open) => !open && markAll()}>
@@ -137,7 +104,7 @@ export function NotificationsBell() {
                             <span>{i.security ? t.catSecurity : t.catResult}</span>
                             <span className="flex items-center gap-1">
                               <Clock aria-hidden="true" className="size-3" />
-                              <time dateTime={i.at}>{ago(i.at, HTML_LANG[lang])}</time>
+                              <time dateTime={i.at}>{agoText(i.at, HTML_LANG[lang])}</time>
                             </span>
                           </span>
                           {i.security && <span className="mt-0.5 text-[0.6875rem] text-ink-500">{t.note}</span>}
@@ -154,7 +121,7 @@ export function NotificationsBell() {
           <div className="border-t border-line p-3">
             <Popover.Close asChild>
               <Link
-                href="/dashboard/history"
+                href="/dashboard/notifications"
                 className="flex h-9 w-full items-center justify-center rounded-xl border border-line text-xs font-semibold text-ink-700 transition-all hover:text-ink-900 active:scale-95"
               >
                 {t.viewAll}

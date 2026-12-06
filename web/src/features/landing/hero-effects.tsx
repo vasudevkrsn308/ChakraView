@@ -2,12 +2,9 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useLang } from "@/components/i18n/lang-context";
-import { ribbonFor } from "@/content/ribbon";
 import { useResolvedTheme } from "@/features/theme/theme";
 import MagnetLines from "@/vendor/react-bits/MagnetLines";
 import TechText from "@/vendor/react-bits/TechText";
-import TextLoop from "@/vendor/react-bits/TextLoop";
 
 /** True after mount on lg+ screens without reduced motion: the heavy effects only run there. */
 function useRich(): boolean {
@@ -32,9 +29,15 @@ function useRich(): boolean {
 export function HeroBackdrop() {
   const rich = useRich();
   const dark = useResolvedTheme() === "dark";
-  if (!rich) return null;
+  // Covers the top half of the landing page and fades out (owner, 2026-12-06), tint included.
+  const fade = "linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%)";
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-[130vh] overflow-hidden bg-[var(--hero-tint)]"
+      style={{ maskImage: fade, WebkitMaskImage: fade }}
+    >
+      {rich && (
       <MagnetLines
         key={dark ? "d" : "l"}
         lineColor={dark ? "#333336" : "#dededa"}
@@ -57,6 +60,7 @@ export function HeroBackdrop() {
         idle={false}
         maxDevicePixelRatio={1.5}
       />
+      )}
     </div>
   );
 }
@@ -89,36 +93,5 @@ export function HeroTitle({ line1, line2, className, style }: { line1: string; l
         </div>
       )}
     </>
-  );
-}
-
-/** Moving ribbon of real safety tips. Pauses on hover; still with reduced motion. */
-export function SafetyRibbon() {
-  const text = ribbonFor(useLang());
-  const reduce = useReducedMotion();
-  return (
-    <div className="relative -my-6 overflow-hidden" aria-label={text.replaceAll(" ✦ ", ". ")} role="note">
-      {reduce ? (
-        <p className="bg-[var(--logo-fill)] px-6 py-4 text-center text-sm font-medium text-white">{text}</p>
-      ) : (
-        <TextLoop
-          text={text}
-          shape="wave"
-          speed={70}
-          separator="✦"
-          curviness={40}
-          fontSize={30}
-          fontWeight={600}
-          letterSpacing={1}
-          uppercase={false}
-          ribbon
-          ribbonColor="#7a1e1e"
-          ribbonWidth={64}
-          color="#f6f3ee"
-          edgeFade={0.4}
-          pauseOnHover
-        />
-      )}
-    </div>
   );
 }

@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
 import { GetStarted } from "@/features/get-started/get-started";
-import { HeroBackdrop, HeroTitle, SafetyRibbon } from "@/features/landing/hero-effects";
+import { HeroBackdrop, HeroTitle } from "@/features/landing/hero-effects";
 import { landingFor } from "@/content/landing";
 import { AccountBand, Faq, PrivacyFacts, ResultPreview } from "@/features/landing/sections";
 import { getDict } from "@/i18n/dict";
@@ -40,9 +40,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <SiteHeader />
         </div>
 
-        <main id="main" className="flex-1">
-          <div className="relative overflow-hidden bg-[var(--hero-tint)]">
+        <main id="main" className="relative flex-1">
           <HeroBackdrop />
+          <div className="relative">
           <section className="relative mx-auto grid max-w-[var(--content-max)] items-center gap-12 px-[var(--gutter)] pt-14 pb-16 lg:grid-cols-12 lg:pt-20">
             <div className="lg:col-span-7">
               <p className="reveal text-sm font-medium text-brand" style={reveal(1)}>
@@ -70,7 +70,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </section>
           </div>
-          <SafetyRibbon />
 
           <section
             aria-labelledby="checks-heading"
