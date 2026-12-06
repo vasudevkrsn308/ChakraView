@@ -19,6 +19,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/features/theme/theme-switch";
 import { NotificationsBell } from "./notifications-bell";
 import { GlobalSearch } from "./global-search";
+import { RobotGuide } from "@/features/mascot/robot-guide";
 import { DockBar, DockDivider, DockItem } from "@/features/landing/landing-dock";
 import { Avatar, useProfile } from "@/features/profile/avatars";
 import type { Dict } from "@/i18n/dict";
@@ -184,14 +185,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <NavList t={t} path={path} collapsed={false} onNavigate={() => setDrawer(false)} />
             </Dialog>
           </div>
-          <div className="min-w-0 flex-1">
+          <div data-tour="search" className="min-w-0 flex-1">
             <CommandSearch t={t} />
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <div className="hidden sm:block">
               <LanguageSwitch />
             </div>
-            <NotificationsBell />
+            <span data-tour="bell"><NotificationsBell /></span>
             <ThemeToggle />
             <ProfileButton t={t} />
           </div>
@@ -201,6 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </div>
           <WorkspaceDock t={t} path={path} />
+          <RobotGuide />
         </main>
       </div>
     </div>
