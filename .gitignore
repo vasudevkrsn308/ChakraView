@@ -33,3 +33,8 @@ Thumbs.db
 
 # Local email outbox (dev/test only)
 api/.outbox/
+
+# Local AI-tool settings (may hold personal tokens)
+.mcp.json
+.claude/
+skills-lock.json
