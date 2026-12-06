@@ -7,7 +7,6 @@ import Link from "@/components/i18n/link";
 import { useDict } from "@/components/i18n/use-dict";
 import { useLang } from "@/components/i18n/lang-context";
 import { sidebarFor } from "@/content/sidebar";
-import { useAuth } from "@/features/auth/session";
 import { resolvedTheme, setTheme } from "@/features/theme/theme";
 
 const BASE = 44;
@@ -90,7 +89,6 @@ export function DockDivider() {
 export function LandingDock() {
   const t = useDict();
   const lang = useLang();
-  const auth = useAuth();
   // Everything the sidebar offers elsewhere is here too (owner, 2026-12-06).
   const account: { label: string; icon: LucideIcon; href: string }[] = [
     { label: t.app.history, icon: History, href: "/dashboard/history" },
@@ -110,19 +108,15 @@ export function LandingDock() {
     <DockBar label={t.header.mainNav}>
       {(mouseX) => (
       <>
-        <DockItem mouseX={mouseX} label={t.header.home} icon={House} href="/" />
-        {auth.status === "signed_in" && <DockItem mouseX={mouseX} label={sidebarFor(lang).dashboard} icon={LayoutDashboard} href="/dashboard" />}
+        <DockItem mouseX={mouseX} label={sidebarFor(lang).home} icon={House} href="/" />
+        <DockItem mouseX={mouseX} label={sidebarFor(lang).dashboard} icon={LayoutDashboard} href="/dashboard" />
         {items.map((i) => (
           <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
         ))}
-        {auth.status === "signed_in" && (
-          <>
-            <DockDivider />
-            {account.map((i) => (
-              <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
-            ))}
-          </>
-        )}
+        <DockDivider />
+        {account.map((i) => (
+          <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
+        ))}
         <DockDivider />
         <DockItem
           mouseX={mouseX}

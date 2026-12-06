@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const LANGS = ["", "hi", "mr", "bn", "ta", "te", "gu"];
-const NAV = ["/", "/check", "/tools", "/learn", "/guides", "/alerts", "/help"];
+const NAV = ["/", "/dashboard", "/check", "/tools", "/learn", "/guides", "/alerts", "/help", "/dashboard/history", "/dashboard/stats", "/profile", "/settings"];
 
 test("every language has the same dock on public pages, no sidebar, and no nav/footer duplicates", async ({ page, isMobile }) => {
   test.skip(isMobile, "the dock is for wider screens; phones use the menu");

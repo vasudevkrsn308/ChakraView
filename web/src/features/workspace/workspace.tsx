@@ -13,7 +13,7 @@ type Tab = "todo" | "done" | "checks" | "reports";
 /** My workspace: to-dos, done, checks and saved reports, with tabs (owner brief 2026-12-06). */
 export function Workspace() {
   const t = workspaceFor(useLang()).ws;
-  const { scans, reports, setReports, tasks, failed } = useWorkspaceData();
+  const { scans, reports, tasks, failed } = useWorkspaceData();
   const [tab, setTab] = useState<Tab>("todo");
   const open = tasks?.filter((x) => !x.done).length ?? 0;
   const done = tasks?.filter((x) => x.done).length ?? 0;
@@ -71,7 +71,7 @@ export function Workspace() {
         ) : tab === "checks" ? (
           <ChecksList scans={scans} />
         ) : (
-          <ReportsList reports={reports} onChange={setReports} />
+          <ReportsList reports={reports} />
         )}
       </div>
     </div>
@@ -82,11 +82,11 @@ export function Workspace() {
 export function SavedReports() {
   const lang = useLang();
   const t = workspaceFor(lang).ws;
-  const { reports, setReports, failed } = useWorkspaceData();
+  const { reports, failed } = useWorkspaceData();
   return (
     <div className="flex flex-col gap-6">
       <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">{t.tabs.reports}</h1>
-      {failed ? <ErrorState body={t.noMatch} /> : !reports ? <Skeleton className="h-64" /> : <ReportsList reports={reports} onChange={setReports} />}
+      {failed ? <ErrorState body={t.noMatch} /> : !reports ? <Skeleton className="h-64" /> : <ReportsList reports={reports} />}
     </div>
   );
 }

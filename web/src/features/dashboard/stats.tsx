@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
 import { useLang } from "@/components/i18n/lang-context";
 import { useDict } from "@/components/i18n/use-dict";
-import { ErrorState, Skeleton } from "@/components/ui/states";
+import { Skeleton } from "@/components/ui/states";
 import { CHECKUP_GROUPS, CHECKUP_RESULT_KEY, groupNamesFor, type CheckupResult } from "@/content/checkup";
 import { commandCenterFor } from "@/content/command-center";
 import { statsFor } from "@/content/stats";
 import { workspaceFor } from "@/content/workspace";
 import { HTML_LANG } from "@/i18n/config";
-import { ApiError, apiGet } from "@/lib/api/client";
+import { activity, listReports, listScans, useDeviceStore } from "@/lib/device-store";
+import { useProgress } from "@/features/learn/progress";
 
 type Day = { date: string; danger: number; caution: number; clear: number; unknown: number };
 type Range = 7 | 30 | 90;
@@ -71,8 +72,6 @@ function TrendChart({ days, labels, locale }: { days: Day[]; labels: Record<"dan
     </div>
   );
 }
-type Activity = { days: Day[]; by_kind: Record<string, number> };
-type Overview = { saved_reports: number; lessons_completed: number; lessons_total: number };
 
 // Status colours carry risk meaning; every chart also has labels, values and a table view.
 const RISK = [
@@ -157,29 +156,20 @@ export function Stats() {
   const kinds = useDict().dashboard.kinds as Record<string, string>;
   const w = workspaceFor(lang).range;
   const [range, setRange] = useState<Range>(30);
-  const [act, setAct] = useState<Activity | null>(null);
-  const [prev, setPrev] = useState<number | null>(null);
-  const [ov, setOv] = useState<Overview | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
+  const act = useDeviceStore(() => activity(range), null);
+  // Previous period = the earlier half of a window twice as long (all on this device).
+  const prev = useDeviceStore(() => {
+    const both = activity(range * 2);
+    const earlier = both.days.slice(0, range).reduce((n, x) => n + dayTotal(x), 0);
+    return listScans().some((x) => Date.parse(x.created_at) < Date.now() - range * 86400_000) ? earlier : null;
+  }, null);
+  const ov = useDeviceStore(() => ({ saved_reports: listReports().length }), null);
+  const progress = useProgress();
+  const lessons_completed = Object.values(progress).filter((p) => p.completed).length;
+  const lessons_total = 4;
   const [habits, setHabits] = useState<CheckupResult | null>(null);
 
   useEffect(() => {
-    const ac = new AbortController();
-    const double = range * 2 <= 90;
-    Promise.all([
-      apiGet<Activity>(`/me/activity?days=${range}`, ac.signal),
-      apiGet<Overview>("/me/overview", ac.signal),
-      double ? apiGet<Activity>(`/me/activity?days=${range * 2}`, ac.signal) : Promise.resolve(null),
-    ])
-      .then(([a, o, both]) => {
-        setAct(a);
-        setOv(o);
-        // Previous period = the earlier half of a window twice as long.
-        setPrev(both ? both.days.slice(0, range).reduce((n, x) => n + dayTotal(x), 0) : null);
-      })
-      .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", cc.trend.empty, 0));
-      });
     try {
       const raw = localStorage.getItem(CHECKUP_RESULT_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -187,8 +177,7 @@ export function Stats() {
     } catch {
       /* nothing kept */
     }
-    return () => ac.abort();
-  }, [cc.trend.empty, range]);
+  }, []);
 
   const head = (
     <div className="flex flex-col gap-1">
@@ -196,7 +185,6 @@ export function Stats() {
       <p className="text-ink-700">{t.subtitle}</p>
     </div>
   );
-  if (error) return <div className="flex flex-col gap-6">{head}<ErrorState body={error.message} requestId={error.requestId} /></div>;
   if (!act || !ov) return <div className="flex flex-col gap-6">{head}<Skeleton className="h-72" /></div>;
 
   const totals = RISK.map((r) => act.days.reduce((n, d) => n + d[r.key], 0));
@@ -230,7 +218,7 @@ export function Stats() {
           [cc.metrics.checks, all, change === null ? `${periodNote} · ${w.noPrev}` : `${periodNote} · ${w.vsPrev(`${change > 0 ? "+" : ""}${change}%`)}`],
           [cc.metrics.risky, totals[0] ?? 0, periodNote],
           [cc.metrics.saved, ov.saved_reports, cc.metrics.allTime],
-          [cc.metrics.lessons, ov.lessons_completed, cc.metrics.of(ov.lessons_total)],
+          [cc.metrics.lessons, lessons_completed, cc.metrics.of(lessons_total)],
         ].map(([label, value, note]) => (
           <div key={String(label)} className="flex flex-col gap-1 rounded-[var(--radius-card)] border border-line bg-surface p-5">
             <span className="text-sm text-ink-700">{label}</span>
@@ -299,16 +287,16 @@ export function Stats() {
         </Card>
 
         <Card title={t.learning}>
-          <p className="text-ink-900">{t.lessons(ov.lessons_completed, ov.lessons_total)}</p>
+          <p className="text-ink-900">{t.lessons(lessons_completed, lessons_total)}</p>
           <div
             role="progressbar"
             aria-valuemin={0}
-            aria-valuemax={ov.lessons_total}
-            aria-valuenow={ov.lessons_completed}
+            aria-valuemax={lessons_total}
+            aria-valuenow={lessons_completed}
             aria-label={t.learning}
             className="h-2 overflow-hidden rounded-full bg-paper-sunken"
           >
-            <div className="h-full rounded-full bg-[var(--accent-teal)]" style={{ width: `${(ov.lessons_completed / Math.max(1, ov.lessons_total)) * 100}%` }} />
+            <div className="h-full rounded-full bg-[var(--accent-teal)]" style={{ width: `${(lessons_completed / Math.max(1, lessons_total)) * 100}%` }} />
           </div>
         </Card>
       </div>

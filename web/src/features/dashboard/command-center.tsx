@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "@/components/i18n/link";
 import { useLang } from "@/components/i18n/lang-context";
 import { useDict } from "@/components/i18n/use-dict";
@@ -8,16 +7,8 @@ import { useFormatTime } from "@/components/i18n/use-format-time";
 import { RiskBadge } from "@/components/report/risk-badge";
 import { Skeleton } from "@/components/ui/states";
 import { commandCenterFor } from "@/content/command-center";
-import type { Classification } from "@/lib/api/assessment";
-import { apiGet } from "@/lib/api/client";
-
-type Day = { date: string; danger: number; caution: number; clear: number; unknown: number };
-type Activity = {
-  days: Day[];
-  by_kind: Record<string, number>;
-  alerts: { id: string; subject_label: string; classification: Classification; input_kind: string; created_at: string; report_id: string | null }[];
-  account_events: { event: string; created_at: string; device: string | null }[];
-};
+import { activity, useDeviceStore } from "@/lib/device-store";
+import { subjectText } from "@/lib/subject-text";
 
 // Status colours (reserved meaning), always shown with a legend and a table view, never colour alone.
 const SERIES = [
@@ -27,25 +18,13 @@ const SERIES = [
   { key: "unknown", color: "var(--risk-unknown)" },
 ] as const;
 
-/** Real numbers from GET /me/activity only. Renders nothing extra if the request fails. */
+/** Real numbers from this device's history only (no accounts). */
 export function CommandCenter() {
   const cc = commandCenterFor(useLang());
-  const kindLabel = useDict().dashboard.kinds as Record<string, string>;
+  const dict = useDict();
+  const kindLabel = dict.dashboard.kinds as Record<string, string>;
   const formatTime = useFormatTime();
-  const [data, setData] = useState<Activity | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const ac = new AbortController();
-    apiGet<Activity>("/me/activity", ac.signal)
-      .then(setData)
-      .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setFailed(true);
-      });
-    return () => ac.abort();
-  }, []);
-
-  if (failed) return null;
+  const data = useDeviceStore(() => activity(30), null);
   if (!data) return <Skeleton className="h-64" />;
 
   const totals = data.days.map((d) => d.danger + d.caution + d.clear + d.unknown);
@@ -139,7 +118,7 @@ export function CommandCenter() {
         )}
       </section>
 
-      <section aria-labelledby="alerts-h" className={`${card} lg:col-span-2`}>
+      <section aria-labelledby="alerts-h" className={`${card} lg:col-span-3`}>
         <div className="flex flex-col">
           <h2 id="alerts-h" className="text-lg font-medium text-ink-900">{cc.alerts.title}</h2>
           <p className="text-sm text-ink-500">{cc.alerts.note}</p>
@@ -151,7 +130,7 @@ export function CommandCenter() {
             {data.alerts.map((a) => (
               <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-medium break-words text-ink-900">{kindLabel[a.input_kind] ?? a.input_kind} · {a.subject_label}</span>
+                  <span className="font-medium break-words text-ink-900">{kindLabel[a.input_kind] ?? a.input_kind} · {subjectText(a, dict)}</span>
                   <time dateTime={a.created_at} className="text-sm text-ink-500">{formatTime(a.created_at)}</time>
                 </span>
                 <span className="flex items-center gap-3">
@@ -168,24 +147,6 @@ export function CommandCenter() {
         )}
       </section>
 
-      <section aria-labelledby="acct-h" className={card}>
-        <h2 id="acct-h" className="text-lg font-medium text-ink-900">{cc.account.title}</h2>
-        {data.account_events.length === 0 ? (
-          <p className="text-ink-700">{cc.account.empty}</p>
-        ) : (
-          <ol className="flex flex-col gap-3">
-            {data.account_events.map((e, i) => (
-              <li key={`${e.event}-${e.created_at}-${i}`} className="flex flex-col border-l-2 border-line pl-3">
-                <span className="text-sm font-medium text-ink-900">{cc.account.events[e.event] ?? e.event}</span>
-                <span className="text-xs text-ink-500">
-                  <time dateTime={e.created_at}>{formatTime(e.created_at)}</time>
-                  {e.device ? ` · ${e.device}` : ""}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
     </div>
   );
 }

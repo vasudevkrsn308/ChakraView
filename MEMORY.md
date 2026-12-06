@@ -145,3 +145,15 @@ from reactbits.dev registry, MIT + Commons Clause: free to use in this site, not
 Typed through sibling `.d.ts` files; eslint ignores `src/vendor/**`. `gsap@3.15.1` (TextLoop dependency).
 Recoloured through props only (no blue). "Get started" screen (features/get-started) uses GradientASCII and
 shows only when the intro plays.
+
+## 2026-12-06 · No accounts (owner decision)
+Sign-in removed completely. Every feature works for everyone; history, saved reports (full result),
+profile (name, built-in avatar), in-app notification setting, analytics and to-dos are computed from
+`web/src/lib/device-store.ts` (localStorage, newest 200 checks / 50 reports). A check stores only type,
+context, result and the website's domain, never message text. Settings: Download my data (JSON from the
+device) and Erase everything on this device. Removed from the web app: login/register/forgot/reset/
+verify pages, auth guard in proxy.ts, account menu, device list, password change, account deletion,
+server learning-progress sync. Navigation is a dock everywhere (public + workspace), no sidebars.
+Follow-up (not done): the API's auth, /me, /reports, /scans and learning-progress endpoints and their
+tables are now unused by the website; remove them (and DATABASE.md/API.md entries) in a separate change.
+`/auth/csrf` is still used for CSRF on the free checks.

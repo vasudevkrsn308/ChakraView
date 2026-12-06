@@ -18,11 +18,6 @@ test("the dock grows under the pointer, labels its icons, and its links work", a
 
 test("global search finds pages, the user's own checks and safety guides", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/register");
-  await page.getByLabel("Email address").fill(`gs-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
-  await page.getByLabel("Create a password").fill("blue-river-mango-42");
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 
   await page.goto("/check/link");
   await page.getByLabel("Paste the link").fill("http://sbi-kyc-update.example-alerts.top/verify-account");

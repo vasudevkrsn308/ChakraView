@@ -2,74 +2,37 @@
 
 import { ArrowRight, BookOpenCheck, CircleCheck, Circle, FileText, Search } from "lucide-react";
 import Link from "@/components/i18n/link";
-import { useEffect, useState } from "react";
 import { RiskBadge } from "@/components/report/risk-badge";
 import { useDict } from "@/components/i18n/use-dict";
 import { useFormatTime } from "@/components/i18n/use-format-time";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
-import type { Classification } from "@/lib/api/assessment";
-import { ApiError, apiGet } from "@/lib/api/client";
+import { EmptyState, Skeleton } from "@/components/ui/states";
+import { listReports, overview as overview_, useDeviceStore, type Report } from "@/lib/device-store";
+import { subjectText } from "@/lib/subject-text";
+import { useProgress } from "@/features/learn/progress";
+
+/** Lessons in the academy (same 4 in every language). */
+const LESSON_TOTAL = 4;
 import { cn } from "@/lib/cn";
-import { useAuth } from "@/features/auth/session";
-import { VerifyBanner } from "@/features/auth/verify-email";
 import { CommandCenter } from "./command-center";
 
-type Overview = {
-  email: string;
-  member_since: string;
-  scans_30d: Partial<Record<Classification, number>>;
-  recent_scans: { id: string; subject_label: string; classification: Classification; input_kind: string; created_at: string }[];
-  saved_reports: number;
-  lessons_completed: number;
-  lessons_total: number;
-};
-type ReportSummary = { id: string; scan_id: string; title: string; classification: Classification; input_kind: string; created_at: string };
-
-
 export function Dashboard() {
-  const auth = useAuth();
-  const t = useDict().dashboard;
+  const dict = useDict();
+  const t = dict.dashboard;
   const formatTime = useFormatTime();
   const kind = (k: string) => (t.kinds as Record<string, string>)[k] ?? t.check;
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [reports, setReports] = useState<ReportSummary[] | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-
-  useEffect(() => {
-    const ac = new AbortController();
-    Promise.all([apiGet<Overview>("/me/overview", ac.signal), apiGet<ReportSummary[]>("/reports", ac.signal)])
-      .then(([o, r]) => {
-        setOverview(o);
-        setReports(r);
-      })
-      .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.loadFailedBody, 0));
-      });
-    return () => ac.abort();
-  }, [t.loadFailedBody]);
+  const overview = useDeviceStore(() => overview_(), null);
+  const reports = useDeviceStore(listReports, null as Report[] | null);
+  const progress = useProgress();
+  const lessonsDone = Object.values(progress).filter((p) => p.completed).length;
 
   const heading = (
     <div className="flex flex-col gap-1">
       <h1 tabIndex={-1} className="text-3xl font-medium text-ink-900 outline-none">
         {t.title}
       </h1>
-      <p className="text-ink-700">
-        {t.signedInAs(auth.user?.email ?? overview?.email ?? "")} ·{" "}
-        <Link href="/settings" className="font-medium text-brand underline underline-offset-2">
-          {t.accountLink}
-        </Link>
-      </p>
     </div>
   );
 
-  if (error) {
-    return (
-      <div className="flex flex-col gap-8">
-        {heading}
-        <ErrorState title={t.loadFailed} body={error.message} requestId={error.requestId} />
-      </div>
-    );
-  }
   if (!overview || !reports) {
     return (
       <div className="flex flex-col gap-8">
@@ -87,7 +50,7 @@ export function Dashboard() {
   const steps = [
     { done: checked, label: t.stepCheck, href: "/check" },
     { done: overview.saved_reports > 0, label: t.stepSave, href: "/check" },
-    { done: overview.lessons_completed > 0, label: t.stepLesson, href: "/learn" },
+    { done: lessonsDone > 0, label: t.stepLesson, href: "/learn" },
   ];
   const allDone = steps.every((s) => s.done);
   const total30 = Object.values(overview.scans_30d).reduce((a, b) => a + (b ?? 0), 0);
@@ -96,8 +59,6 @@ export function Dashboard() {
   return (
     <div className="flex flex-col gap-8">
       {heading}
-
-      <VerifyBanner />
 
       {!allDone && (
         <section aria-labelledby="start-h" className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-6">
@@ -125,7 +86,7 @@ export function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat icon={Search} label={t.checks30} value={total30} note={risky30 ? t.risky(risky30) : undefined} />
         <Stat icon={FileText} label={t.savedReports} value={overview.saved_reports} />
-        <Stat icon={BookOpenCheck} label={t.lessonsDone} value={t.ofTotal(overview.lessons_completed, overview.lessons_total)} />
+        <Stat icon={BookOpenCheck} label={t.lessonsDone} value={t.ofTotal(lessonsDone, LESSON_TOTAL)} />
       </div>
 
       <CommandCenter />
@@ -162,7 +123,7 @@ export function Dashboard() {
               <li key={s.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex flex-col">
                   <span className="font-medium text-ink-900">
-                    {kind(s.input_kind)} · {s.subject_label}
+                    {kind(s.input_kind)} · {subjectText(s, dict)}
                   </span>
                   <time dateTime={s.created_at} className="text-sm text-ink-500">
                     {formatTime(s.created_at)}

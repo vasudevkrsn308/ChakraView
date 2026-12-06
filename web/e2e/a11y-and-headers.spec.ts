@@ -23,11 +23,9 @@ const PAGES = [
   "/guides/whatsapp",
   "/guides/shopping",
   "/guides/seniors",
-  "/login",
-  "/register",
-  "/forgot-password",
+  "/dashboard",
+  "/settings",
   "/complaint",
-  "/reset-password#token=example-token-for-a11y-check-only",
   "/dev/gallery",
 ];
 

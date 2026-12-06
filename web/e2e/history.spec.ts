@@ -3,11 +3,6 @@ import { expect, test } from "@playwright/test";
 
 test("check history lists, filters and deletes the user's own checks", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/register");
-  await page.getByLabel("Email address").fill(`hist-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
-  await page.getByLabel("Create a password").fill("blue-river-mango-42");
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 
   await page.goto("/dashboard/history");
   await expect(page.getByText("No checks yet.", { exact: false })).toBeVisible({ timeout: 20_000 });

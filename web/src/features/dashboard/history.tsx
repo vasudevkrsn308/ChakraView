@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "@/components/i18n/link";
 import { useLang } from "@/components/i18n/lang-context";
 import { useDict } from "@/components/i18n/use-dict";
 import { useFormatTime } from "@/components/i18n/use-format-time";
 import { RiskBadge } from "@/components/report/risk-badge";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { EmptyState, Skeleton } from "@/components/ui/states";
 import { historyFor } from "@/content/history";
 import { useToast } from "@/components/ui/toast";
 import type { Classification } from "@/lib/api/assessment";
-import { ApiError, apiGet, apiRequest } from "@/lib/api/client";
+import { deleteScan, listScans, useDeviceStore, type Scan } from "@/lib/device-store";
+import { subjectText } from "@/lib/subject-text";
 
-type Scan = { id: string; input_kind: string; classification: Classification; subject_label: string; created_at: string; report_id: string | null };
 type RiskFilter = "all" | "risky" | "clear" | "unsure";
 const KINDS = ["all", "url", "message", "qr", "call"] as const;
 
@@ -24,35 +24,20 @@ function group(c: Classification): Exclude<RiskFilter, "all"> {
 
 export function History() {
   const t = historyFor(useLang());
-  const kindLabel = useDict().dashboard.kinds as Record<string, string>;
+  const dict = useDict();
+  const kindLabel = dict.dashboard.kinds as Record<string, string>;
   const formatTime = useFormatTime();
-  const [scans, setScans] = useState<Scan[] | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
+  const scans = useDeviceStore(listScans, null as Scan[] | null);
   const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
   const [risk, setRisk] = useState<RiskFilter>("all");
   const [confirming, setConfirming] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const toast = useToast();
 
-  useEffect(() => {
-    const ac = new AbortController();
-    apiGet<Scan[]>("/scans?limit=100", ac.signal)
-      .then(setScans)
-      .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.failed, 0));
-      });
-    return () => ac.abort();
-  }, [t.failed]);
-
-  async function remove(id: string) {
-    try {
-      await apiRequest<void>("DELETE", `/scans/${id}`);
-      setScans((s) => s?.filter((x) => x.id !== id) ?? null);
-      setStatus("");
-      toast({ kind: "neutral", title: t.removed });
-    } catch (e) {
-      setStatus(e instanceof ApiError ? e.message : t.failed);
-    }
+  function remove(id: string) {
+    deleteScan(id);
+    setStatus("");
+    toast({ kind: "neutral", title: t.removed });
     setConfirming(null);
   }
 
@@ -67,9 +52,7 @@ export function History() {
       </div>
       <p role="status" className="text-sm text-ink-700 empty:hidden">{status}</p>
 
-      {error ? (
-        <ErrorState title={t.failed} body={error.message} requestId={error.requestId} />
-      ) : !scans ? (
+      {!scans ? (
         <Skeleton className="h-64" />
       ) : scans.length === 0 ? (
         <EmptyState title={t.empty} body="" action={<Link href="/check" className="font-medium text-brand underline underline-offset-2">{t.checkNow}</Link>} />
@@ -96,7 +79,7 @@ export function History() {
               {shown.map((s) => (
                 <li key={s.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <span className="flex min-w-0 flex-col">
-                    <span className="font-medium break-words text-ink-900">{kindLabel[s.input_kind] ?? s.input_kind} · {s.subject_label}</span>
+                    <span className="font-medium break-words text-ink-900">{kindLabel[s.input_kind] ?? s.input_kind} · {subjectText(s, dict)}</span>
                     <time dateTime={s.created_at} className="text-sm text-ink-500">{formatTime(s.created_at)}</time>
                   </span>
                   <span className="flex flex-wrap items-center gap-3">
@@ -107,7 +90,7 @@ export function History() {
                     {confirming === s.id ? (
                       <span className="flex items-center gap-2 text-sm">
                         <span className="text-ink-700">{t.confirm}</span>
-                        <button type="button" onClick={() => void remove(s.id)} className="rounded-[var(--radius-control)] border border-risk-high px-2 py-1 font-medium text-risk-high">{t.remove}</button>
+                        <button type="button" onClick={() => remove(s.id)} className="rounded-[var(--radius-control)] border border-risk-high px-2 py-1 font-medium text-risk-high">{t.remove}</button>
                         <button type="button" onClick={() => setConfirming(null)} className="rounded-[var(--radius-control)] border border-line px-2 py-1 text-ink-900">{t.cancel}</button>
                       </span>
                     ) : (

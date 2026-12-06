@@ -8,10 +8,10 @@ test("FAQ answers open and close with the keyboard", async ({ page }) => {
   await page.goto("/?nointro");
   await page.waitForLoadState("networkidle");
   const q = page.getByText("Do I need an account?");
-  const answer = page.getByText("No. An account adds your security overview");
+  const answer = page.getByText("No. There are no accounts.");
   await expect(answer).toBeHidden();
   // Topics are closed rows; open "Accounts and sign-in" first, then the question inside it.
-  await page.locator("#faq summary", { hasText: "Accounts and sign-in" }).focus();
+  await page.locator("#faq summary", { hasText: "Your data on this device" }).focus();
   await page.keyboard.press("Enter");
   await expect(q).toBeVisible();
   await q.focus();
@@ -23,14 +23,14 @@ test("FAQ answers open and close with the keyboard", async ({ page }) => {
 
 test("landing sections are present and their actions lead somewhere real", async ({ page }) => {
   await page.goto("/?nointro");
-  for (const name of ["What a check shows you", "Free account, more protection", "How we handle your data", "Questions people ask"]) {
+  for (const name of ["What a check shows you", "Your private workspace", "How we handle your data", "Questions people ask"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   // The preview is labelled as an example, never as a real scan.
   await expect(page.getByText("Demonstration, not a live scan")).toBeVisible();
 
-  await page.getByRole("link", { name: "Create free account" }).click();
-  await expect(page).toHaveURL(/\/register$/);
+  await page.getByRole("link", { name: "Open my dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goBack();
   await page.getByRole("link", { name: "Read the privacy notice" }).click();
   await expect(page).toHaveURL(/\/privacy$/);

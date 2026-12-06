@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { apiGet } from "@/lib/api/client";
+import { getProfile, setProfile, useDeviceStore, type Profile } from "@/lib/device-store";
 import { cn } from "@/lib/cn";
 
 /**
@@ -78,27 +77,10 @@ export function AvatarArt({ id }: { id: string }) {
   return <Face index={Math.max(0, AVATAR_IDS.indexOf(id))} />;
 }
 
-export type Profile = { display_name: string | null; avatar: string | null };
+export type { Profile } from "@/lib/device-store";
 
-/** Loads /me/profile once; `set` updates the local copy after a save. */
-export function useProfile(enabled: boolean): [Profile | null, (p: Profile) => void] {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    const ac = new AbortController();
-    apiGet<Profile>("/me/profile", ac.signal)
-      .then(setProfile)
-      .catch(() => undefined);
-    const onChange = (e: Event) => setProfile((e as CustomEvent<Profile>).detail);
-    window.addEventListener("cv:profile", onChange);
-    return () => {
-      ac.abort();
-      window.removeEventListener("cv:profile", onChange);
-    };
-  }, [enabled]);
-  const set = (p: Profile) => {
-    setProfile(p);
-    window.dispatchEvent(new CustomEvent<Profile>("cv:profile", { detail: p }));
-  };
-  return [profile, set];
+/** The profile kept on this device; `set` saves changes (no accounts). */
+export function useProfile(): [Profile | null, (p: Partial<Profile>) => void] {
+  const profile = useDeviceStore(getProfile, null as Profile | null);
+  return [profile, (p) => void setProfile(p)];
 }

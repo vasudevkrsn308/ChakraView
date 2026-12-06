@@ -16,6 +16,7 @@ import { cn } from "@/lib/cn";
 import { classifyQr, decodeQrFile, type QrContent } from "./qr";
 import { ResultActions } from "./result-actions";
 import { SaveReport } from "./save-report";
+import { recordCheck } from "@/lib/device-store";
 import { pendingStages, stagesFrom } from "./stages";
 import { useDict } from "@/components/i18n/use-dict";
 
@@ -99,6 +100,7 @@ export function ScamCenter({ fixedMode }: { fixedMode?: Mode } = {}) {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [result, setResult] = useState<Assessment | null>(null);
+  const [scanId, setScanId] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -123,7 +125,10 @@ export function ScamCenter({ fixedMode }: { fixedMode?: Mode } = {}) {
     setError(null);
     setResult(null);
     try {
-      setResult(await apiPost<Assessment>(path, body, ac.signal));
+      const a = await apiPost<Assessment>(path, body, ac.signal);
+      // Every check goes into this device's history (no accounts).
+      setScanId(recordCheck(a).id);
+      setResult(a);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       const err = e instanceof ApiError ? e : new ApiError("INTERNAL", c.errGeneric, 0);
@@ -309,7 +314,7 @@ export function ScamCenter({ fixedMode }: { fixedMode?: Mode } = {}) {
             </div>
             <Report assessment={result} />
             <ResultActions assessment={result} />
-            <SaveReport scanId={result.id} />
+            {scanId && <SaveReport assessment={result} scanId={scanId} />}
             <Button variant="secondary" onClick={reset} className="w-fit">
               <RotateCcw aria-hidden="true" className="size-4" /> {c.checkAnother}
             </Button>

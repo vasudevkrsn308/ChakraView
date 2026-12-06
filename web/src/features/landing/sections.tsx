@@ -97,16 +97,10 @@ export function AccountBand({ c }: { c: Landing["account"] }) {
           <p className="text-lg text-ink-700">{c.body}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Link
-              href="/register"
+              href="/dashboard"
               className="inline-flex h-12 items-center gap-2 rounded-[var(--radius-control)] bg-brand px-6 font-medium text-[var(--surface)] transition-colors hover:bg-brand-strong"
             >
               {c.create} <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex h-12 items-center rounded-[var(--radius-control)] px-4 font-medium text-ink-900 underline-offset-4 hover:underline"
-            >
-              {c.signIn}
             </Link>
           </div>
         </div>

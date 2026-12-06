@@ -10,7 +10,6 @@ import { ToastProvider } from "@/components/ui/toast";
 import { HTML_LANG, isLang, LANGS, OG_LOCALE } from "@/i18n/config";
 import { getDict } from "@/i18n/dict";
 import { INTRO_PREPAINT_SCRIPT } from "@/features/intro/prepaint";
-import { ProgressSync } from "@/features/learn/progress-sync";
 import "../globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -126,7 +125,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <ToastProvider>
             {children}
           </ToastProvider>
-          <ProgressSync />
         </LangProvider>
       </body>
     </html>

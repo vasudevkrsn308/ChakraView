@@ -34,7 +34,7 @@ export function HeroBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[130vh] overflow-hidden bg-[var(--hero-tint)]"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[130vh] overflow-hidden bg-[var(--hero-tint)]"
       style={{ maskImage: fade, WebkitMaskImage: fade }}
     >
       {rich && (

@@ -36,7 +36,7 @@ const PAGES = [
   "/te/learn/upi-receiving-vs-paying", "/te/learn/otp-pin-password", "/te/learn/fake-calls-digital-arrest",
   "/te/guides", "/te/guides/upi", "/te/guides/banking", "/te/guides/whatsapp", "/te/guides/shopping",
   "/te/guides/seniors", "/te/alerts", "/te/help", "/te/complaint", "/te/checkup", "/te/tools/password",
-  "/te/about", "/te/privacy", "/te/terms", "/te/login", "/te/register", "/te/forgot-password",
+  "/te/about", "/te/privacy", "/te/terms", "/te/dashboard", "/te/settings",
 ];
 const ENGLISH_RUN = /\b(?!ChakraView|National|Cyber|Crime)[A-Za-z']{3,}(?:[ ][A-Za-z']{2,}){3,}/;
 

@@ -1,23 +1,21 @@
 "use client";
 
 import {
-  Bell, ChartColumn, FileText, FolderKanban, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy,
-  Link2, LogOut, Menu, MessageSquareText, Phone, QrCode, Settings, UserRound,
+  Bell, ChartColumn, House, FileText, FolderKanban, GraduationCap, History, KeyRound, LayoutDashboard, LifeBuoy,
+  Link2, Menu, MessageSquareText, Phone, QrCode, Settings, UserRound,
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
-import { DropdownMenu as DM } from "radix-ui";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Fragment, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import Link from "@/components/i18n/link";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
-import { useLang, useLocalePath } from "@/components/i18n/lang-context";
+import { useLang } from "@/components/i18n/lang-context";
 import { checkPagesFor, type CheckPagesText } from "@/content/check-pages";
+import { sidebarFor } from "@/content/sidebar";
 import { useDict } from "@/components/i18n/use-dict";
 import { Dialog } from "@/components/ui/dialog";
 import { Tooltip } from "@/components/ui/tooltip";
-import { RequireAuth } from "@/features/auth/require-auth";
-import { signOut, useAuth } from "@/features/auth/session";
 import { ThemeToggle } from "@/features/theme/theme-switch";
 import { NotificationsBell } from "./notifications-bell";
 import { GlobalSearch } from "./global-search";
@@ -32,12 +30,13 @@ import { cn } from "@/lib/cn";
  * language, theme and account menu; a drawer on small screens. Only real destinations are listed
  * (owner decision 2026-12-06: no modules without a working tool behind them).
  */
-type NavItem = { id: string; href: string; icon: LucideIcon; label: (t: Dict["app"], c: CheckPagesText) => string; match?: (p: string) => boolean };
+type NavItem = { id: string; href: string; icon: LucideIcon; label: (t: Dict["app"], c: CheckPagesText, home: string) => string; match?: (p: string) => boolean };
 
 const GROUPS: { label: "workspace" | "tools" | "account"; items: NavItem[] }[] = [
   {
     label: "workspace",
     items: [
+      { id: "home", href: "/", icon: House, label: (_t, _c, h) => h, match: (p) => p === "/" },
       { id: "overview", href: "/dashboard", icon: LayoutDashboard, label: (t) => t.overview, match: (p) => p === "/dashboard" || p.startsWith("/dashboard/report?") },
       { id: "analytics", href: "/dashboard/stats", icon: ChartColumn, label: (t) => t.stats },
       { id: "workspace", href: "/dashboard/workspace", icon: FolderKanban, label: (t) => t.myWorkspace },
@@ -71,6 +70,7 @@ const ALL = GROUPS.flatMap((g) => g.items);
 /** The workspace dock (owner, 2026-12-06: dock everywhere, no sidebar). Groups split by dividers. */
 function WorkspaceDock({ t, path }: { t: Dict["app"]; path: string }) {
   const c = checkPagesFor(useLang());
+  const home = sidebarFor(useLang()).home;
   return (
     <DockBar label={t.navLabel} from="lg">
       {(mouseX) =>
@@ -78,7 +78,7 @@ function WorkspaceDock({ t, path }: { t: Dict["app"]; path: string }) {
           <Fragment key={g.label}>
             {gi > 0 && <DockDivider />}
             {g.items.map((item) => (
-              <DockItem key={item.id} mouseX={mouseX} label={item.label(t, c)} icon={item.icon} href={item.href} active={isActive(item, path)} />
+              <DockItem key={item.id} mouseX={mouseX} label={item.label(t, c, home)} icon={item.icon} href={item.href} active={isActive(item, path)} />
             ))}
           </Fragment>
         ))
@@ -93,6 +93,7 @@ function isActive(item: NavItem, path: string): boolean {
 
 function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: string; collapsed: boolean; onNavigate?: () => void }) {
   const c = checkPagesFor(useLang());
+  const home = sidebarFor(useLang()).home;
   return (
     <nav aria-label={t.navLabel} className="flex flex-col gap-6">
       {GROUPS.map((g) => (
@@ -102,7 +103,7 @@ function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: str
             {g.items.map((item) => {
               const active = isActive(item, path);
               const Icon = item.icon;
-              const label = item.label(t, c);
+              const label = item.label(t, c, home);
               const link = (
                 <Link
                   href={item.href}
@@ -133,60 +134,18 @@ function NavList({ t, path, collapsed, onNavigate }: { t: Dict["app"]; path: str
 
 function CommandSearch({ t }: { t: Dict["app"] }) {
   const c = checkPagesFor(useLang());
-  const pages = ALL.map((i) => ({ label: i.label(t, c), href: i.href, icon: i.icon }));
+  const home = sidebarFor(useLang()).home;
+  const pages = ALL.map((i) => ({ label: i.label(t, c, home), href: i.href, icon: i.icon }));
   return <GlobalSearch pages={pages} />;
 }
 
-function AccountMenu({ t }: { t: Dict["app"] }) {
-  const auth = useAuth();
-  const router = useRouter();
-  const lp = useLocalePath();
-  const email = auth.user?.email ?? "";
-  const [profile] = useProfile(auth.status === "signed_in");
+/** Avatar button: goes to the profile (no accounts, so no sign-out). */
+function ProfileButton({ t }: { t: Dict["app"] }) {
+  const [profile] = useProfile();
   return (
-    <DM.Root>
-      <DM.Trigger asChild>
-        <button
-          type="button"
-          aria-label={t.accountMenu}
-          className="inline-flex size-10 items-center justify-center rounded-full transition-transform hover:scale-105"
-        >
-          {email ? <Avatar avatar={profile?.avatar} name={profile?.display_name || email} className="size-10 text-sm" /> : <UserRound aria-hidden="true" className="size-5" />}
-        </button>
-      </DM.Trigger>
-      <DM.Portal>
-        <DM.Content
-          align="end"
-          sideOffset={8}
-          className="z-50 min-w-60 rounded-[var(--radius-card)] border border-line bg-surface p-1.5 shadow-[var(--shadow-float)] data-[state=open]:animate-[rise-in_var(--dur-small)_var(--ease-out)]"
-        >
-          <div className="truncate px-3 py-2 font-mono text-sm text-ink-500">{email}</div>
-          <DM.Separator className="my-1 h-px bg-line" />
-          <DM.Item asChild>
-            <Link href="/profile" className="flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-ink-900 outline-none data-[highlighted]:bg-paper-sunken">
-              <UserRound aria-hidden="true" className="size-4 text-ink-500" />
-              {t.profile}
-            </Link>
-          </DM.Item>
-          <DM.Item asChild>
-            <Link href="/settings" className="flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-ink-900 outline-none data-[highlighted]:bg-paper-sunken">
-              <Settings aria-hidden="true" className="size-4 text-ink-500" />
-              {t.settings}
-            </Link>
-          </DM.Item>
-          <DM.Item
-            onSelect={async () => {
-              await signOut();
-              router.push(lp("/"));
-            }}
-            className="flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 text-ink-900 outline-none data-[highlighted]:bg-paper-sunken"
-          >
-            <LogOut aria-hidden="true" className="size-4 text-ink-500" />
-            {t.signOut}
-          </DM.Item>
-        </DM.Content>
-      </DM.Portal>
-    </DM.Root>
+    <Link href="/profile" aria-label={t.profile} className="inline-flex size-10 items-center justify-center rounded-full transition-transform hover:scale-105">
+      <Avatar avatar={profile?.avatar} name={profile?.display_name || "ChakraView"} className="size-10 text-sm" />
+    </Link>
   );
 }
 
@@ -234,12 +193,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <NotificationsBell />
             <ThemeToggle />
-            <AccountMenu t={t} />
+            <ProfileButton t={t} />
           </div>
         </header>
         <main id="main" className="flex-1 px-[var(--gutter)] py-8 sm:py-10 lg:pb-32">
           <div className="mx-auto w-full max-w-[1400px]">
-            <RequireAuth>{children}</RequireAuth>
+            {children}
           </div>
           <WorkspaceDock t={t} path={path} />
         </main>

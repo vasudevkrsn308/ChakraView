@@ -1,7 +1,7 @@
 "use client";
 
 import { Eraser, Smartphone } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
 import { useLang } from "@/components/i18n/lang-context";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,8 @@ import { useToast } from "@/components/ui/toast";
 import { workspaceFor } from "@/content/workspace";
 import { SeniorToggle } from "@/features/a11y/senior-mode";
 import { ThemeChoiceGroup } from "@/features/theme/theme-switch";
-import { LANG_NAME, LIVE_LANGS, type Lang } from "@/i18n/config";
-import { ApiError, apiGet, apiRequest } from "@/lib/api/client";
+import { clearHistory, eraseAll, getPrefs, setPrefs, useDeviceStore } from "@/lib/device-store";
 import { cn } from "@/lib/cn";
-
-type Prefs = { notify_in_app: boolean; notify_email_security: boolean; language: Lang };
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -48,34 +45,6 @@ function Switch({ label, checked, onChange, disabled }: { label: string; checked
   );
 }
 
-/** Preferences saved on the account (GET/PATCH /me/preferences). */
-function usePrefs() {
-  const t = workspaceFor(useLang()).set;
-  const toast = useToast();
-  const [prefs, setPrefs] = useState<Prefs | null>(null);
-  useEffect(() => {
-    const ac = new AbortController();
-    apiGet<Prefs>("/me/preferences", ac.signal)
-      .then(setPrefs)
-      .catch(() => undefined);
-    return () => ac.abort();
-  }, []);
-  const save = async (patch: Partial<Prefs>) => {
-    const before = prefs;
-    if (prefs) setPrefs({ ...prefs, ...patch });
-    try {
-      const next = await apiRequest<Prefs>("PATCH", "/me/preferences", patch);
-      setPrefs(next);
-      window.dispatchEvent(new CustomEvent("cv:prefs", { detail: next }));
-      toast({ kind: "success", title: t.saved });
-    } catch (e) {
-      setPrefs(before);
-      toast({ kind: "danger", title: e instanceof ApiError ? e.message : t.failed });
-    }
-  };
-  return { prefs, save };
-}
-
 export function AppearancePanel({ themeLabel }: { themeLabel: string }) {
   const t = workspaceFor(useLang()).set;
   return (
@@ -92,25 +61,10 @@ export function AppearancePanel({ themeLabel }: { themeLabel: string }) {
 
 export function LanguagePanel() {
   const t = workspaceFor(useLang()).set;
-  const { prefs, save } = usePrefs();
-  const id = useId();
   return (
     <div className="flex flex-col gap-4">
       <Row title={t.sections.language} hint={t.languageHint}>
         <LanguageSwitch variant="full" />
-      </Row>
-      <Row title={t.emailLanguage} hint={t.emailLanguageHint}>
-        <label htmlFor={id} className="sr-only">{t.emailLanguage}</label>
-        <select
-          id={id}
-          value={prefs?.language ?? ""}
-          disabled={!prefs}
-          onChange={(e) => void save({ language: e.target.value as Lang })}
-          className="h-12 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-ink-900"
-        >
-          {!prefs && <option value="">…</option>}
-          {LIVE_LANGS.map((l) => <option key={l} value={l}>{LANG_NAME[l]}</option>)}
-        </select>
       </Row>
     </div>
   );
@@ -118,38 +72,35 @@ export function LanguagePanel() {
 
 export function NotificationsPanel() {
   const t = workspaceFor(useLang()).set;
-  const { prefs, save } = usePrefs();
+  const toast = useToast();
+  const on = useDeviceStore(() => getPrefs().notify_in_app, true);
   return (
     <div className="flex flex-col gap-4">
       <Row title={t.inApp} hint={t.inAppHint}>
-        <Switch label={t.inApp} checked={prefs?.notify_in_app ?? true} disabled={!prefs} onChange={(v) => void save({ notify_in_app: v })} />
-      </Row>
-      <Row title={t.emailSecurity} hint={t.emailSecurityHint}>
-        <Switch label={t.emailSecurity} checked={prefs?.notify_email_security ?? true} disabled={!prefs} onChange={(v) => void save({ notify_email_security: v })} />
+        <Switch
+          label={t.inApp}
+          checked={on}
+          onChange={(v) => {
+            setPrefs({ notify_in_app: v });
+            toast({ kind: "success", title: t.saved });
+          }}
+        />
       </Row>
     </div>
   );
 }
 
-/** Keys this site keeps in the browser (never credentials). */
-const DEVICE_KEYS = ["cv.theme", "cv.senior", "cv.sidebar.collapsed", "cv.sidebar.open", "cv.checkup.result", "cv.notif.seen", "cv.learn.progress.v1", "cv.intro.seen"];
 
 export function PrivacyPanel() {
   const t = workspaceFor(useLang()).set;
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const erase = async () => {
+  const erase = () => {
     setBusy(true);
-    try {
-      const r = await apiRequest<{ deleted: number }>("DELETE", "/scans");
-      toast({ kind: "success", title: t.erased(r.deleted) });
-      setOpen(false);
-    } catch (e) {
-      toast({ kind: "danger", title: e instanceof ApiError ? e.message : t.failed });
-    } finally {
-      setBusy(false);
-    }
+    toast({ kind: "success", title: t.erased(clearHistory()) });
+    setBusy(false);
+    setOpen(false);
   };
   return (
     <div className="flex flex-col gap-4">
@@ -166,7 +117,7 @@ export function PrivacyPanel() {
           }
         >
           <div className="flex flex-wrap gap-2">
-            <Button variant="danger" loading={busy} onClick={() => void erase()}>{t.eraseConfirm}</Button>
+            <Button variant="danger" loading={busy} onClick={erase}>{t.eraseConfirm}</Button>
             <Button variant="ghost" onClick={() => setOpen(false)}>{workspaceFor(useLang()).ws.cancel}</Button>
           </div>
         </Dialog>
@@ -175,11 +126,7 @@ export function PrivacyPanel() {
         <Button
           variant="secondary"
           onClick={() => {
-            try {
-              DEVICE_KEYS.forEach((k) => localStorage.removeItem(k));
-            } catch {
-              /* storage blocked */
-            }
+            eraseAll();
             toast({ kind: "neutral", title: t.clearedDevice });
           }}
         >

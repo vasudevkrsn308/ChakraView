@@ -2,11 +2,6 @@ import { expect, test } from "@playwright/test";
 
 test("display name saves, and a risky check shows up in the notifications bell", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto("/register");
-  await page.getByLabel("Email address").fill(`pn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
-  await page.getByLabel("Create a password").fill("blue-river-mango-42");
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 
   await page.goto("/settings");
   await page.getByLabel("Display name").fill("Asha");

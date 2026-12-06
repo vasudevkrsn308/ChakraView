@@ -3,11 +3,6 @@ import { expect, test } from "@playwright/test";
 
 test("profile avatar picker and the stats page use only the user's own data", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/register");
-  await page.getByLabel("Email address").fill(`ps-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
-  await page.getByLabel("Create a password").fill("blue-river-mango-42");
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 
   // Profile: pick a built-in avatar; it is remembered.
   await page.goto("/profile");

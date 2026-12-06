@@ -8,14 +8,13 @@ import { useDict } from "@/components/i18n/use-dict";
 import { Dialog } from "@/components/ui/dialog";
 import { searchFor } from "@/content/search";
 import { localePath } from "@/i18n/config";
-import { apiGet } from "@/lib/api/client";
+import { listReports, listScans, useDeviceStore } from "@/lib/device-store";
+import { subjectText } from "@/lib/subject-text";
 import { cn } from "@/lib/cn";
 
 export type SearchPage = { label: string; href: string; icon: LucideIcon };
 type Hit = { group: string; label: string; sub?: string; href: string; icon: LucideIcon };
 type IndexItem = { kind: "guide" | "lesson"; title: string; text: string; href: string };
-type Scan = { id: string; subject_label: string; input_kind: string; report_id: string | null };
-type Report = { id: string; title: string };
 
 /**
  * Global search (Ctrl/⌘+K): pages and tools, the user's own checks and saved reports, and the
@@ -32,7 +31,9 @@ export function GlobalSearch({ pages }: { pages: SearchPage[] }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const [index, setIndex] = useState<IndexItem[] | null>(null);
-  const [mine, setMine] = useState<{ scans: Scan[]; reports: Report[] } | null>(null);
+  // The user's own records live on this device.
+  const mine = useDeviceStore(() => ({ scans: listScans(), reports: listReports() }), null);
+  const dict = useDict();
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -55,12 +56,8 @@ export function GlobalSearch({ pages }: { pages: SearchPage[] }) {
         .then((r) => r.json() as Promise<IndexItem[]>)
         .then(setIndex)
         .catch(() => undefined);
-    if (!mine)
-      Promise.all([apiGet<Scan[]>("/scans?limit=100", ac.signal), apiGet<Report[]>("/reports", ac.signal)])
-        .then(([scans, reports]) => setMine({ scans, reports }))
-        .catch(() => undefined);
     return () => ac.abort();
-  }, [open, index, mine, lang]);
+  }, [open, index, lang]);
 
   const hits = useMemo<Hit[]>(() => {
     const n = q.trim().toLowerCase();
@@ -69,13 +66,13 @@ export function GlobalSearch({ pages }: { pages: SearchPage[] }) {
     if (n) {
       for (const r of mine?.reports ?? []) if (has(r.title)) out.push({ group: s.reports, label: r.title, href: `/dashboard/report?id=${r.id}`, icon: FileText });
       for (const c of mine?.scans ?? [])
-        if (has(c.subject_label, kinds[c.input_kind]))
-          out.push({ group: s.checks, label: c.subject_label, sub: kinds[c.input_kind], href: c.report_id ? `/dashboard/report?id=${c.report_id}` : "/dashboard/history", icon: History });
+        if (has(subjectText(c, dict), kinds[c.input_kind]))
+          out.push({ group: s.checks, label: subjectText(c, dict), sub: kinds[c.input_kind], href: c.report_id ? `/dashboard/report?id=${c.report_id}` : "/dashboard/history", icon: History });
       for (const i of index ?? [])
         if (has(i.title, i.text)) out.push({ group: i.kind === "guide" ? s.guides : s.lessons, label: i.title, sub: i.text, href: i.href, icon: i.kind === "guide" ? BookOpen : GraduationCap });
     }
     return out.slice(0, 40);
-  }, [q, pages, mine, index, s, kinds]);
+  }, [q, pages, mine, index, s, kinds, dict]);
 
   useEffect(() => {
     list.current?.querySelector<HTMLElement>(`[data-i="${sel}"]`)?.scrollIntoView({ block: "nearest" });

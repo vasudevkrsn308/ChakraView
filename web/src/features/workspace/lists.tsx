@@ -10,7 +10,8 @@ import { RiskBadge } from "@/components/report/risk-badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { workspaceFor } from "@/content/workspace";
-import { ApiError, apiRequest } from "@/lib/api/client";
+import { deleteReport } from "@/lib/device-store";
+import { subjectText } from "@/lib/subject-text";
 import { cn } from "@/lib/cn";
 import { RISK_ORDER, riskGroup, type Report, type Scan, type Task } from "./data";
 
@@ -52,7 +53,8 @@ function Toolbar({ q, setQ, sort, setSort, children }: { q: string; setQ: (v: st
 /** Your checks: search, filter by type and result, sort. */
 export function ChecksList({ scans }: { scans: Scan[] }) {
   const t = workspaceFor(useLang()).ws;
-  const kinds = useDict().dashboard.kinds as Record<string, string>;
+  const dict = useDict();
+  const kinds = dict.dashboard.kinds as Record<string, string>;
   const formatTime = useFormatTime();
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("all");
@@ -62,11 +64,11 @@ export function ChecksList({ scans }: { scans: Scan[] }) {
     const n = q.trim().toLowerCase();
     return sortBy(
       scans.filter(
-        (s) => (!n || s.subject_label.toLowerCase().includes(n)) && (kind === "all" || s.input_kind === kind) && (risk === "all" || riskGroup(s.classification) === risk),
+        (s) => (!n || subjectText(s, dict).toLowerCase().includes(n)) && (kind === "all" || s.input_kind === kind) && (risk === "all" || riskGroup(s.classification) === risk),
       ),
       sort,
     );
-  }, [scans, q, kind, risk, sort]);
+  }, [scans, q, kind, risk, sort, dict]);
   return (
     <div className="flex flex-col gap-4">
       <Toolbar q={q} setQ={setQ} sort={sort} setSort={setSort}>
@@ -100,7 +102,7 @@ export function ChecksList({ scans }: { scans: Scan[] }) {
                 className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-paper-sunken"
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-medium text-ink-900">{kinds[s.input_kind] ?? s.input_kind} · {s.subject_label}</span>
+                  <span className="truncate font-medium text-ink-900">{kinds[s.input_kind] ?? s.input_kind} · {subjectText(s, dict)}</span>
                   <time dateTime={s.created_at} className="text-xs text-ink-500">{formatTime(s.created_at)}</time>
                 </span>
                 <RiskBadge classification={s.classification} />
@@ -114,7 +116,7 @@ export function ChecksList({ scans }: { scans: Scan[] }) {
 }
 
 /** Saved reports ("projects"): search, sort, open, delete. */
-export function ReportsList({ reports, onChange }: { reports: Report[]; onChange: (r: Report[]) => void }) {
+export function ReportsList({ reports }: { reports: Report[] }) {
   const t = workspaceFor(useLang()).ws;
   const kinds = useDict().dashboard.kinds as Record<string, string>;
   const formatTime = useFormatTime();
@@ -127,14 +129,9 @@ export function ReportsList({ reports, onChange }: { reports: Report[]; onChange
     return sortBy(reports.filter((r) => !n || r.title.toLowerCase().includes(n)), sort);
   }, [reports, q, sort]);
 
-  const remove = async (id: string) => {
-    try {
-      await apiRequest<void>("DELETE", `/reports/${id}`);
-      onChange(reports.filter((r) => r.id !== id));
-      toast({ kind: "neutral", title: t.removed });
-    } catch (e) {
-      toast({ kind: "danger", title: e instanceof ApiError ? e.message : t.noMatch });
-    }
+  const remove = (id: string) => {
+    deleteReport(id);
+    toast({ kind: "neutral", title: t.removed });
     setConfirming(null);
   };
 
@@ -160,7 +157,7 @@ export function ReportsList({ reports, onChange }: { reports: Report[]; onChange
                 </Button>
                 {confirming === r.id ? (
                   <>
-                    <Button size="md" variant="danger-soft" onClick={() => void remove(r.id)}>{t.confirm}</Button>
+                    <Button size="md" variant="danger-soft" onClick={() => remove(r.id)}>{t.confirm}</Button>
                     <Button size="md" variant="ghost" onClick={() => setConfirming(null)}>{t.cancel}</Button>
                   </>
                 ) : (

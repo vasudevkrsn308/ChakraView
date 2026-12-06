@@ -7,7 +7,6 @@ import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Dialog } from "@/components/ui/dialog";
 import { SeniorToggle } from "@/features/a11y/senior-mode";
-import { useAuth } from "@/features/auth/session";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useDict } from "@/components/i18n/use-dict";
 import { stripLang } from "@/i18n/config";
@@ -29,13 +28,6 @@ export function SiteHeader() {
   // usePathname may include the language prefix; compare and build links on the bare path.
   const pathname = stripLang(usePathname());
   const [open, setOpen] = useState(false);
-  const auth = useAuth();
-  const account =
-    auth.status === "signed_in"
-      ? { href: "/dashboard", label: t.header.myDashboard }
-      : auth.status === "signed_out"
-        ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: t.header.signIn }
-        : null;
   return (
     <>
     {/* Public pages use the dock, never a sidebar (owner, 2026-12-06). */}
@@ -49,14 +41,6 @@ export function SiteHeader() {
           <LanguageSwitch />
           <ThemeToggle />
           <SeniorToggle />
-          {account && auth.status !== "signed_in" && (
-            <Link
-              href={account.href}
-              className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-ink-700 px-3 text-[0.9375rem] font-medium whitespace-nowrap text-ink-900 hover:bg-paper-sunken"
-            >
-              {account.label}
-            </Link>
-          )}
         </div>
         <div className={"flex items-center gap-1 lg:hidden"}>
           <ThemeToggle />
@@ -96,28 +80,24 @@ export function SiteHeader() {
                 <li className="mt-2 px-3">
                   <ThemeChoiceGroup />
                 </li>
-                {auth.status === "signed_in" && (
-                  <li className="mt-2 border-t border-line pt-2">
-                    <Link
-                      href="/settings"
-                      onClick={() => setOpen(false)}
-                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-ink-900 hover:bg-paper-sunken"
-                    >
-                      {t.header.settings}
-                    </Link>
-                  </li>
-                )}
-                {account && (
-                  <li className="mt-2 border-t border-line pt-2">
-                    <Link
-                      href={account.href}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-brand hover:bg-paper-sunken"
-                    >
-                      {account.label}
-                    </Link>
-                  </li>
-                )}
+                <li className="mt-2 border-t border-line pt-2">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-brand hover:bg-paper-sunken"
+                  >
+                    {t.header.myDashboard}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/settings"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-[var(--radius-control)] px-3 py-3.5 text-lg font-medium text-ink-900 hover:bg-paper-sunken"
+                  >
+                    {t.header.settings}
+                  </Link>
+                </li>
               </ul>
             </nav>
           </Dialog>

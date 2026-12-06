@@ -40,7 +40,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <SiteHeader />
         </div>
 
-        <main id="main" className="relative flex-1">
+        <main id="main" className="relative isolate flex-1">
           <HeroBackdrop />
           <div className="relative">
           <section className="relative mx-auto grid max-w-[var(--content-max)] items-center gap-12 px-[var(--gutter)] pt-14 pb-16 lg:grid-cols-12 lg:pt-20">

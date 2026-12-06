@@ -6,8 +6,6 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { QuizQuestion } from "@/content/lessons";
 import { cn } from "@/lib/cn";
-import { apiRequest } from "@/lib/api/client";
-import { refreshSession, useAuth } from "@/features/auth/session";
 import { saveProgress, useProgress } from "./progress";
 
 /** Knowledge check: one question at a time, instant explanation, result saved on this device. */
@@ -15,8 +13,6 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
   const t = useDict().learn;
   const baseId = useId();
   const progress = useProgress()[slug];
-  const auth = useAuth();
-  const [synced, setSynced] = useState<boolean | null>(null);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
@@ -39,15 +35,6 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
     } else {
       setDone(true);
       setSaved(saveProgress(slug, { completed: true, score: correct, total: questions.length }));
-      const score = Math.round((correct / questions.length) * 100);
-      // If the sign-in check hasn't finished yet, wait for it rather than skipping the sync.
-      void (auth.status === "loading" ? refreshSession() : Promise.resolve(auth)).then((a) => {
-        if (a.status !== "signed_in") return;
-        apiRequest("PUT", `/learning/progress/${slug}`, { status: "completed", quiz_score: score }).then(
-          () => setSynced(true),
-          () => setSynced(false),
-        );
-      });
     }
   };
 
@@ -71,12 +58,7 @@ export function Quiz({ slug, questions }: { slug: string; questions: QuizQuestio
             : t.readAgain}
         </p>
         <p className="text-sm text-ink-500">
-          {synced === true
-            ? t.savedAccount
-            : saved
-              ? t.savedDevice
-              : t.notSaved}
-          {synced === false && t.syncLater}
+          {saved ? t.savedDevice : t.notSaved}
         </p>
         <Button variant="secondary" onClick={restart} className="w-fit">
           <RotateCcw aria-hidden="true" className="size-4" /> {t.tryAgain}

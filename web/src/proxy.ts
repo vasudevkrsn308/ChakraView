@@ -45,14 +45,6 @@ function routeLanguage(request: NextRequest) {
   const hasLang = (LANGS as readonly string[]).includes(first);
   const bare = hasLang ? pathname.slice(first.length + 1) || "/" : pathname;
   const url = request.nextUrl.clone();
-  if (isAccountPath(bare) && !request.cookies.has("cv_session")) {
-    // Signed-out visitors never get account pages, not even their loading shell. This only checks
-    // that a session cookie exists; the API still validates it on every request, and the page's
-    // own guard handles a cookie that has expired.
-    url.pathname = `${hasLang && first !== "en" ? `/${first}` : ""}/login`;
-    url.search = `?next=${encodeURIComponent(bare + request.nextUrl.search)}`;
-    return NextResponse.redirect(url);
-  }
   if (isUnknownContent(bare)) {
     // Prerendered pages stream their shell before the slug is checked, so an unknown guide or
     // lesson would answer 200. Send it to a path that doesn't exist to get a real 404.
@@ -64,19 +56,15 @@ function routeLanguage(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-/** Pages that belong to a signed-in account (the free checks never do). */
-const ACCOUNT_PREFIXES = ["/dashboard", "/settings", "/notifications", "/profile"];
-function isAccountPath(path: string): boolean {
-  return ACCOUNT_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
-}
 
 const GUIDE_SLUGS =new Set(GUIDES.map((g) => g.slug));
 const LESSON_SLUGS = new Set([...LESSONS.map((l) => l.slug), "practice"]);
 
 /** /guides/<slug> or /learn/<slug> where the slug isn't real content. */
 function isUnknownContent(path: string): boolean {
-  const m = /^\/(guides|learn)\/([^/]+)\/?$/.exec(path);
+  const m = /^\/(guides|learn|check)\/([^/]+)\/?$/.exec(path);
   if (!m) return false;
+  if (m[1] === "check") return !["link", "message", "qr", "call"].includes(m[2] ?? "");
   return m[1] === "guides" ? !GUIDE_SLUGS.has(m[2] ?? "") : !LESSON_SLUGS.has(m[2] ?? "");
 }
 

@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/components/i18n/lang-context";
 import { CHECKUP_GROUPS, CHECKUP_RESULT_KEY, groupNamesFor, type CheckupResult } from "@/content/checkup";
 import { workspaceFor } from "@/content/workspace";
-import { useAuth } from "@/features/auth/session";
+import { useProgress } from "@/features/learn/progress";
 import type { Classification } from "@/lib/api/assessment";
-import { apiGet } from "@/lib/api/client";
+import { listReports, listScans, useDeviceStore, type Report, type Scan } from "@/lib/device-store";
 import { localePath } from "@/i18n/config";
 
-export type Scan = { id: string; input_kind: string; classification: Classification; subject_label: string; created_at: string; report_id: string | null };
-export type Report = { id: string; scan_id: string; title: string; classification: Classification; input_kind: string; created_at: string };
+export type { Report, Scan };
 export type Task = { id: string; title: string; why: string; href: string; done: boolean };
 
 /** Higher = riskier, for "highest risk first". */
@@ -21,68 +20,55 @@ export function riskGroup(c: Classification): "risky" | "clear" | "unsure" {
   return "unsure";
 }
 
+type IndexItem = { kind: "guide" | "lesson"; title: string; href: string };
+
 /**
- * Everything the workspace shows, from the user's own records: checks, saved reports, and
- * safety to-dos worked out from them (owner decision: tasks = real safety steps, no demo data).
+ * Everything the workspace shows, from this device: checks, saved reports, and safety to-dos
+ * worked out from them (owner decisions: tasks = real safety steps; no accounts).
  */
 export function useWorkspaceData() {
   const lang = useLang();
   const t = workspaceFor(lang).ws.tasks;
-  const auth = useAuth();
-  const [scans, setScans] = useState<Scan[] | null>(null);
-  const [reports, setReports] = useState<Report[] | null>(null);
-  const [tasks, setTasks] = useState<Task[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const scans = useDeviceStore(listScans, null as Scan[] | null);
+  const reports = useDeviceStore(listReports, null as Report[] | null);
+  const progress = useProgress();
+  const [index, setIndex] = useState<IndexItem[] | null>(null);
+  const [habits, setHabits] = useState<CheckupResult | null | undefined>(undefined);
 
   useEffect(() => {
-    if (auth.status !== "signed_in") return;
     const ac = new AbortController();
-    type Progress = { lesson_id: string; status: string };
-    type IndexItem = { kind: "guide" | "lesson"; title: string; href: string };
-    Promise.all([
-      apiGet<Scan[]>("/scans?limit=100", ac.signal),
-      apiGet<Report[]>("/reports", ac.signal),
-      apiGet<Progress[]>("/learning/progress", ac.signal),
-      fetch(localePath(lang, "/search-index"), { signal: ac.signal }).then((r) => r.json() as Promise<IndexItem[]>),
-    ])
-      .then(([s, r, progress, index]) => {
-        setScans(s);
-        setReports(r);
-        let habits: CheckupResult | null = null;
-        try {
-          const raw = localStorage.getItem(CHECKUP_RESULT_KEY);
-          habits = raw ? (JSON.parse(raw) as CheckupResult) : null;
-        } catch {
-          habits = null;
-        }
-        const names = groupNamesFor(lang);
-        const doneLessons = new Set(progress.filter((p) => p.status === "completed").map((p) => p.lesson_id));
-        const saved = new Set(r.map((x) => x.scan_id));
-        const out: Task[] = [
-          { id: "first", title: t.first, why: t.firstWhy, href: "/check", done: s.length > 0 },
-          { id: "verify", title: t.verify, why: t.verifyWhy, href: "/settings#security", done: Boolean(auth.user?.email_verified) },
-          { id: "checkup", title: t.checkup, why: t.checkupWhy, href: "/checkup", done: habits !== null },
-          ...(habits
-            ? CHECKUP_GROUPS.filter((g) => (habits.groups[g] ?? 0) < 60).map((g) => ({ id: `weak-${g}`, title: t.weak(names[g]), why: t.weakWhy, href: "/checkup", done: false }))
-            : []),
-          ...s
-            .filter((x) => riskGroup(x.classification) === "risky" && !saved.has(x.id))
-            .slice(0, 3)
-            .map((x) => ({ id: `save-${x.id}`, title: t.save(x.subject_label), why: t.saveWhy, href: "/dashboard/history", done: false })),
-          ...index
-            .filter((i) => i.kind === "lesson")
-            .map((i) => {
-              const slug = i.href.split("/").pop() ?? "";
-              return { id: `lesson-${slug}`, title: t.lesson(i.title), why: t.lessonWhy, href: i.href, done: doneLessons.has(slug) };
-            }),
-        ];
-        setTasks(out);
-      })
-      .catch((e: unknown) => {
-        if (!(e instanceof DOMException)) setFailed(true);
-      });
+    fetch(localePath(lang, "/search-index"), { signal: ac.signal })
+      .then((r) => r.json() as Promise<IndexItem[]>)
+      .then(setIndex)
+      .catch(() => setIndex([]));
+    try {
+      const raw = localStorage.getItem(CHECKUP_RESULT_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHabits(raw ? (JSON.parse(raw) as CheckupResult) : null);
+    } catch {
+      setHabits(null);
+    }
     return () => ac.abort();
-  }, [auth.status, auth.user?.email_verified, lang, t]);
+  }, [lang]);
 
-  return { scans, setScans, reports, setReports, tasks, failed };
+  let tasks: Task[] | null = null;
+  if (scans && index && habits !== undefined) {
+    const names = groupNamesFor(lang);
+    tasks = [
+      { id: "first", title: t.first, why: t.firstWhy, href: "/check", done: scans.length > 0 },
+      { id: "checkup", title: t.checkup, why: t.checkupWhy, href: "/checkup", done: habits !== null },
+      ...(habits ? CHECKUP_GROUPS.filter((g) => (habits.groups[g] ?? 0) < 60).map((g) => ({ id: `weak-${g}`, title: t.weak(names[g]), why: t.weakWhy, href: "/checkup", done: false })) : []),
+      ...scans
+        .filter((x) => riskGroup(x.classification) === "risky" && !x.report_id)
+        .slice(0, 3)
+        .map((x) => ({ id: `save-${x.id}`, title: t.save(x.subject_label || x.input_kind), why: t.saveWhy, href: "/dashboard/history", done: false })),
+      ...index
+        .filter((i) => i.kind === "lesson")
+        .map((i) => {
+          const slug = i.href.split("/").pop() ?? "";
+          return { id: `lesson-${slug}`, title: t.lesson(i.title), why: t.lessonWhy, href: i.href, done: Boolean(progress[slug]?.completed) };
+        }),
+    ];
+  }
+  return { scans, reports, tasks, failed: false };
 }
