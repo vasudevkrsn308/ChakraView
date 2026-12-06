@@ -132,3 +132,9 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 - **E2E now runs against a production build by default** (`npm run build && npm run start`; `E2E_DEV=1` for the dev server). After adding `[lang]`, the dev server stalled under parallel first-time compiles (page loads never firing "load"); production runs 184 tests in ~2.5 min. The production run exposed a soft-404: unknown `/guides/<x>` and `/learn/<x>` answered 200 (the PPR shell streams before `notFound()`); the proxy now rewrites unknown slugs to a missing path for a real 404.
 - **Translation review (2026-12-05, owner decision)**: owner trusts the developer translations and accepts going live without a separate native-speaker review ("it's okay, I believe in you"). Keep translations simple and close to the English for safety advice; fix any wording a speaker reports.
 - **Hindi live (2026-12-05)**: every page, guide, lesson, quiz, practice game, check result (api/app/modules/i18n, by Accept-Language) and API error is in Hindi; `LIVE_LANGS = ["en","hi"]`. Page scan found no English left on /hi pages. Owner chose to skip a separate native-speaker review. On a loaded machine run E2E with `--workers=2`; the default parallelism times out registration-heavy tests. Signed-in header shows a Settings gear (owner request); the phone menu closes after a language is picked.
+
+## 2026-12-06 · three.js for the robot mascot
+`three@0.187.0` (MIT, released Oct 2026) + `@types/three`. Used only by `features/mascot/robot-mascot.tsx`,
+loaded with dynamic `import()` on the client so it stays out of first-page JavaScript. Original robot
+built from primitive shapes (owner's toy photo was a style reference only). Oxblood body, no blue.
+Reduced motion: one still frame. No WebGL: falls back to the snake mark.
