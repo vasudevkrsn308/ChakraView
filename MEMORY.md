@@ -157,3 +157,6 @@ server learning-progress sync. Navigation is a dock everywhere (public + workspa
 Follow-up (not done): the API's auth, /me, /reports, /scans and learning-progress endpoints and their
 tables are now unused by the website; remove them (and DATABASE.md/API.md entries) in a separate change.
 `/auth/csrf` is still used for CSRF on the free checks.
+
+## 2026-12-06 · Unverified clean URLs return `no_known_threat` (owner decision)
+Owner requested that URL checks with no configured/responding reputation providers and no heuristic indicators return `no_known_threat` (with `low` confidence and disclosed provider limitations) instead of `unable_to_verify`. Updated `api/app/modules/risk/engine.py`, `api/tests/test_url_engine.py`, and `ARCHITECTURE.md` §4.4.

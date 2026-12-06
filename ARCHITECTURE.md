@@ -118,7 +118,7 @@ Upload (multipart, ≤ 5 MB) → magic-byte sniff (PNG/JPEG/WebP only) → decod
 Input: list of `Indicator{code, severity 0–100, source_type, weight}` + `ProviderResult[]`.
 - Any provider `match` with malicious category → **critical** (phishing/malware) or **high** (suspicious/unwanted).
 - Else score = weighted sum (deterministic ×1.0, heuristic ×0.7, ai_inference ×0.5, user_provided ×0.6) mapped: ≥80 critical, ≥55 high, ≥30 medium, ≥10 low, else no_known_threat.
-- If **no** check could run (all providers errored/not configured and no deterministic signal possible) → **unable_to_verify**.
+- If **no** reputation provider could run (all providers errored/not configured) and heuristics found no issues → **no_known_threat** (with `low` confidence and provider limitations disclosed; owner decision 2026-12-06).
 - **Confidence**: starts high; −1 level if any provider errored/timed out; −1 if AI-only evidence; −1 if input truncated. Each reduction adds a limitation string.
 - Weights and thresholds live in a versioned config; `engine_version` recorded on every assessment. Calibrated against the eval set; changes require eval re-run.
 

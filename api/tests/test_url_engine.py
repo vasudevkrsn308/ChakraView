@@ -72,12 +72,12 @@ def test_heuristics_flag_known_tricks(raw: str, expected: str) -> None:
     assert expected in codes(raw)
 
 
-async def test_no_providers_and_clean_address_is_unable_to_verify_not_safe() -> None:
+async def test_no_providers_and_clean_address_is_no_known_threat_not_safe() -> None:
     a = await analyze_url("https://www.example.com/")
-    assert a.classification == "unable_to_verify"
+    assert a.classification == "no_known_threat"
     assert a.confidence.level == "low"
     assert all(p.status == "not_configured" for p in a.providers)
-    assert "safe" not in a.summary.lower().replace("not the same as being safe", "")
+    assert "safe" not in a.summary.lower().replace("guarantee it is safe", "")
     assert any("not set up" in lim for lim in a.limitations)
 
 
