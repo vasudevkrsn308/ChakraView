@@ -8,10 +8,69 @@ import { ErrorState, Skeleton } from "@/components/ui/states";
 import { CHECKUP_GROUPS, CHECKUP_RESULT_KEY, groupNamesFor, type CheckupResult } from "@/content/checkup";
 import { commandCenterFor } from "@/content/command-center";
 import { statsFor } from "@/content/stats";
+import { workspaceFor } from "@/content/workspace";
 import { HTML_LANG } from "@/i18n/config";
 import { ApiError, apiGet } from "@/lib/api/client";
 
-type Day = { danger: number; caution: number; clear: number; unknown: number };
+type Day = { date: string; danger: number; caution: number; clear: number; unknown: number };
+type Range = 7 | 30 | 90;
+const dayTotal = (d: Day) => d.danger + d.caution + d.clear + d.unknown;
+
+/** Stacked daily bars with a hover/focus tooltip; a table view follows for exact numbers. */
+function TrendChart({ days, labels, locale }: { days: Day[]; labels: Record<"danger" | "caution" | "clear" | "unknown", string>; locale: string }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const max = Math.max(1, ...days.map(dayTotal));
+  const W = 720;
+  const H = 180;
+  const bw = W / days.length;
+  const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const d = hover !== null ? days[hover] : null;
+  return (
+    <div className="relative" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H + 18}`} className="h-56 w-full" role="img" aria-label={days.map((x) => `${x.date} ${dayTotal(x)}`).join(", ")}>
+        {[0.5, 1].map((g) => (
+          <line key={g} x1="0" x2={W} y1={H - (H - 6) * g} y2={H - (H - 6) * g} stroke="var(--line)" strokeDasharray="3 4" />
+        ))}
+        <line x1="0" x2={W} y1={H} y2={H} stroke="var(--line-strong)" />
+        {days.map((day, i) => {
+          let y = H;
+          return (
+            <g key={day.date} onMouseEnter={() => setHover(i)}>
+              <rect x={i * bw} y="0" width={bw} height={H} fill={hover === i ? "var(--paper-100)" : "transparent"} />
+              {RISK.map((r) => {
+                const v = day[r.key];
+                if (!v) return null;
+                const h = (v / max) * (H - 6);
+                y -= h;
+                return <rect key={r.key} x={i * bw + bw * 0.18} y={y + 1} width={bw * 0.64} height={Math.max(h - 2, 1.5)} rx={Math.min(3, bw * 0.2)} fill={r.color} />;
+              })}
+            </g>
+          );
+        })}
+        {[0, Math.floor(days.length / 2), days.length - 1].map((i) => (
+          <text key={i} x={i * bw + bw / 2} y={H + 14} textAnchor="middle" fontSize="11" fill="var(--ink-500)">
+            {fmt.format(new Date(days[i]?.date ?? ""))}
+          </text>
+        ))}
+      </svg>
+      {d && hover !== null && (
+        <div
+          className="pointer-events-none absolute top-0 z-10 w-44 rounded-[var(--radius-control)] border border-line bg-surface p-2.5 text-xs shadow-[var(--shadow-float)]"
+          style={{ left: `clamp(0px, calc(${((hover + 0.5) / days.length) * 100}% - 88px), calc(100% - 176px))` }}
+        >
+          <p className="mb-1 font-medium text-ink-900">{fmt.format(new Date(d.date))}</p>
+          {RISK.map((r) => (
+            <p key={r.key} className="flex items-center gap-2 text-ink-700">
+              <span aria-hidden="true" className="size-2 rounded-sm" style={{ background: r.color }} />
+              <span className="flex-1">{labels[r.key]}</span>
+              <span className="tabular-nums text-ink-900">{d[r.key]}</span>
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 type Activity = { days: Day[]; by_kind: Record<string, number> };
 type Overview = { saved_reports: number; lessons_completed: number; lessons_total: number };
 
@@ -96,17 +155,27 @@ export function Stats() {
   const t = statsFor(lang);
   const cc = commandCenterFor(lang);
   const kinds = useDict().dashboard.kinds as Record<string, string>;
+  const w = workspaceFor(lang).range;
+  const [range, setRange] = useState<Range>(30);
   const [act, setAct] = useState<Activity | null>(null);
+  const [prev, setPrev] = useState<number | null>(null);
   const [ov, setOv] = useState<Overview | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [habits, setHabits] = useState<CheckupResult | null>(null);
 
   useEffect(() => {
     const ac = new AbortController();
-    Promise.all([apiGet<Activity>("/me/activity", ac.signal), apiGet<Overview>("/me/overview", ac.signal)])
-      .then(([a, o]) => {
+    const double = range * 2 <= 90;
+    Promise.all([
+      apiGet<Activity>(`/me/activity?days=${range}`, ac.signal),
+      apiGet<Overview>("/me/overview", ac.signal),
+      double ? apiGet<Activity>(`/me/activity?days=${range * 2}`, ac.signal) : Promise.resolve(null),
+    ])
+      .then(([a, o, both]) => {
         setAct(a);
         setOv(o);
+        // Previous period = the earlier half of a window twice as long.
+        setPrev(both ? both.days.slice(0, range).reduce((n, x) => n + dayTotal(x), 0) : null);
       })
       .catch((e: unknown) => {
         if (!(e instanceof DOMException)) setError(e instanceof ApiError ? e : new ApiError("INTERNAL", cc.trend.empty, 0));
@@ -119,7 +188,7 @@ export function Stats() {
       /* nothing kept */
     }
     return () => ac.abort();
-  }, [cc.trend.empty]);
+  }, [cc.trend.empty, range]);
 
   const head = (
     <div className="flex flex-col gap-1">
@@ -132,16 +201,34 @@ export function Stats() {
 
   const totals = RISK.map((r) => act.days.reduce((n, d) => n + d[r.key], 0));
   const all = totals.reduce((a, b) => a + b, 0);
+  const change = prev === null ? null : prev === 0 ? (all === 0 ? 0 : null) : Math.round(((all - prev) / prev) * 100);
+  const periodNote = { 7: w.d7, 30: w.d30, 90: w.d90 }[range];
   const groupNames = groupNamesFor(lang);
   const date = habits ? new Intl.DateTimeFormat(HTML_LANG[lang], { dateStyle: "medium" }).format(new Date(habits.at)) : "";
 
   return (
     <div className="flex flex-col gap-6">
-      {head}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        {head}
+        <div role="radiogroup" aria-label={w.label} className="inline-flex rounded-[var(--radius-control)] border border-line-strong p-1">
+          {([7, 30, 90] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="radio"
+              aria-checked={range === r}
+              onClick={() => setRange(r)}
+              className={`h-9 rounded-[calc(var(--radius-control)-2px)] px-3 text-sm font-medium transition-colors ${range === r ? "bg-ink-900 text-[var(--surface)]" : "text-ink-700 hover:bg-paper-sunken"}`}
+            >
+              {{ 7: w.d7, 30: w.d30, 90: w.d90 }[r]}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          [cc.metrics.checks, all, cc.metrics.last30],
-          [cc.metrics.risky, totals[0] ?? 0, cc.metrics.last30],
+          [cc.metrics.checks, all, change === null ? `${periodNote} · ${w.noPrev}` : `${periodNote} · ${w.vsPrev(`${change > 0 ? "+" : ""}${change}%`)}`],
+          [cc.metrics.risky, totals[0] ?? 0, periodNote],
           [cc.metrics.saved, ov.saved_reports, cc.metrics.allTime],
           [cc.metrics.lessons, ov.lessons_completed, cc.metrics.of(ov.lessons_total)],
         ].map(([label, value, note]) => (
@@ -152,6 +239,24 @@ export function Stats() {
           </div>
         ))}
       </div>
+
+      <Card title={w.trend}>
+        {all === 0 ? (
+          <p className="text-ink-700">{t.empty}</p>
+        ) : (
+          <>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">
+              {RISK.map((r) => (
+                <li key={r.key} className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: r.color }} />
+                  {cc.trend[r.key]}
+                </li>
+              ))}
+            </ul>
+            <TrendChart days={act.days} labels={cc.trend} locale={HTML_LANG[lang]} />
+          </>
+        )}
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t.byRisk}>
