@@ -1,10 +1,13 @@
 "use client";
 
-import { BookOpen, GraduationCap, House, LifeBuoy, ShieldCheck, Siren, SunMoon, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, GraduationCap, History, House, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, Siren, SunMoon, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
 import Link from "@/components/i18n/link";
 import { useDict } from "@/components/i18n/use-dict";
+import { useLang } from "@/components/i18n/lang-context";
+import { sidebarFor } from "@/content/sidebar";
+import { useAuth } from "@/features/auth/session";
 import { resolvedTheme, setTheme } from "@/features/theme/theme";
 
 const BASE = 44;
@@ -65,9 +68,19 @@ function DockItem({ mouseX, label, icon: Icon, href, onClick }: { mouseX: Motion
 /** Floating dock at the bottom of the landing page (owner, 2026-12-06): real destinations only. */
 export function LandingDock() {
   const t = useDict();
+  const lang = useLang();
+  const auth = useAuth();
   const mouseX = useMotionValue(Infinity);
+  // Everything the sidebar offers elsewhere is here too (owner, 2026-12-06).
+  const account: { label: string; icon: LucideIcon; href: string }[] = [
+    { label: t.app.history, icon: History, href: "/dashboard/history" },
+    { label: t.app.stats, icon: ChartColumn, href: "/dashboard/stats" },
+    { label: t.app.profile, icon: UserRound, href: "/profile" },
+    { label: t.header.settings, icon: Settings, href: "/settings" },
+  ];
   const items: { label: string; icon: LucideIcon; href: string }[] = [
     { label: t.nav.check, icon: ShieldCheck, href: "/check" },
+    { label: t.nav.tools, icon: Wrench, href: "/tools" },
     { label: t.nav.learn, icon: GraduationCap, href: "/learn" },
     { label: t.nav.guides, icon: BookOpen, href: "/guides" },
     { label: t.nav.alerts, icon: Siren, href: "/alerts" },
@@ -81,9 +94,18 @@ export function LandingDock() {
         className="pointer-events-auto flex h-[72px] items-end gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] px-4 pb-3 shadow-[var(--shadow-float)] backdrop-blur-md"
       >
         <DockItem mouseX={mouseX} label={t.header.home} icon={House} href="/" />
+        {auth.status === "signed_in" && <DockItem mouseX={mouseX} label={sidebarFor(lang).dashboard} icon={LayoutDashboard} href="/dashboard" />}
         {items.map((i) => (
           <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
         ))}
+        {auth.status === "signed_in" && (
+          <>
+            <span aria-hidden="true" className="mb-2 h-8 w-px self-end bg-line" />
+            {account.map((i) => (
+              <DockItem key={i.href} mouseX={mouseX} label={i.label} icon={i.icon} href={i.href} />
+            ))}
+          </>
+        )}
         <span aria-hidden="true" className="mb-2 h-8 w-px self-end bg-line" />
         <DockItem
           mouseX={mouseX}

@@ -144,8 +144,8 @@ export function Settings() {
     ["security", w.sections.security],
   ] as const;
   return (
-    <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav aria-label={w.title} className="lg:sticky lg:top-24 lg:self-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <nav aria-label={w.title} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {nav.map(([id, label]) => (
             <li key={id}>

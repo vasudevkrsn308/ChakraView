@@ -1,21 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("public sidebar collapses to icons with tooltips, and remembers it across pages", async ({ page, isMobile }) => {
-  test.skip(isMobile, "desktop sidebar");
+test("the dock grows under the pointer, labels its icons, and its links work", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop dock");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/learn");
   await page.waitForLoadState("networkidle");
-  const side = page.locator("aside.site-sidebar");
-  await side.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect(side).toHaveAttribute("data-collapsed", "true");
-  // Content uses the freed width (no squeeze).
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).paddingLeft)).toBe("72px");
-  await side.getByRole("link", { name: "Safety guides" }).hover();
-  await expect(page.getByRole("tooltip", { name: "Safety guides" })).toBeVisible();
-  await page.goto("/help");
-  await expect(page.locator("aside.site-sidebar")).toHaveAttribute("data-collapsed", "true");
-  await page.locator("aside.site-sidebar").getByRole("button", { name: "Expand sidebar" }).click();
-  await expect(page.locator("aside.site-sidebar")).toHaveAttribute("data-collapsed", "false");
+  const dock = page.locator("nav.landing-dock");
+  const tools = dock.getByRole("link", { name: "Tools" });
+  const before = (await tools.boundingBox())?.width ?? 0;
+  await tools.hover();
+  await expect.poll(async () => (await tools.boundingBox())?.width ?? 0).toBeGreaterThan(before + 8);
+  await tools.click();
+  await expect(page).toHaveURL(/\/tools$/);
+  // Next keeps the previous page mounted but hidden; only one dock is ever visible.
+  await expect(page.locator("nav.landing-dock").filter({ visible: true })).toHaveCount(1);
 });
 
 test("global search finds pages, the user's own checks and safety guides", async ({ page }) => {

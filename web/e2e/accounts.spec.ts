@@ -35,13 +35,10 @@ test("full account journey: register, check, save, learn, settings, sign out, de
   await expect(page.getByText("No checks yet")).toBeVisible({ timeout: 20_000 });
   await axe(page);
   // The public site header offers the way back to the workspace (the workspace has its own sidebar).
-  await page.goto("/?nointro");
-  if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    // Sidebar: Dashboard reveals the features, including the workspace Overview.
-    await page.waitForLoadState("networkidle");
-    const dash = page.locator("aside.site-sidebar").getByRole("button", { name: /Dashboard/ });
-    if ((await dash.getAttribute("aria-expanded")) === "false") await dash.click();
-    await expect(page.locator("aside.site-sidebar").getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/dashboard");
+  await page.goto("/learn"); // the home page uses the dock, not the sidebar
+  if ((page.viewportSize()?.width ?? 0) >= 768) {
+    // The dock offers the way to the workspace once signed in.
+    await expect(page.locator("nav.landing-dock").getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
   } else {
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByRole("link", { name: "My dashboard" })).toBeVisible();
@@ -78,7 +75,7 @@ test("full account journey: register, check, save, learn, settings, sign out, de
 
   // Settings: devices, password change, sign out, sign back in.
   await page.goto("/settings");
-  await expect(page.getByText("This device")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("This device", { exact: true })).toBeVisible({ timeout: 20_000 });
   await axe(page);
   await page.getByLabel("Current password").fill(PW);
   await page.getByLabel("New password (at least 10 characters)").fill("purple-ocean-lamp-93");

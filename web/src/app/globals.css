@@ -344,23 +344,6 @@ h2,
   box-shadow: var(--shadow-card);
 }
 
-/* Public pages: room for the fixed left sidebar (site-sidebar.tsx) on large screens. */
-@media (min-width: 1024px) {
-  body:has(.site-sidebar) {
-    padding-left: 15rem;
-    transition: padding-left 200ms var(--ease-standard);
-  }
-  body:has(.site-sidebar[data-collapsed="true"]) {
-    padding-left: 72px;
-  }
-  /* The landing dock centres over the content, not under the sidebar. */
-  body:has(.site-sidebar) .landing-dock {
-    padding-left: 15rem;
-  }
-  body:has(.site-sidebar[data-collapsed="true"]) .landing-dock {
-    padding-left: 72px;
-  }
-}
 
 /* Pop-up alerts (components/ui/toast.tsx). */
 @keyframes toast-in {
@@ -388,4 +371,11 @@ h2,
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer::after { animation: none; display: none; }
+}
+
+/* Room so the floating dock never covers the end of a page (md+). */
+@media (min-width: 768px) {
+  body:has(.landing-dock) {
+    padding-bottom: 6rem;
+  }
 }

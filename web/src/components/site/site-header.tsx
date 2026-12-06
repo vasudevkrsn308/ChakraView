@@ -12,7 +12,7 @@ import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useDict } from "@/components/i18n/use-dict";
 import { stripLang } from "@/i18n/config";
 import { ThemeChoiceGroup, ThemeToggle } from "@/features/theme/theme-switch";
-import { SiteSidebar } from "./site-sidebar";
+import { LandingDock } from "@/features/landing/landing-dock";
 
 export const NAV = [
   { href: "/check", key: "check" },
@@ -38,10 +38,11 @@ export function SiteHeader() {
         : null;
   return (
     <>
-    <SiteSidebar pathname={pathname} />
+    {/* Public pages use the dock, never a sidebar (owner, 2026-12-06). */}
+    <LandingDock />
     <header className="relative z-10 border-b border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between gap-3 px-[var(--gutter)]">
-        <Link href="/" aria-label={t.header.home} className="shrink-0 rounded-sm lg:hidden">
+        <Link href="/" aria-label={t.header.home} className="shrink-0 rounded-sm">
           <Logo height={32} />
         </Link>
         <div className={"hidden min-w-28 shrink-0 items-center justify-end gap-2 lg:ml-auto lg:flex"}>

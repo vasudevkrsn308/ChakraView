@@ -6,7 +6,6 @@ import Link from "@/components/i18n/link";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { RobotMascot } from "@/features/mascot/robot-mascot";
 import { SiteFooter } from "@/components/site/site-footer";
-import { LandingDock } from "@/features/landing/landing-dock";
 import { SiteHeader } from "@/components/site/site-header";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
 import { GetStarted } from "@/features/get-started/get-started";
@@ -174,9 +173,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </main>
 
         <SiteFooter />
-        {/* Room so the dock never covers the footer (md+). */}
-        <div aria-hidden="true" className="hidden h-24 md:block" />
-        <LandingDock />
       </div>
     </>
   );

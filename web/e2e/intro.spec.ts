@@ -36,7 +36,7 @@ test.describe("logo intro (DESIGN.md §3)", () => {
     await expect(overlay).toBeHidden({ timeout: 7_000 });
     await page.getByRole("button", { name: "Get started" }).click();
     await page.goto("/learn?x");
-    await page.locator("aside.site-sidebar, header").getByRole("link", { name: /Home|ChakraView home/ }).first().click();
+    await page.getByRole("banner").getByRole("link", { name: "ChakraView home" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(overlay).toBeHidden();

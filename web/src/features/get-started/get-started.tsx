@@ -3,7 +3,6 @@
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useLang } from "@/components/i18n/lang-context";
 import { getStartedFor } from "@/content/get-started";
 import GradientASCII from "@/vendor/react-bits/GradientASCII";
 
@@ -13,7 +12,8 @@ import GradientASCII from "@/vendor/react-bits/GradientASCII";
  * ?nointro, reduced motion, Save-Data or senior mode), so it never blocks a returning visitor.
  */
 export function GetStarted() {
-  const t = getStartedFor(useLang());
+  // English only, in every language (owner, 2026-12-06).
+  const t = getStartedFor("en");
   const reduce = useReducedMotion();
   const [show, setShow] = useState(false);
   const [introDone, setIntroDone] = useState(false);
