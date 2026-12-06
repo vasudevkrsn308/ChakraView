@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Settings } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -8,11 +8,11 @@ import { Logo } from "@/components/brand/logo";
 import { Dialog } from "@/components/ui/dialog";
 import { SeniorToggle } from "@/features/a11y/senior-mode";
 import { useAuth } from "@/features/auth/session";
-import { cn } from "@/lib/cn";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useDict } from "@/components/i18n/use-dict";
 import { stripLang } from "@/i18n/config";
 import { ThemeChoiceGroup, ThemeToggle } from "@/features/theme/theme-switch";
+import { SiteSidebar } from "./site-sidebar";
 
 export const NAV = [
   { href: "/check", key: "check" },
@@ -37,48 +37,18 @@ export function SiteHeader() {
         ? { href: `/login?next=${encodeURIComponent(pathname === "/login" || pathname === "/register" ? "/dashboard" : pathname)}`, label: t.header.signIn }
         : null;
   return (
+    <>
+    <SiteSidebar pathname={pathname} />
     <header className="relative z-10 border-b border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between gap-3 px-[var(--gutter)]">
-        <Link href="/" aria-label={t.header.home} className="shrink-0 rounded-sm">
+        <Link href="/" aria-label={t.header.home} className="shrink-0 rounded-sm lg:hidden">
           <Logo height={32} />
         </Link>
-        <nav aria-label={t.header.mainNav} className={cn("hidden", "xl:block")}>
-          <ul className="flex items-center">
-            {NAV.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "rounded-[var(--radius-control)] px-2.5 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors",
-                      active ? "text-brand" : "text-ink-700 hover:bg-paper-sunken hover:text-ink-900",
-                    )}
-                  >
-                    {t.nav[item.key]}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className={cn("hidden min-w-28 shrink-0 items-center justify-end gap-2", "xl:flex")}>
+        <div className={"hidden min-w-28 shrink-0 items-center justify-end gap-2 lg:ml-auto lg:flex"}>
           <LanguageSwitch />
           <ThemeToggle />
           <SeniorToggle />
-          {auth.status === "signed_in" && (
-            <Link
-              href="/settings"
-              aria-current={pathname === "/settings" ? "page" : undefined}
-              aria-label={t.header.settings}
-              title={t.header.settings}
-              className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] text-ink-700 hover:bg-paper-sunken hover:text-ink-900"
-            >
-              <Settings aria-hidden="true" className="size-5" />
-            </Link>
-          )}
-          {account && (
+          {account && auth.status !== "signed_in" && (
             <Link
               href={account.href}
               className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-ink-700 px-3 text-[0.9375rem] font-medium whitespace-nowrap text-ink-900 hover:bg-paper-sunken"
@@ -87,7 +57,7 @@ export function SiteHeader() {
             </Link>
           )}
         </div>
-        <div className={cn("flex items-center gap-1", "xl:hidden")}>
+        <div className={"flex items-center gap-1 lg:hidden"}>
           <ThemeToggle />
           <Dialog
             open={open}
@@ -153,5 +123,6 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+    </>
   );
 }

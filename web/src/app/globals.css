@@ -343,3 +343,10 @@ h2,
 .bg-surface.border-line {
   box-shadow: var(--shadow-card);
 }
+
+/* Public pages: room for the fixed left sidebar (site-sidebar.tsx) on large screens. */
+@media (min-width: 1024px) {
+  body:has(.site-sidebar) {
+    padding-left: 15rem;
+  }
+}
