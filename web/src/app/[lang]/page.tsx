@@ -31,7 +31,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const landing = landingFor(lang);
   return (
     <>
-      <div id="page" className="paper-grain flex min-h-dvh flex-col">
+      {/* The intro sets inert on this before hydration finishes. */}
+      <div id="page" suppressHydrationWarning className="paper-grain flex min-h-dvh flex-col">
         <div className="reveal" style={reveal(0)}>
           <SiteHeader />
         </div>
