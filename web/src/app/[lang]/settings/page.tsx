@@ -10,9 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/settings">
 export default function SettingsPage() {
   return (
     <AppShell>
-      <div className="max-w-[var(--reading-max)]">
-        <Settings />
-      </div>
+      <Settings />
     </AppShell>
   );
 }
