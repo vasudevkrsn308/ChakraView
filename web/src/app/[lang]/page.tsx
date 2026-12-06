@@ -3,6 +3,7 @@ import {
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import Link from "@/components/i18n/link";
+import { TextReveal } from "@/components/ui/text-reveal";
 import { RobotMascot } from "@/features/mascot/robot-mascot";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -48,9 +49,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 {t.eyebrow}
               </p>
               <HeroTitle line1={t.titleLine1} line2={t.titleLine2} className="reveal mt-4 font-display text-[2.75rem] leading-[1.05] text-ink-900 outline-none sm:text-6xl lg:text-[4.5rem]" style={reveal(2)} />
-              <p className="reveal mt-6 max-w-[34rem] text-lg text-ink-700" style={reveal(3)}>
-                {t.lead}
-              </p>
+              <TextReveal text={t.lead} className="mt-6 max-w-[34rem] text-lg text-ink-700" />
               <div className="reveal mt-8 flex flex-wrap gap-3" style={reveal(4)}>
                 <Link
                   href="/check"

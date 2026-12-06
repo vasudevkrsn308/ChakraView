@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/i18n/lang-context";
 import { ribbonFor } from "@/content/ribbon";
 import { useResolvedTheme } from "@/features/theme/theme";
-import LetterGlitch from "@/vendor/react-bits/LetterGlitch";
+import MagnetLines from "@/vendor/react-bits/MagnetLines";
 import TechText from "@/vendor/react-bits/TechText";
 import TextLoop from "@/vendor/react-bits/TextLoop";
 
@@ -23,25 +23,39 @@ function useRich(): boolean {
   return wide && !reduce;
 }
 
-/** Glitching letters behind the hero, kept faint so text contrast stays above 4.5:1. */
+/**
+ * MagnetLines behind the hero (owner, 2026-12-06): short lines that turn toward the pointer. The
+ * component listens on window, so the layer is pointer-events:none and never blocks links. Colours
+ * follow the theme; off on phones and with reduced motion. (Replaced LetterGlitch, whose
+ * "transparent" background was painted as black and showed as a grey box in light mode.)
+ */
 export function HeroBackdrop() {
   const rich = useRich();
   const dark = useResolvedTheme() === "dark";
   if (!rich) return null;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.35]">
-      <LetterGlitch
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <MagnetLines
         key={dark ? "d" : "l"}
-        glitchColors={dark ? ["#3a3a3d", "#7a1e1e", "#d9d9db"] : ["#c9c9c6", "#7a1e1e", "#3d3d40"]}
-        lightMode={!dark}
-        backgroundColor="transparent"
-        glitchAmount={0.35}
-        speed={0.8}
-        flow={0.5}
-        baseOpacity={0.12}
-        edgeFade={0.6}
-        clickEffect="none"
-        interactive={false}
+        lineColor={dark ? "#333336" : "#dededa"}
+        accentColor="#7a1e1e"
+        spacing={30}
+        lineWidth={2}
+        lineHeight={18}
+        mode="orbit"
+        shape="line"
+        radius={200}
+        fade={0.65}
+        baseAngle={-10}
+        edgeFade={0.15}
+        stretch={0.4}
+        inertia={0.35}
+        bounce={0.3}
+        ripple={0.3}
+        clickPulse
+        intro
+        idle={false}
+        maxDevicePixelRatio={1.5}
       />
     </div>
   );
