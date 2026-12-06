@@ -1,5 +1,6 @@
 "use client";
 
+import { StackRipple } from "./stack-ripple";
 import { ArrowRight, BookOpenCheck, CircleCheck, Circle, FileText, Search } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { RiskBadge } from "@/components/report/risk-badge";
@@ -89,6 +90,7 @@ export function Dashboard() {
         <Stat icon={BookOpenCheck} label={t.lessonsDone} value={t.ofTotal(lessonsDone, LESSON_TOTAL)} />
       </div>
 
+      <StackRipple />
       <CommandCenter />
 
       <Link

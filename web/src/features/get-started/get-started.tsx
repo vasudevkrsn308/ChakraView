@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { getStartedFor } from "@/content/get-started";
+import { ProgressStack } from "@/components/ui/progress-stack";
 import GradientASCII from "@/vendor/react-bits/GradientASCII";
 
 /**
@@ -17,6 +18,7 @@ export function GetStarted() {
   const reduce = useReducedMotion();
   const [show, setShow] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [loading, setLoading] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -26,8 +28,16 @@ export function GetStarted() {
     setShow(true);
     const mo = new MutationObserver(() => {
       if (html.getAttribute("data-intro") !== "play") {
-        setIntroDone(true);
         mo.disconnect();
+        // ProgressStack for 3 s, then the Get started content (owner, 2026-12-06).
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntroDone(true);
+        else {
+          setLoading(true);
+          window.setTimeout(() => {
+            setLoading(false);
+            setIntroDone(true);
+          }, 3000);
+        }
       }
     });
     mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
@@ -74,6 +84,11 @@ export function GetStarted() {
             <motion.div className="h-px origin-right bg-white/15" initial={{ scaleX: 0 }} animate={introDone ? { scaleX: 1 } : {}} transition={{ duration: 1.4, delay: 0.2, ease: [0.7, 0, 0.2, 1] }} />
           </div>
 
+          {loading && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0b0b0c]">
+              <ProgressStack steps={["Welcome aboard", "Preparing ChakraView", "Loading your experience"]} />
+            </div>
+          )}
           <div className="relative z-10 flex h-full flex-col items-center justify-center gap-8 px-6 text-center">
             <p className="text-xs tracking-[0.3em] text-white/50 uppercase">{t.label}</p>
             <p id="gs-title" aria-label="ChakraView" className="font-display text-6xl leading-none sm:text-8xl lg:text-9xl">
