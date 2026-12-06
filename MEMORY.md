@@ -40,6 +40,9 @@ Decisions, constraints, open problems and progress notes. Newest first within ea
 ## Open questions for the owner
 1. **Hosting target** for the demo (e.g. Vercel + Render/Railway/Fly, or a single VPS). Not needed until Phase 16.
 
+## Implementation notes & deviations (2026-12-06)
+- **Netlify deployment configuration**: Netlify defaulted to building in the repository root where `package.json` had no `build` script (only Neon tooling dependencies). Added `netlify.toml` in repository root and `web/` with `base = "web"`, `command = "npm run build"`, `publish = ".next"`, and `@netlify/plugin-nextjs` runtime. Also added a fallback `build` script in the root `package.json` to handle builds dispatched at repository root.
+
 ## Implementation notes & deviations (2026-12-04)
 - **Next.js 16.5 with `cacheComponents` + `partialPrefetching`** (scaffold defaults kept). Read `web/node_modules/next/dist/docs/` before using Next APIs; e.g. `next/image` `priority` is deprecated (use `preload`); request-time values like `new Date()` in server components break prerendering.
 - **Intro** decided before first paint by an inline script (`web/src/features/intro/prepaint.ts`). Reduced motion, Save-Data/2G, `?nointro`, non-home paths and repeat visits skip the intro entirely (DESIGN §3 said a 200 ms cross-fade for reduced motion; skipping is simpler and calmer). The mark-to-nav morph is simplified to overlay fade/scale + staggered content reveal.
