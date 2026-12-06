@@ -11,7 +11,7 @@ import { useDict } from "@/components/i18n/use-dict";
 import { sidebarFor } from "@/content/sidebar";
 import { useAuth } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
-import { RobotMascot } from "@/features/mascot/robot-mascot";
+import { Logo } from "@/components/brand/logo";
 import { NAV } from "./site-header";
 
 const ICONS: Record<(typeof NAV)[number]["key"], LucideIcon> = {
@@ -72,11 +72,10 @@ export function SiteSidebar({ pathname }: { pathname: string }) {
 
   return (
     <aside className="site-sidebar fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-paper-sunken lg:flex">
-      <div className="flex shrink-0 flex-col items-center gap-1 border-b border-line px-5 pt-3 pb-3">
+      <div className="flex h-16 shrink-0 items-center border-b border-line px-5">
         <Link href="/" aria-label={t.header.home} className="rounded-sm">
-          <RobotMascot size={112} />
+          <Logo height={28} />
         </Link>
-        <span className="font-medium text-ink-900">ChakraView</span>
       </div>
       <nav aria-label={t.header.mainNav} className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="flex flex-col gap-1">

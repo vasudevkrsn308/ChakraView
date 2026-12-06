@@ -3,7 +3,7 @@ import {
 } from "lucide-react"; // prettier-ignore
 import type { LucideIcon } from "lucide-react";
 import Link from "@/components/i18n/link";
-import { Mark } from "@/components/brand/logo";
+import { RobotMascot } from "@/features/mascot/robot-mascot";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { IntroOverlay } from "@/features/intro/intro-overlay";
@@ -71,7 +71,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </div>
             </div>
             <div className="reveal hidden justify-center lg:col-span-5 lg:flex" style={reveal(3)}>
-              <Mark height={360} />
+              <RobotMascot size={380} />
             </div>
           </section>
           </div>
