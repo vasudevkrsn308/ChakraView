@@ -8,6 +8,7 @@ import { useFormatTime } from "@/components/i18n/use-format-time";
 import { RiskBadge } from "@/components/report/risk-badge";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { historyFor } from "@/content/history";
+import { useToast } from "@/components/ui/toast";
 import type { Classification } from "@/lib/api/assessment";
 import { ApiError, apiGet, apiRequest } from "@/lib/api/client";
 
@@ -31,6 +32,7 @@ export function History() {
   const [risk, setRisk] = useState<RiskFilter>("all");
   const [confirming, setConfirming] = useState<string | null>(null);
   const [status, setStatus] = useState("");
+  const toast = useToast();
 
   useEffect(() => {
     const ac = new AbortController();
@@ -46,7 +48,8 @@ export function History() {
     try {
       await apiRequest<void>("DELETE", `/scans/${id}`);
       setScans((s) => s?.filter((x) => x.id !== id) ?? null);
-      setStatus(t.removed);
+      setStatus("");
+      toast({ kind: "neutral", title: t.removed });
     } catch (e) {
       setStatus(e instanceof ApiError ? e.message : t.failed);
     }

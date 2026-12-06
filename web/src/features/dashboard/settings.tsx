@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { useDict } from "@/components/i18n/use-dict";
 import { useFormatTime } from "@/components/i18n/use-format-time";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { ApiError, apiGet, apiPost, apiRequest } from "@/lib/api/client";
@@ -53,6 +54,7 @@ export function Settings() {
   const lang = useLang();
   const t = dict.settings;
   const formatTime = useFormatTime();
+  const toast = useToast();
   const router = useRouter();
   const lp = useLocalePath();
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
@@ -87,6 +89,7 @@ export function Settings() {
     try {
       await apiRequest<void>("DELETE", id ? `/auth/sessions/${id}` : "/auth/sessions");
       setNotice(id ? t.deviceOut : t.allOut);
+      toast({ kind: "success", title: id ? t.deviceOut : t.allOut });
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e : new ApiError("INTERNAL", t.signOutFailed, 0));
@@ -106,6 +109,7 @@ export function Settings() {
       setCurrent("");
       setNext("");
       setNotice(t.pwChanged);
+      toast({ kind: "success", title: t.pwChanged });
       await load();
     } catch (err) {
       setPwError(err instanceof ApiError ? err.message : t.pwFailed);

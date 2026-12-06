@@ -27,7 +27,7 @@ test("check history lists, filters and deletes the user's own checks", async ({ 
   await page.getByLabel("Result").selectOption("risky");
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByText("Entry deleted.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Entry deleted.").first()).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await expect(page.getByText("No checks yet.", { exact: false })).toBeVisible({ timeout: 20_000 });
 });

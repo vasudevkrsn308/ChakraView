@@ -11,7 +11,7 @@ test("display name saves, and a risky check shows up in the notifications bell",
   await page.goto("/settings");
   await page.getByLabel("Display name").fill("Asha");
   await page.getByRole("button", { name: "Save name" }).click();
-  await expect(page.getByText("Name saved.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Name saved.").first()).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await expect(page.getByLabel("Display name")).toHaveValue("Asha", { timeout: 20_000 });
 

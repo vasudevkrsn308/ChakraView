@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLang } from "@/components/i18n/lang-context";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { accountExtrasFor } from "@/content/account-extras";
 import { ApiError, apiGet, apiRequest } from "@/lib/api/client";
 
@@ -12,6 +13,7 @@ export function ProfileName() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const toast = useToast();
 
   useEffect(() => {
     const ac = new AbortController();
@@ -27,7 +29,8 @@ export function ProfileName() {
     try {
       const p = await apiRequest<{ display_name: string | null }>("PATCH", "/me/profile", { display_name: name.trim() || null });
       setName(p.display_name ?? "");
-      setMsg(t.saved);
+      setMsg("");
+      toast({ kind: "success", title: t.saved });
     } catch (err) {
       setMsg(err instanceof ApiError ? err.message : t.failed);
     } finally {

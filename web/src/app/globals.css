@@ -350,3 +350,15 @@ h2,
     padding-left: 15rem;
   }
 }
+
+/* Pop-up alerts (components/ui/toast.tsx). */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(40px) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-glass { animation: none !important; }
+}

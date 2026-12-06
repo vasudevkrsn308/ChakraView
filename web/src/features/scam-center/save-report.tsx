@@ -1,6 +1,7 @@
 "use client";
 
 import { useDict } from "@/components/i18n/use-dict";
+import { useToast } from "@/components/ui/toast";
 import { BookmarkPlus, Check } from "lucide-react";
 import Link from "@/components/i18n/link";
 import { useState } from "react";
@@ -12,6 +13,7 @@ import { useAuth } from "@/features/auth/session";
 export function SaveReport({ scanId }: { scanId: string }) {
   const auth = useAuth();
   const t = useDict().save;
+  const toast = useToast();
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [reportId, setReportId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function SaveReport({ scanId }: { scanId: string }) {
       const r = await apiPost<{ id: string }>("/reports", { scan_id: scanId });
       setReportId(r.id);
       setState("saved");
+      toast({ kind: "success", title: t.saved });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t.failed);
       setState("idle");
