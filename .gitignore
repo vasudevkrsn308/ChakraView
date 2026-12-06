@@ -38,3 +38,8 @@ api/.outbox/
 .mcp.json
 .claude/
 skills-lock.json
+
+# Netlify
+.netlify/
+!.netlify/results.md
+
