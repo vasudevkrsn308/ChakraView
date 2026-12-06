@@ -5,11 +5,11 @@ Variable names and meaning: ARCHITECTURE.md §9 and .env.example. Secrets never 
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import Field, SecretStr, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -32,7 +32,20 @@ class Settings(BaseSettings):
 
     session_secret_pepper: SecretStr = SecretStr("")
     csrf_secret: SecretStr = SecretStr("")
-    cors_origins: list[str] = Field(default_factory=list)
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, v: object) -> object:
+        """Accept "a,b" (as in .env.example) as well as a JSON list."""
+        if isinstance(v, str):
+            s = v.strip()
+            if s.startswith("["):
+                import json
+
+                return json.loads(s)
+            return [o.strip() for o in s.split(",") if o.strip()]
+        return v
 
     ai_provider: Literal["anthropic"] = "anthropic"
     anthropic_api_key: SecretStr = SecretStr("")
