@@ -46,6 +46,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Branded 404 for addresses that match no route (app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   partialPrefetching: true,
   poweredByHeader: false,
   turbopack: {

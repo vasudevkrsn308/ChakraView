@@ -105,7 +105,13 @@ test("signed-in visitors get a Settings link in the public site menu", async ({ 
   // On the public site (the workspace itself has a sidebar).
   await page.goto("/?nointro");
   const menu = page.getByRole("button", { name: "Open menu" });
+  await page.waitForLoadState("networkidle");
   if (await menu.isVisible()) await menu.click();
+  else {
+    // Desktop sidebar: Dashboard reveals the features, Settings among them.
+    const dash = page.locator("aside.site-sidebar").getByRole("button", { name: /Dashboard/ });
+    if ((await dash.getAttribute("aria-expanded")) === "false") await dash.click();
+  }
   await page.getByRole("link", { name: "Settings" }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { level: 1, name: "Account & security" })).toBeVisible();

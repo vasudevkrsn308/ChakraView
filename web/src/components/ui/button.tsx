@@ -2,7 +2,7 @@ import { Slot } from "radix-ui";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "danger-soft" | "success-soft";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -10,6 +10,9 @@ const variants: Record<Variant, string> = {
   secondary: "border border-ink-700 bg-transparent text-ink-900 hover:bg-paper-sunken",
   ghost: "bg-transparent text-ink-900 hover:bg-paper-sunken",
   danger: "bg-risk-critical text-[var(--surface)] hover:opacity-90",
+  // Tinted outline buttons (owner snippets, recoloured: no blue).
+  "danger-soft": "border border-risk-critical bg-[color-mix(in_srgb,var(--risk-critical)_10%,transparent)] text-risk-critical hover:bg-[color-mix(in_srgb,var(--risk-critical)_18%,transparent)]",
+  "success-soft": "border border-[var(--accent-teal)] bg-[color-mix(in_srgb,var(--accent-teal)_10%,transparent)] text-[var(--accent-teal)] hover:bg-[color-mix(in_srgb,var(--accent-teal)_18%,transparent)]",
 };
 
 const sizes: Record<Size, string> = {

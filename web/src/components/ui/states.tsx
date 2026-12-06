@@ -80,7 +80,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("block animate-pulse rounded-[var(--radius-control)] bg-paper-sunken", className)}
+      className={cn("skeleton-shimmer relative block overflow-hidden rounded-[var(--radius-control)] bg-paper-sunken", className)}
     />
   );
 }

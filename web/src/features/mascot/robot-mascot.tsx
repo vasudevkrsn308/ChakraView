@@ -36,7 +36,7 @@ export function RobotMascot({ size = 360, label }: { size?: number; label?: stri
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.domElement.setAttribute("aria-hidden", "true");
         el.appendChild(renderer.domElement);
 
@@ -200,12 +200,13 @@ export function RobotMascot({ size = 360, label }: { size?: number; label?: stri
           target.x = Math.max(-1, Math.min(1, dy)) * 0.3;
         };
 
-        const clock = new THREE.Clock();
+        const timer = new THREE.Timer();
         let nextBlink = 2.5;
         let raf = 0;
         let visible = true;
         const frame = () => {
-          const t = clock.getElapsedTime();
+          timer.update();
+          const t = timer.getElapsed();
           // head + eyes follow, eyes lead slightly
           head.rotation.y += (target.y - head.rotation.y) * 0.08;
           head.rotation.x += (target.x - head.rotation.x) * 0.08;
