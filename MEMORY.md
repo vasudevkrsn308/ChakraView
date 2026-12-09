@@ -172,3 +172,9 @@ Also removed the duplicate `web/netlify.toml` (the root `netlify.toml` with `bas
 
 ## 2026-12-09 · Netlify removed (owner)
 Deleted netlify.toml, the root package.json build script and the .netlify ignore lines. Hosting is undecided; the API (api/) must be hosted separately and web/ pointed at it with API_INTERNAL_URL.
+
+## 2026-12-09 · Paused (owner)
+Open items when work resumes: (1) restore the real .env (it was overwritten by the blank template; use OneDrive
+version history or re-fetch keys from Neon/Upstash/Resend); (2) host api/ online and set API_INTERNAL_URL for web/;
+(3) run the full Playwright suite; (4) remove the now-unused server account/history code; (5) MiroFish (needs an LLM
+key + Zep key; run its commands only inside the MiroFish folder); (6) legal review of privacy/terms.
