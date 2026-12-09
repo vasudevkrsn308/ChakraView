@@ -39,9 +39,6 @@ api/.outbox/
 .claude/
 skills-lock.json
 
-# Netlify
-.netlify/
-!.netlify/results.md
 
 
 # Serena (local code-assistant cache)
