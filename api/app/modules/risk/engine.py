@@ -119,6 +119,8 @@ def assess(
         level = 2
         reasons = ["A threat-intelligence source reported this as harmful."]
     elif requires_reputation and not answered:
+        if cls == "no_known_threat":
+            cls = "unable_to_verify"
         reasons.append("No reputation source could check this.")
         level = 0
 

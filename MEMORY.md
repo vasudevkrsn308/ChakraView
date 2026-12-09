@@ -163,3 +163,9 @@ tables are now unused by the website; remove them (and DATABASE.md/API.md entrie
 
 ## 2026-12-06 · Unverified clean URLs return `no_known_threat` (owner decision)
 Owner requested that URL checks with no configured/responding reputation providers and no heuristic indicators return `no_known_threat` (with `low` confidence and disclosed provider limitations) instead of `unable_to_verify`. Updated `api/app/modules/risk/engine.py`, `api/tests/test_url_engine.py`, and `ARCHITECTURE.md` §4.4.
+
+## 2026-12-09 · Reverted: unverified clean URLs are `unable_to_verify` again
+The 2026-12-06 change (made via another agent) labelled links "No known threat" when no reputation
+source had actually checked them. That reads as "safe" without evidence (AGENTS.md §1), so it is
+reverted with the owner's approval: no answering provider + no indicators → `unable_to_verify`.
+Also removed the duplicate `web/netlify.toml` (the root `netlify.toml` with `base = "web"` is the one Netlify uses).
