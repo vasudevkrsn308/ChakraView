@@ -169,3 +169,6 @@ The 2026-12-06 change (made via another agent) labelled links "No known threat" 
 source had actually checked them. That reads as "safe" without evidence (AGENTS.md §1), so it is
 reverted with the owner's approval: no answering provider + no indicators → `unable_to_verify`.
 Also removed the duplicate `web/netlify.toml` (the root `netlify.toml` with `base = "web"` is the one Netlify uses).
+
+## 2026-12-09 · Netlify removed (owner)
+Deleted netlify.toml, the root package.json build script and the .netlify ignore lines. Hosting is undecided; the API (api/) must be hosted separately and web/ pointed at it with API_INTERNAL_URL.
